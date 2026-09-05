@@ -115,7 +115,7 @@
         />
       </div>
     </div>
-    <ng-template pTemplate="footer">
+    <ng-template #footer>
       <p-button label="Cancel" severity="secondary" styleClass="p-button-text" (click)="showAddDialog.set(false)" />
       <p-button label="Create & Add" [loading]="adding()" (click)="addStaff()" />
     </ng-template>

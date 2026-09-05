@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Router } from '@angular/router';
 import { Button } from 'primeng/button';
 import { InputNumber } from 'primeng/inputnumber';
 import { Select } from 'primeng/select';
@@ -17,6 +18,7 @@ import { DonorStore } from '@/app/features/donor/donor.store';
 export class NotificationPrefsPageComponent implements OnInit {
   private readonly donorService = inject(DonorService);
   private readonly donorStore = inject(DonorStore);
+  private readonly router = inject(Router);
 
   protected readonly frequencyOptions = [
     { label: 'Immediate', value: 'IMMEDIATE' },
@@ -60,6 +62,8 @@ export class NotificationPrefsPageComponent implements OnInit {
       quietHours: v.enableQuietHours ? { start: quietStart!, end: quietEnd! } : null,
       allowEmergencyNotifications: v.allowEmergencyNotifications ?? true,
       maxNotificationDistanceKm: v.maxNotificationDistanceKm ?? 25,
-    }).subscribe();
+    }).subscribe({
+      next: () => this.router.navigate(['/donor/home']),
+    });
   }
 }

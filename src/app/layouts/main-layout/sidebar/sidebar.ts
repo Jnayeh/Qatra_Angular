@@ -39,6 +39,8 @@ export class SidebarComponent {
     chart: 'pi-chart-bar',
     center: 'pi-building',
     envelope: 'pi-envelope',
+    'pi-heartbeat': 'pi-heartbeat',
+    'pi-cog': 'pi-cog',
   };
 
   protected iconClass(icon: string): string {
@@ -61,6 +63,9 @@ export class SidebarComponent {
     { label: 'Center Approval', path: '/admin/centers', icon: 'verified', roles: ['SUPER_ADMIN'] },
     { label: 'Health Restrictions', path: '/admin/health-restrictions', icon: 'pi-shield', roles: ['SUPER_ADMIN'] },
     { label: 'Audit Logs', path: '/admin/audit-logs', icon: 'history', roles: ['SUPER_ADMIN'] },
+    { label: 'System Health', path: '/admin/system-health', icon: 'pi-heartbeat', roles: ['SUPER_ADMIN'] },
+    { label: 'Reports', path: '/admin/reports', icon: 'chart', roles: ['SUPER_ADMIN'] },
+    { label: 'Config', path: '/admin/config', icon: 'pi-cog', roles: ['SUPER_ADMIN'] },
     { label: 'Notifications', path: '/center-management/notifications', icon: 'notifications', roles: ['CENTER_STAFF', 'CENTER_ADMIN'] },
     { label: 'Notifications', path: '/admin/notifications', icon: 'notifications', roles: ['SUPER_ADMIN'] },
   ];

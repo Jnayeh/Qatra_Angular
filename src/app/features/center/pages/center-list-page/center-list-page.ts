@@ -36,7 +36,7 @@ export class CenterListPageComponent implements OnInit, OnDestroy {
   private readonly router = inject(Router);
 
   protected readonly isDonor = () => this.router.url.startsWith('/donor');
-  protected readonly centerPrefix = () => this.isDonor() ? '/donor/centers' : '/center-management/dashboard'; 
+  protected readonly centerPrefix = () => this.isDonor() ? '/donor/centers' : '/center-management/dashboard';
 
   protected readonly viewMode = signal<'map' | 'list'>('map');
   protected readonly isLoading = signal(false);
@@ -61,11 +61,12 @@ export class CenterListPageComponent implements OnInit, OnDestroy {
     this.loadMapCenters();
   }
 
-  ngAfterViewInit(): void {
+  constructor() {
     afterNextRender(() => this.initMap());
   }
 
   ngOnDestroy(): void {
+    if (this.distanceTimer) clearTimeout(this.distanceTimer);
     this.map?.remove();
   }
 
@@ -80,7 +81,6 @@ export class CenterListPageComponent implements OnInit, OnDestroy {
       zoom: 6,
     });
     this.map.on('moveend', () => this.onMapMove());
-    this.addMarkers();
   }
 
   private onMapMove(): void {
@@ -105,7 +105,7 @@ export class CenterListPageComponent implements OnInit, OnDestroy {
       const popup = new maplibregl.Popup({ offset: 15 }).setHTML(
         `<div style="min-width:140px"><b>${c.name}</b><br/><span style="color:#6b7280;font-size:12px">${c.city}</span>` +
         `<br/><span style="color:#6b7280;font-size:12px">${c.status}</span>` +
-        `<a href="${this.router.url.startsWith('/donor') ? '/donor/centers' : '/center-management/dashboard'}/${c.id}" style="display:block;margin-top:4px;color:#cc0000;font-size:12px">View details</a></div>`, 
+        `<a href="${this.router.url.startsWith('/donor') ? '/donor/centers' : '/center-management/dashboard'}/${c.id}" style="display:block;margin-top:4px;color:#cc0000;font-size:12px">View details</a></div>`,
       );
       const marker = new maplibregl.Marker({ element: el })
         .setLngLat([c.longitude!, c.latitude!])
@@ -122,15 +122,15 @@ export class CenterListPageComponent implements OnInit, OnDestroy {
       navigator.geolocation.getCurrentPosition(
         (pos) => {
           this.centerService.getPublicCenters(pos.coords.latitude, pos.coords.longitude)
-            .subscribe({ next: (res) => { this.mapCenters.set(res.data); this.isLoading.set(false); afterNextRender(() => this.addMarkers()); }, error: () => this.isLoading.set(false) });
+            .subscribe({ next: (res) => { this.mapCenters.set(res.data); this.isLoading.set(false); this.addMarkers(); }, error: () => this.isLoading.set(false) });
         },
         () => {
-          this.centerService.getPublicCenters().subscribe({ next: (res) => { this.mapCenters.set(res.data); this.isLoading.set(false); afterNextRender(() => this.addMarkers()); }, error: () => this.isLoading.set(false) });
+          this.centerService.getPublicCenters().subscribe({ next: (res) => { this.mapCenters.set(res.data); this.isLoading.set(false); this.addMarkers(); }, error: () => this.isLoading.set(false) });
         },
         { timeout: 5000, maximumAge: 600000 },
       );
     } else {
-      this.centerService.getPublicCenters().subscribe({ next: (res) => { this.mapCenters.set(res.data); this.isLoading.set(false); afterNextRender(() => this.addMarkers()); }, error: () => this.isLoading.set(false) });
+      this.centerService.getPublicCenters().subscribe({ next: (res) => { this.mapCenters.set(res.data); this.isLoading.set(false); this.addMarkers(); }, error: () => this.isLoading.set(false) });
     }
   }
 
@@ -155,9 +155,12 @@ export class CenterListPageComponent implements OnInit, OnDestroy {
     });
   }
 
+  private distanceTimer: ReturnType<typeof setTimeout> | null = null;
+
   protected onDistanceChange(value: number): void {
     this.distanceKm.set(value);
-    this.loadListPage(0);
+    if (this.distanceTimer) clearTimeout(this.distanceTimer);
+    this.distanceTimer = setTimeout(() => this.loadListPage(0), 500);
   }
 
   protected onCitySearch(): void {
@@ -172,8 +175,12 @@ export class CenterListPageComponent implements OnInit, OnDestroy {
   protected switchToMap(): void {
     this.viewMode.set('map');
     afterNextRender(() => {
-      this.map?.resize();
-      this.addMarkers();
+      setTimeout(() => {
+        this.map?.remove();
+        this.map = null;
+        this.initMap();
+        this.addMarkers();
+      });
     });
   }
 

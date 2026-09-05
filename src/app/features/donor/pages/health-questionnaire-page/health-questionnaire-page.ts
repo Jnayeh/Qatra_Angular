@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { Button } from 'primeng/button';
 import { InputText } from 'primeng/inputtext';
 import { Textarea } from 'primeng/textarea';
@@ -18,6 +18,7 @@ import { DonorStore } from '@/app/features/donor/donor.store';
 })
 export class HealthQuestionnairePageComponent implements OnInit {
   private readonly store = inject(DonorStore);
+  private readonly router = inject(Router);
 
   protected readonly isLoading = signal(false);
   protected readonly error = signal<string | null>(null);
@@ -60,6 +61,8 @@ export class HealthQuestionnairePageComponent implements OnInit {
       lastSurgeryAt: this.form.value.lastSurgeryAt ? `${this.form.value.lastSurgeryAt}T00:00:00Z` : null,
       lastTravelAt: this.form.value.lastTravelAt ? `${this.form.value.lastTravelAt}T00:00:00Z` : null,
       lastTattooOrPiercingAt: this.form.value.lastTattooOrPiercingAt ? `${this.form.value.lastTattooOrPiercingAt}T00:00:00Z` : null,
+    }).subscribe({
+      next: () => this.router.navigate(['/donor/home']),
     });
   }
 }

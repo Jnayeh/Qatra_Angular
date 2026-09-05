@@ -34,4 +34,20 @@ export default [
     path: 'notifications',
     loadComponent: () => import('@/app/features/notifications/pages/notification-center-page/notification-center-page').then((m) => m.NotificationCenterPageComponent),
   },
+  {
+    path: 'forecasts',
+    loadComponent: () => import('@/app/features/admin/pages/forecast-page/forecast-page').then((m) => m.ForecastPageComponent),
+  },
+  {
+    path: 'system-health',
+    loadComponent: () => import('@/app/features/admin/pages/system-health-page/system-health-page').then((m) => m.SystemHealthPageComponent),
+  },
+  {
+    path: 'reports',
+    loadComponent: () => import('@/app/features/admin/pages/reports-page/reports-page').then((m) => m.ReportsPageComponent),
+  },
+  {
+    path: 'config',
+    loadComponent: () => import('@/app/features/admin/pages/config-page/config-page').then((m) => m.ConfigPageComponent),
+  },
 ] as Routes;

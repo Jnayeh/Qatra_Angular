@@ -62,7 +62,7 @@ export class AuditLogsPageComponent implements OnInit {
 
   protected readonly pagination = createPaginationState(20);
 
-  protected selectedAction: { value: string | null; label: string } | null = null;
+  protected selectedAction: string | null = null;
   protected dateFrom: Date | null = null;
   protected dateTo: Date | null = null;
 
@@ -77,8 +77,8 @@ export class AuditLogsPageComponent implements OnInit {
       size: this.pagination.size(),
     };
 
-    if (this.selectedAction?.value) {
-      params['action'] = this.selectedAction.value;
+    if (this.selectedAction) {
+      params['action'] = this.selectedAction;
     }
     if (this.dateFrom) {
       params['fromDate'] = this.toIsoDate(this.dateFrom);
@@ -101,6 +101,11 @@ export class AuditLogsPageComponent implements OnInit {
       },
       error: () => this.isLoading.set(false),
     });
+  }
+
+  protected onActionChange(): void {
+    this.pagination.setPage(0);
+    this.loadLogs();
   }
 
   protected applyFilters(): void {

@@ -1,70 +1,85 @@
-<div class="space-y-6">
-  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-    <div>
-      <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">My Appointments</h1>
-      <p class="mt-1 text-sm text-gray-500">Manage your upcoming and past donation appointments.</p>
+<div class="min-h-screen">
+
+  <div class="bg-gradient-to-br from-primary-700 via-primary-600 to-primary-500 text-white px-4 pt-8 pb-16 sm:px-6 sm:pt-10 sm:pb-20">
+    <div class="max-w-4xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div>
+        <h1 class="text-2xl sm:text-3xl font-bold">My Appointments</h1>
+        <p class="text-primary-100 text-sm mt-1">Manage your upcoming and past donation appointments.</p>
+      </div>
+      <a pButton label="Book New" icon="pi pi-plus" [routerLink]="bookPath()"
+         styleClass="shrink-0 p-button-secondary p-button-outlined !border-white !text-white hover:!bg-white/10"></a>
     </div>
-    <a pButton label="Book New" icon="pi pi-plus" [routerLink]="bookPath()" class="shrink-0"></a>
   </div>
 
-  @if (store.isLoading()) {
-    <app-loading-spinner />
-  } @else {
-    <p-tabs value="0">
-      <p-tablist>
-        <p-tab value="0">Upcoming ({{ store.upcoming().length }})</p-tab>
-        <p-tab value="1">Past ({{ store.past().length }})</p-tab>
-        <p-tab value="2">Cancelled ({{ store.cancelled().length }})</p-tab>
-      </p-tablist>
+  <div class="max-w-4xl mx-auto -mt-10 p-4 sm:px-6 space-y-6">
 
-      <p-tabpanel value="0">
-        @if (store.upcoming().length === 0) {
-          <app-empty-state
-            icon="calendar"
-            title="No upcoming appointments"
-            message="Book your next donation at a center near you."
-            actionLabel="Book Appointment"
-            (action)="bookAppointment()"
-          />
-        } @else {
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
-            @for (appt of store.upcoming(); track appt.id) {
-              <app-appointment-card
-                [appointment]="appt"
-                (viewQr)="showQr($event)"
-                (cancel)="requestCancel($event)"
-                (reschedule)="rescheduleAppointment($event)"
-              />
-            }
-          </div>
-        }
-      </p-tabpanel>
+    @if (store.isLoading()) {
+      <app-loading-spinner />
+    } @else {
+      <div class="bg-white rounded-2xl border border-gray-200 shadow-md overflow-hidden">
+        <p-tabs value="0">
+          <p-tablist>
+            <p-tab value="0">Upcoming ({{ store.upcoming().length }})</p-tab>
+            <p-tab value="1">Past ({{ store.past().length }})</p-tab>
+            <p-tab value="2">Cancelled ({{ store.cancelled().length }})</p-tab>
+          </p-tablist>
 
-      <p-tabpanel value="1">
-        @if (store.past().length === 0) {
-          <app-empty-state icon="history" title="No past appointments" message="Your donation history will appear here." />
-        } @else {
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
-            @for (appt of store.past(); track appt.id) {
-              <app-appointment-card [appointment]="appt" [showActions]="false" />
-            }
-          </div>
-        }
-      </p-tabpanel>
+          <p-tabpanel value="0">
+            <div class="p-5">
+              @if (store.upcoming().length === 0) {
+                <app-empty-state
+                  icon="calendar"
+                  title="No upcoming appointments"
+                  message="Book your next donation at a center near you."
+                  actionLabel="Book Appointment"
+                  (action)="bookAppointment()"
+                />
+              } @else {
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  @for (appt of store.upcoming(); track appt.id) {
+                    <app-appointment-card
+                      [appointment]="appt"
+                      (viewQr)="showQr($event)"
+                      (cancel)="requestCancel($event)"
+                      (reschedule)="rescheduleAppointment($event)"
+                    />
+                  }
+                </div>
+              }
+            </div>
+          </p-tabpanel>
 
-      <p-tabpanel value="2">
-        @if (store.cancelled().length === 0) {
-          <app-empty-state icon="times-circle" title="No cancelled appointments" message="Cancelled appointments will appear here." />
-        } @else {
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
-            @for (appt of store.cancelled(); track appt.id) {
-              <app-appointment-card [appointment]="appt" [showActions]="false" />
-            }
-          </div>
-        }
-      </p-tabpanel>
-    </p-tabs>
-  }
+          <p-tabpanel value="1">
+            <div class="p-5">
+              @if (store.past().length === 0) {
+                <app-empty-state icon="history" title="No past appointments" message="Your donation history will appear here." />
+              } @else {
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  @for (appt of store.past(); track appt.id) {
+                    <app-appointment-card [appointment]="appt" [showActions]="false" />
+                  }
+                </div>
+              }
+            </div>
+          </p-tabpanel>
+
+          <p-tabpanel value="2">
+            <div class="p-5">
+              @if (store.cancelled().length === 0) {
+                <app-empty-state icon="times-circle" title="No cancelled appointments" message="Cancelled appointments will appear here." />
+              } @else {
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  @for (appt of store.cancelled(); track appt.id) {
+                    <app-appointment-card [appointment]="appt" [showActions]="false" />
+                  }
+                </div>
+              }
+            </div>
+          </p-tabpanel>
+        </p-tabs>
+      </div>
+    }
+  </div>
 </div>
 
 <p-dialog

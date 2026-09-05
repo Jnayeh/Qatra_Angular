@@ -35,6 +35,7 @@ export class VerifyEmailPageComponent implements OnInit {
 
     this.authService.verifyEmail(token).subscribe({
       next: () => {
+        this.authStore.patchUser({ emailVerified: true });
         this.status.set('success');
       },
       error: (err) => {

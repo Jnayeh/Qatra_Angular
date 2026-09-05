@@ -5,6 +5,7 @@ import { Button } from 'primeng/button';
 import { InputText } from 'primeng/inputtext';
 import { Password } from 'primeng/password';
 import { Message } from 'primeng/message';
+import { Dialog } from 'primeng/dialog';
 import { AdminService } from '@/app/features/admin/admin.service';
 import { DonorService } from '@/app/features/donor/donor.service';
 import { AuthService } from '@/app/core/auth/auth.service';
@@ -13,7 +14,7 @@ import { AuthStore } from '@/app/core/auth/auth.store';
 @Component({
   selector: 'app-donor-profile-page',
   standalone: true,
-  imports: [ReactiveFormsModule, Button, InputText, Password, Message, RouterLink],
+  imports: [ReactiveFormsModule, Button, InputText, Password, Message, Dialog, RouterLink],
   templateUrl: './donor-profile-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -30,6 +31,8 @@ export class DonorProfilePageComponent implements OnInit {
   protected readonly isChangingPassword = signal(false);
   protected readonly passwordSuccess = signal('');
   protected readonly passwordError = signal('');
+  protected readonly showDeleteDialog = signal(false);
+  protected readonly isDeleting = signal(false);
 
   protected readonly form = new FormGroup({
     email: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.email] }),
@@ -121,8 +124,22 @@ export class DonorProfilePageComponent implements OnInit {
   }
 
   protected requestDeletion(): void {
-    if (confirm('Are you sure you want to request account deletion? This action cannot be undone.')) {
-      this.donorService.requestAccountDeletion().subscribe();
-    }
+    this.showDeleteDialog.set(true);
+  }
+
+  protected confirmDeletion(): void {
+    this.isDeleting.set(true);
+    this.donorService.requestAccountDeletion().subscribe({
+      next: () => {
+        this.isDeleting.set(false);
+        this.showDeleteDialog.set(false);
+        this.authStore.logout();
+        this.authService.logout();
+      },
+      error: () => {
+        this.isDeleting.set(false);
+        this.showDeleteDialog.set(false);
+      },
+    });
   }
 }

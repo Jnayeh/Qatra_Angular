@@ -3,6 +3,7 @@ import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { ToggleSwitch } from 'primeng/toggleswitch';
 import { Message } from 'primeng/message';
 import maplibregl from 'maplibre-gl';
+import { Subscription } from 'rxjs';
 import { initMapLibre } from '@/app/shared/utils/map-init';
 import { reverseGeocode } from '@/app/shared/utils/geocoding';
 
@@ -16,6 +17,7 @@ import { reverseGeocode } from '@/app/shared/utils/geocoding';
 export class LocationPickerComponent implements AfterViewInit, OnDestroy {
   private map: maplibregl.Map | null = null;
   private marker: maplibregl.Marker | null = null;
+  private gpsSub: Subscription | null = null;
 
   readonly mapContainer = viewChild.required<ElementRef<HTMLElement>>('mapContainer');
 
@@ -31,7 +33,7 @@ export class LocationPickerComponent implements AfterViewInit, OnDestroy {
   }
 
   constructor() {
-    this.useGpsControl.valueChanges.subscribe((enabled) => this.toggleGps(enabled));
+    this.gpsSub = this.useGpsControl.valueChanges.subscribe((enabled) => this.toggleGps(enabled));
   }
 
   ngAfterViewInit(): void {
@@ -56,6 +58,7 @@ export class LocationPickerComponent implements AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.gpsSub?.unsubscribe();
     this.map?.remove();
   }
 

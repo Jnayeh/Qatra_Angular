@@ -1,11 +1,11 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { ProgressSpinner } from 'primeng/progressspinner';
+import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 
 @Component({
   selector: 'app-loading-spinner',
   standalone: true,
-  imports: [ProgressSpinner],
   templateUrl: './loading-spinner.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class LoadingSpinnerComponent {}
+export class LoadingSpinnerComponent {
+  @Input() size = 'w-10 h-10';
+}

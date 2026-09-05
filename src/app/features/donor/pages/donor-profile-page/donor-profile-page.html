@@ -1,115 +1,143 @@
-<div class="max-w-2xl mx-auto space-y-6">
-  <div>
-    <h1 class="text-2xl font-bold text-gray-900">My Profile</h1>
-    <p class="text-sm text-gray-500 mt-1">Manage your personal information and account settings.</p>
+<div class="min-h-screen">
+
+  <div class="bg-gradient-to-br from-primary-700 via-primary-600 to-primary-500 text-white px-4 pt-8 pb-16 sm:px-6 sm:pt-10 sm:pb-20">
+    <div class="max-w-4xl mx-auto">
+      <h1 class="text-2xl sm:text-3xl font-bold">My Profile</h1>
+      <p class="text-primary-100 text-sm mt-1">Manage your personal information and account settings.</p>
+    </div>
   </div>
 
-  @if (isLoading()) {
-    <div class="bg-white rounded-xl border border-gray-200 p-5 text-center text-gray-500">Loading...</div>
-  } @else {
-    <div class="bg-white rounded-xl border border-gray-200 p-5">
-      <form [formGroup]="form" (ngSubmit)="onSubmit()" class="flex flex-col gap-4">
-        <div class="grid grid-cols-2 gap-4">
+  <div class="max-w-4xl mx-auto -mt-10 p-4 sm:px-6 space-y-6">
+
+    @if (isLoading()) {
+      <div class="flex items-center justify-center py-12 bg-white rounded-2xl border border-gray-200 shadow-md">
+        <p class="text-sm text-gray-400">Loading...</p>
+      </div>
+    } @else {
+      <div class="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-md">
+        <div class="px-5 py-4 border-b border-gray-100">
+          <h3 class="text-lg font-semibold text-gray-900">Personal Information</h3>
+        </div>
+        <div class="p-5">
+          <form [formGroup]="form" (ngSubmit)="onSubmit()" class="flex flex-col gap-4">
+            <div class="grid grid-cols-2 gap-4">
+              <div class="flex flex-col gap-2">
+                <label for="firstName" class="text-sm font-medium text-gray-700">First Name</label>
+                <input pInputText id="firstName" formControlName="firstName" class="w-full" />
+                @if (form.get('firstName')?.invalid && form.get('firstName')?.touched) {
+                  <small class="text-red-500">First name is required</small>
+                }
+              </div>
+              <div class="flex flex-col gap-2">
+                <label for="familyName" class="text-sm font-medium text-gray-700">Last Name</label>
+                <input pInputText id="familyName" formControlName="familyName" class="w-full" />
+                @if (form.get('familyName')?.invalid && form.get('familyName')?.touched) {
+                  <small class="text-red-500">Last name is required</small>
+                }
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-2">
+              <label for="displayName" class="text-sm font-medium text-gray-700">Display Name</label>
+              <input pInputText id="displayName" formControlName="displayName" class="w-full" />
+              @if (form.get('displayName')?.invalid && form.get('displayName')?.touched) {
+                <small class="text-red-500">Display name is required (min 2 characters)</small>
+              }
+            </div>
+
+            <div class="flex flex-col gap-2">
+              <label for="email" class="text-sm font-medium text-gray-700">Email</label>
+              <input pInputText id="email" formControlName="email" class="w-full" />
+              @if (form.get('email')?.invalid && form.get('email')?.touched) {
+                <small class="text-red-500">Valid email is required</small>
+              }
+            </div>
+
+            <div class="flex flex-col gap-2">
+              <label for="phone" class="text-sm font-medium text-gray-700">Phone</label>
+              <input pInputText id="phone" formControlName="phone" class="w-full" />
+              @if (form.get('phone')?.invalid && form.get('phone')?.touched) {
+                <small class="text-red-500">Invalid phone number</small>
+              }
+            </div>
+
+            @if (saveSuccess()) {
+              <p-message severity="success" [text]="saveSuccess()" styleClass="w-full" />
+            }
+            @if (saveError()) {
+              <p-message severity="error" [text]="saveError()" styleClass="w-full" />
+            }
+
+            <div class="flex gap-4 pt-2">
+              <p-button severity="primary" type="submit" [disabled]="form.invalid || isSaving()" [loading]="isSaving()">Save Changes</p-button>
+              <p-button severity="secondary" variant="outlined" routerLink="/donor/home">Cancel</p-button>
+            </div>
+          </form>
+        </div>
+      </div>
+    }
+
+    <div class="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-md">
+      <div class="px-5 py-4 border-b border-gray-100">
+        <h3 class="text-lg font-semibold text-gray-900">Change Password</h3>
+      </div>
+      <div class="p-5">
+        <form [formGroup]="passwordForm" (ngSubmit)="onChangePassword()" class="flex flex-col gap-4">
           <div class="flex flex-col gap-2">
-            <label for="firstName" class="text-sm font-medium text-gray-700">First Name</label>
-            <input pInputText id="firstName" formControlName="firstName" class="w-full" />
-            @if (form.get('firstName')?.invalid && form.get('firstName')?.touched) {
-              <small class="text-red-500">First name is required</small>
+            <label for="currentPassword" class="text-sm font-medium text-gray-700">Current Password</label>
+            <p-password id="currentPassword" formControlName="currentPassword" [feedback]="false" [toggleMask]="true" styleClass="w-full" inputStyleClass="w-full" />
+          </div>
+
+          <div class="flex flex-col gap-2">
+            <label for="newPassword" class="text-sm font-medium text-gray-700">New Password</label>
+            <p-password id="newPassword" formControlName="newPassword" [toggleMask]="true" styleClass="w-full" inputStyleClass="w-full" />
+            @if (passwordForm.get('newPassword')?.invalid && passwordForm.get('newPassword')?.touched) {
+              <small class="text-red-500">Password must be at least 8 characters</small>
             }
           </div>
+
           <div class="flex flex-col gap-2">
-            <label for="familyName" class="text-sm font-medium text-gray-700">Last Name</label>
-            <input pInputText id="familyName" formControlName="familyName" class="w-full" />
-            @if (form.get('familyName')?.invalid && form.get('familyName')?.touched) {
-              <small class="text-red-500">Last name is required</small>
-            }
+            <label for="confirmPassword" class="text-sm font-medium text-gray-700">Confirm New Password</label>
+            <p-password id="confirmPassword" formControlName="confirmPassword" [feedback]="false" [toggleMask]="true" styleClass="w-full" inputStyleClass="w-full" />
           </div>
-        </div>
 
-        <div class="flex flex-col gap-2">
-          <label for="displayName" class="text-sm font-medium text-gray-700">Display Name</label>
-          <input pInputText id="displayName" formControlName="displayName" class="w-full" />
-          @if (form.get('displayName')?.invalid && form.get('displayName')?.touched) {
-            <small class="text-red-500">Display name is required (min 2 characters)</small>
+          @if (passwordSuccess()) {
+            <p-message severity="success" [text]="passwordSuccess()" styleClass="w-full" />
           }
-        </div>
-
-        <div class="flex flex-col gap-2">
-          <label for="email" class="text-sm font-medium text-gray-700">Email</label>
-          <input pInputText id="email" formControlName="email" class="w-full" />
-          @if (form.get('email')?.invalid && form.get('email')?.touched) {
-            <small class="text-red-500">Valid email is required</small>
+          @if (passwordError()) {
+            <p-message severity="error" [text]="passwordError()" styleClass="w-full" />
           }
-        </div>
 
-        <div class="flex flex-col gap-2">
-          <label for="phone" class="text-sm font-medium text-gray-700">Phone</label>
-          <input pInputText id="phone" formControlName="phone" class="w-full" />
-          @if (form.get('phone')?.invalid && form.get('phone')?.touched) {
-            <small class="text-red-500">Invalid phone number</small>
-          }
-        </div>
-
-        @if (saveSuccess()) {
-          <p-message severity="success" [text]="saveSuccess()" styleClass="w-full" />
-        }
-        @if (saveError()) {
-          <p-message severity="error" [text]="saveError()" styleClass="w-full" />
-        }
-
-        <div class="flex gap-4 pt-2">
-          <p-button severity="primary" type="submit" [disabled]="form.invalid || isSaving()" [loading]="isSaving()">Save Changes</p-button>
-          <p-button severity="secondary" variant="outlined" routerLink="/donor/home">Cancel</p-button>
-        </div>
-      </form>
+          <div class="pt-2">
+            <p-button severity="primary" type="submit" [disabled]="passwordForm.invalid || isChangingPassword()" label="Change Password" />
+          </div>
+        </form>
+      </div>
     </div>
-  }
 
-  <div class="bg-white rounded-xl border border-gray-200">
-    <div class="px-5 py-4 border-b border-gray-100">
-      <h3 class="text-lg font-semibold text-gray-900">Change Password</h3>
+    <div class="bg-white rounded-2xl border border-red-200 overflow-hidden shadow-md">
+      <div class="px-5 py-4 border-b border-gray-100">
+        <h3 class="text-lg font-semibold text-red-600">Danger Zone</h3>
+      </div>
+      <div class="p-5">
+        <p class="text-sm text-gray-500 mb-4">Request permanent deletion of your account and all associated data (GDPR).</p>
+        <p-button severity="danger" (click)="requestDeletion()">Request Account Deletion</p-button>
+      </div>
     </div>
-    <div class="p-5">
-      <form [formGroup]="passwordForm" (ngSubmit)="onChangePassword()" class="flex flex-col gap-4">
-        <div class="flex flex-col gap-2">
-          <label for="currentPassword" class="text-sm font-medium text-gray-700">Current Password</label>
-          <p-password id="currentPassword" formControlName="currentPassword" [feedback]="false" [toggleMask]="true" styleClass="w-full" inputStyleClass="w-full" />
-        </div>
 
-        <div class="flex flex-col gap-2">
-          <label for="newPassword" class="text-sm font-medium text-gray-700">New Password</label>
-          <p-password id="newPassword" formControlName="newPassword" [toggleMask]="true" styleClass="w-full" inputStyleClass="w-full" />
-          @if (passwordForm.get('newPassword')?.invalid && passwordForm.get('newPassword')?.touched) {
-            <small class="text-red-500">Password must be at least 8 characters</small>
-          }
-        </div>
-
-        <div class="flex flex-col gap-2">
-          <label for="confirmPassword" class="text-sm font-medium text-gray-700">Confirm New Password</label>
-          <p-password id="confirmPassword" formControlName="confirmPassword" [feedback]="false" [toggleMask]="true" styleClass="w-full" inputStyleClass="w-full" />
-        </div>
-
-        @if (passwordSuccess()) {
-          <p-message severity="success" [text]="passwordSuccess()" styleClass="w-full" />
-        }
-        @if (passwordError()) {
-          <p-message severity="error" [text]="passwordError()" styleClass="w-full" />
-        }
-
-        <div class="pt-2">
-          <p-button severity="primary" type="submit" [disabled]="passwordForm.invalid || isChangingPassword()" label="Change Password" />
-        </div>
-      </form>
-    </div>
   </div>
 
-  <div class="bg-white rounded-xl border border-red-200">
-    <div class="px-5 py-4 border-b border-gray-100">
-      <h3 class="text-lg font-semibold text-red-600">Danger Zone</h3>
-    </div>
-    <div class="p-5">
-      <p class="text-sm text-gray-500 mb-4">Request permanent deletion of your account and all associated data (GDPR).</p>
-      <p-button severity="danger" (click)="requestDeletion()">Request Account Deletion</p-button>
-    </div>
-  </div>
+  <p-dialog header="Request Account Deletion" [visible]="showDeleteDialog()" (visibleChange)="showDeleteDialog.set($event)" [modal]="true" [style]="{ width: '400px' }" [closable]="!isDeleting()">
+    <p class="text-sm text-gray-600">
+      Are you sure you want to permanently delete your account?
+      All associated data will be removed in accordance with GDPR.
+      <span class="font-medium text-gray-900">This action cannot be undone.</span>
+    </p>
+    <ng-template #footer>
+      <div class="flex justify-end gap-2">
+        <p-button label="Cancel" severity="secondary" [text]="true" (click)="showDeleteDialog.set(false)" [disabled]="isDeleting()" />
+        <p-button label="Yes, Delete My Account" severity="danger" [loading]="isDeleting()" (click)="confirmDeletion()" />
+      </div>
+    </ng-template>
+  </p-dialog>
 </div>

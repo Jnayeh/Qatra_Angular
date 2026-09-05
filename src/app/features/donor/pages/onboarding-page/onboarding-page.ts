@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { forkJoin, of, switchMap } from 'rxjs';
 import { Button } from 'primeng/button';
 import { ToggleSwitch } from 'primeng/toggleswitch';
 import { Textarea } from 'primeng/textarea';
@@ -86,11 +87,13 @@ export class OnboardingPageComponent implements OnInit {
   protected finish(): void {
     this.isLoading.set(true);
 
+    const updates = [];
+
     if (!this.bloodTypeForm.value.unknown && this.bloodTypeForm.value.type) {
-      this.store.updateBloodType(this.bloodTypeForm.value.type);
+      updates.push(this.store.updateBloodType(this.bloodTypeForm.value.type));
     }
 
-    this.store.updateHealthQuestionnaire({
+    updates.push(this.store.updateHealthQuestionnaire({
       hasChronicIllness: this.healthForm.value.hasChronicIllness ?? false,
       medicalConditionsDetails: this.healthForm.value.medicalConditionsDetails ?? null,
       onMedication: this.healthForm.value.onMedication ?? false,
@@ -98,26 +101,34 @@ export class OnboardingPageComponent implements OnInit {
       lastSurgeryAt: this.healthForm.value.lastSurgeryAt ? `${this.healthForm.value.lastSurgeryAt}T00:00:00Z` : null,
       lastTravelAt: this.healthForm.value.lastTravelAt ? `${this.healthForm.value.lastTravelAt}T00:00:00Z` : null,
       lastTattooOrPiercingAt: this.healthForm.value.lastTattooOrPiercingAt ? `${this.healthForm.value.lastTattooOrPiercingAt}T00:00:00Z` : null,
-    });
+    }));
 
     const lat = this.locationForm.value.latitude;
     const lng = this.locationForm.value.longitude;
     if (lat != null && lng != null) {
-      this.store.updateLocation({
+      updates.push(this.store.updateLocation({
         latitude: lat,
         longitude: lng,
         city: this.locationForm.value.city ?? undefined,
         country: this.locationForm.value.country ?? undefined,
-      });
+      }));
     }
 
-    this.store.updateNotificationPrefs({
+    updates.push(this.store.updateNotificationPrefs({
       frequency: this.prefsForm.value.frequency as any,
       allowEmergencyNotifications: this.prefsForm.value.allowEmergencyNotifications ?? true,
       quietHours: null,
       maxNotificationDistanceKm: 25,
-    });
+    }));
 
-    this.router.navigate(['/donor/home']);
+    forkJoin(updates.length ? updates : [of(null)]).pipe(
+      switchMap(() => {
+        this.store.loadProfile();
+        return of(null);
+      }),
+    ).subscribe({
+      next: () => this.router.navigate(['/donor/home']),
+      error: () => this.router.navigate(['/donor/home']),
+    });
   }
 }

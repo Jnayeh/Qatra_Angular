@@ -290,7 +290,7 @@ export class NotificationCenterPageComponent implements OnInit, AfterViewInit, O
   }
 
   protected formatDate(dateStr: string): string {
-    return new Date(dateStr).toLocaleString();
+    return new Date(dateStr).toLocaleString('en-GB');
   }
 
   protected readonly formatTimeSlot = formatTime;

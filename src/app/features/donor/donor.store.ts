@@ -121,25 +121,31 @@ export const DonorStore = signalStore(
       );
     },
 
-    updateHealthQuestionnaire(data: Partial<HealthQuestionnaire>): void {
-      donorService.updateHealthQuestionnaire(data).subscribe({
-        next: (res) => patchState(store, { healthQuestionnaire: res.data }),
-        error: (err) => patchState(store, { error: err.friendlyMessage }),
-      });
+    updateHealthQuestionnaire(data: Partial<HealthQuestionnaire>) {
+      return donorService.updateHealthQuestionnaire(data).pipe(
+        tap({
+          next: (res) => patchState(store, { healthQuestionnaire: res.data }),
+          error: (err) => patchState(store, { error: err.friendlyMessage }),
+        }),
+      );
     },
 
-    updateLocation(data: { latitude: number; longitude: number; city?: string; country?: string }): void {
-      donorService.updateLocation(data).subscribe({
-        next: (res) => patchState(store, { profile: res.data }),
-        error: (err) => patchState(store, { error: err.friendlyMessage }),
-      });
+    updateLocation(data: { latitude: number; longitude: number; city?: string; country?: string }) {
+      return donorService.updateLocation(data).pipe(
+        tap({
+          next: (res) => patchState(store, { profile: res.data }),
+          error: (err) => patchState(store, { error: err.friendlyMessage }),
+        }),
+      );
     },
 
-    updateNotificationPrefs(prefs: NotificationPreferences): void {
-      donorService.updateNotificationPrefs(prefs).subscribe({
-        next: (res) => patchState(store, { profile: res.data }),
-        error: (err) => patchState(store, { error: err.friendlyMessage }),
-      });
+    updateNotificationPrefs(prefs: NotificationPreferences) {
+      return donorService.updateNotificationPrefs(prefs).pipe(
+        tap({
+          next: (res) => patchState(store, { profile: res.data }),
+          error: (err) => patchState(store, { error: err.friendlyMessage }),
+        }),
+      );
     },
   })),
 );

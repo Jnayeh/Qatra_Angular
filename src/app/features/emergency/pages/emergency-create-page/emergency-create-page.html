@@ -80,7 +80,9 @@
       <div class="flex justify-end gap-2">
         <p-button label="Cancel" severity="secondary" styleClass="p-button-outlined" type="button" routerLink="/center-management/emergencies"></p-button>
         @if (submitting()) {
-          <p-button [disabled]="true" icon="pi pi-spin pi-spinner"></p-button>
+          <svg class="w-5 h-5" viewBox="0 0 48 48" fill="none" style="animation: qatra-drop 1.4s ease-in-out infinite, qatra-pulse 1.4s ease-in-out infinite">
+            <path d="M24 6C24 6 10 20.5 10 30a14 14 0 0 0 28 0C38 20.5 24 6 24 6Z" stroke="#C0182A" stroke-width="3" stroke-linejoin="round"/>
+          </svg>
         } @else {
           <p-button label="Create Emergency" type="submit" [disabled]="form.invalid"></p-button>
         }

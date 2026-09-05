@@ -24,7 +24,7 @@ export class DonorDashboardPageComponent implements OnInit {
     const items = [
       { label: 'Set blood type', done: !!this.store.profile()?.bloodType && this.store.profile()?.bloodType !== 'UNKNOWN', link: '/donor/blood-type' },
       { label: 'Set location', done: !!this.store.profile()?.city, link: '/donor/location' },
-      { label: 'Health questionnaire', done: this.store.profileComplete(), link: '/donor/health-questionnaire' },
+      { label: 'Health questionnaire', done: !!this.store.healthQuestionnaire(), link: '/donor/health-questionnaire' },
       { label: 'Notification preferences', done: !!this.store.profile()?.notificationPreferences, link: '/donor/notification-prefs' },
     ];
     const done = items.filter((i) => i.done).length;

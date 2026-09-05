@@ -4,6 +4,7 @@ import type { Observable } from 'rxjs';
 import type { ApiResponse } from '@/app/shared/models/api-response.model';
 import type { UserDetail } from '@/app/shared/models/user.model';
 import type { AuditLogEntry, MetricsResponse, CenterMetrics, RestrictedUser, SystemHealth } from '@/app/shared/models/analytics.model';
+import type { DemandForecast } from '@/app/shared/models/forecast.model';
 import type { DataDeletionRequest, SystemConfigEntry } from '@/app/shared/models/config.model';
 import { ApiService } from '@/app/core/http/api.service';
 import { environment } from '@/environments/environment';
@@ -101,5 +102,9 @@ export class AdminService {
 
   getSystemHealth(): Observable<ApiResponse<SystemHealth>> {
     return this.api.get('/api/v1/admin/health');
+  }
+
+  getForecasts(params?: Record<string, string | number | boolean | undefined>): Observable<ApiResponse<DemandForecast[]>> {
+    return this.api.get('/api/v1/analytics/forecasts', params);
   }
 }

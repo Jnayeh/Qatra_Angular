@@ -1,57 +1,66 @@
-<div class="space-y-6">
-  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-    <div>
-      <h1 class="text-2xl font-bold text-gray-900">Emergencies</h1>
-      <p class="text-sm text-gray-500 mt-1">{{ store.totalElements() }} emergency request{{ store.totalElements() !== 1 ? 's' : '' }}</p>
-    </div>
-    @if (!emergencyPrefix().startsWith('/donor')) {
-      <p-button label="New Emergency" severity="primary" [routerLink]="emergencyPrefix() + '/create'" icon="pi pi-plus"></p-button>
-    }
-  </div>
+<div class="min-h-screen">
 
-  @if (store.isLoading()) {
-    <app-loading-spinner />
-  } @else if (store.emergencies().length === 0) {
-    <app-empty-state icon="exclamation-triangle" title="No emergencies" message="There are no active emergencies at this time." />
-  } @else {
-    <div class="grid gap-4 cols-1 md:cols-2 xl:cols-3">
-      @for (e of store.emergencies(); track e.id) {
-        <div
-          class="bg-white rounded-2xl p-5 shadow-md cursor-pointer hover:shadow-lg transition-all border border-gray-100"
-          [routerLink]="[emergencyPrefix(), e.id]"
-        >
-          <div class="flex items-center justify-between">
-            <div class="flex items-center gap-4">
-              <i class="pi pi-exclamation-triangle text-red-500 text-3xl"></i>
-              <div>
-                <p class="text-gray-900 font-semibold">Blood {{ e.bloodType }} – {{ e.unitsNeeded }} units needed</p>
-                <p class="text-sm text-gray-500">Center #{{ e.centerId }} · Urgency: {{ e.urgency }}</p>
-              </div>
-            </div>
-            <app-status-badge [status]="e.status" />
-          </div>
-        </div>
+  <div class="bg-gradient-to-br from-red-700 via-red-600 to-amber-500 text-white px-4 pt-8 pb-16 sm:px-6 sm:pt-10 sm:pb-20">
+    <div class="max-w-4xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div>
+        <h1 class="text-2xl sm:text-3xl font-bold">Emergencies</h1>
+        <p class="text-red-100 text-sm mt-1">{{ store.totalElements() }} emergency request{{ store.totalElements() !== 1 ? 's' : '' }}</p>
+      </div>
+      @if (!emergencyPrefix().startsWith('/donor')) {
+        <a pButton label="New Emergency" [routerLink]="emergencyPrefix() + '/create'" icon="pi pi-plus"
+           styleClass="p-button-secondary p-button-outlined !border-white !text-white hover:!bg-white/10"></a>
       }
     </div>
+  </div>
 
-    @if (store.totalPages() > 1) {
-      <div class="flex items-center justify-center gap-2 pt-4">
-        <p-button
-          icon="pi pi-chevron-left"
-          [rounded]="true"
-          [text]="true"
-          [disabled]="store.currentPage() <= 1"
-          (onClick)="store.goToPage(store.currentPage() - 1)"
-        />
-        <span class="text-sm text-gray-500">Page {{ store.currentPage() }} of {{ store.totalPages() }}</span>
-        <p-button
-          icon="pi pi-chevron-right"
-          [rounded]="true"
-          [text]="true"
-          [disabled]="!store.hasMorePages()"
-          (onClick)="store.goToPage(store.currentPage() + 1)"
-        />
+  <div class="max-w-4xl mx-auto -mt-10 p-4 sm:px-6 space-y-6">
+
+    @if (store.isLoading()) {
+      <app-loading-spinner />
+    } @else if (store.emergencies().length === 0) {
+      <app-empty-state icon="exclamation-triangle" title="No emergencies" message="There are no active emergencies at this time." />
+    } @else {
+      <div class="grid gap-4 grid-cols-1 md:grid-cols-2 xl:grid-cols-3">
+        @for (e of store.emergencies(); track e.id) {
+          <div
+            class="bg-white rounded-2xl p-5 shadow-md cursor-pointer hover:shadow-lg transition-all border border-gray-100"
+            [routerLink]="[emergencyPrefix(), e.id]"
+          >
+            <div class="flex items-start justify-between mb-3">
+              <div class="w-11 h-11 rounded-xl bg-red-50 flex items-center justify-center shrink-0">
+                <svg class="w-6 h-6 text-red-500" viewBox="0 0 48 48" fill="none"><path d="M24 38S8 27 8 17a8 8 0 0 1 16-1.2A8 8 0 0 1 40 17c0 10-16 21-16 21Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+              </div>
+              <app-status-badge [status]="e.status" />
+            </div>
+            <p class="text-gray-900 font-semibold">Blood {{ e.bloodType }}</p>
+            <p class="text-sm text-gray-500 mt-1">{{ e.unitsNeeded }} unit{{ e.unitsNeeded !== 1 ? 's' : '' }} needed</p>
+            <div class="flex items-center justify-between mt-3 pt-3 border-t border-gray-100 text-xs text-gray-400">
+              <span>Center #{{ e.centerId }}</span>
+              <span class="font-medium text-amber-600 bg-amber-50 px-2 py-0.5 rounded-full">{{ e.urgency }}</span>
+            </div>
+          </div>
+        }
       </div>
+
+      @if (store.totalPages() > 1) {
+        <div class="flex items-center justify-center gap-2 pt-4">
+          <p-button
+            icon="pi pi-chevron-left"
+            [rounded]="true"
+            [text]="true"
+            [disabled]="store.currentPage() <= 1"
+            (onClick)="store.goToPage(store.currentPage() - 1)"
+          />
+          <span class="text-sm text-gray-500">Page {{ store.currentPage() }} of {{ store.totalPages() }}</span>
+          <p-button
+            icon="pi pi-chevron-right"
+            [rounded]="true"
+            [text]="true"
+            [disabled]="!store.hasMorePages()"
+            (onClick)="store.goToPage(store.currentPage() + 1)"
+          />
+        </div>
+      }
     }
-  }
+  </div>
 </div>

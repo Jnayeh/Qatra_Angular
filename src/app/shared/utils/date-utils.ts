@@ -7,7 +7,7 @@ export function todayUTC(): string {
 }
 
 export function formatDateTime(iso: string): string {
-  return new Date(iso).toLocaleString('en-US', {
+  return new Date(iso).toLocaleString('en-GB', {
     year: 'numeric',
     month: 'short',
     day: 'numeric',
@@ -27,7 +27,7 @@ export function formatDate(iso: string): string {
 export function formatTime(hhmm: string): string {
   const [h, m] = hhmm.split(':').map(Number);
   const dt = new Date(2000, 0, 1, h, m);
-  return dt.toLocaleString('en-US', { hour: '2-digit', minute: '2-digit' });
+  return dt.toLocaleString('en-GB', { hour: '2-digit', minute: '2-digit' });
 }
 
 export function isAfterNowUTC(iso: string): boolean {

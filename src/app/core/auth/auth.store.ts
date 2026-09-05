@@ -165,6 +165,14 @@ export const AuthStore = signalStore(
       localStorage.setItem('refreshToken', refreshToken);
     },
 
+    patchUser(partial: Partial<AuthUser>) {
+      const current = store.user();
+      if (!current) return;
+      const updated = { ...current, ...partial };
+      localStorage.setItem('authUser', JSON.stringify(updated));
+      patchState(store, { user: updated });
+    },
+
     setError(error: string | null) {
       patchState(store, { error });
     },
