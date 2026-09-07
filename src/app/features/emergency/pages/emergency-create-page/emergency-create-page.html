@@ -4,18 +4,23 @@
     <p class="text-sm text-gray-500 mt-1">Submit a new blood donation emergency request for a center.</p>
   </div>
 
-  @if (centerStore.isLoading()) {
+  @if (loading()) {
     <app-loading-spinner />
+  } @else if (myCenter() && myCenter()!.status !== 'ACTIVE') {
+    <div class="bg-white rounded-xl border border-gray-200 p-5">
+      <app-empty-state
+        icon="ban"
+        title="Center not active"
+        message="Emergency requests can only be made when your center is active."
+      />
+    </div>
   } @else {
     <form [formGroup]="form" (ngSubmit)="submit()" class="space-y-4">
       <div class="bg-white rounded-xl border border-gray-200 p-5">
         <div class="space-y-4">
           <div class="flex flex-col gap-2">
             <label for="centerId" class="text-sm font-medium text-gray-700">Center</label>
-            <p-select formControlName="centerId" id="centerId" class="w-full" [options]="centerStore.centers()" optionLabel="name" optionValue="id" />
-            @if (form.get('centerId')?.hasError('required') && form.get('centerId')?.touched) {
-              <small class="text-red-500">Center is required</small>
-            }
+            <p-select formControlName="centerId" id="centerId" class="w-full" [options]="myCenter() ? [myCenter()!] : []" optionLabel="name" optionValue="id" />
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">

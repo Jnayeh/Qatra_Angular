@@ -30,6 +30,33 @@
       </div>
     </div>
 
+    @if (e.responseCount != null) {
+      <div class="bg-white rounded-xl border border-gray-200 p-5">
+        <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+          <div>
+            <div class="text-2xl font-bold text-gray-900">{{ e.matchedDonorCount }}</div>
+            <div class="text-xs text-gray-500">Donors Matched</div>
+          </div>
+          <div>
+            <div class="text-2xl font-bold text-gray-900">{{ e.pendingMatchCount }}</div>
+            <div class="text-xs text-gray-500">Pending Matches</div>
+          </div>
+          <div>
+            <div class="text-2xl font-bold text-gray-900">{{ e.responseCount }}</div>
+            <div class="text-xs text-gray-500">Total Responses</div>
+          </div>
+          <div>
+            <div class="text-2xl font-bold text-green-600">{{ e.acceptedCount }}</div>
+            <div class="text-xs text-gray-500">Accepted</div>
+          </div>
+          <div>
+            <div class="text-2xl font-bold text-red-600">{{ e.declinedCount }}</div>
+            <div class="text-xs text-gray-500">Declined</div>
+          </div>
+        </div>
+      </div>
+    }
+
     @if (authStore.isDonor() && e.status === 'OPEN') {
       <div class="bg-white rounded-xl border border-primary-200 p-5">
         <div class="flex gap-4">

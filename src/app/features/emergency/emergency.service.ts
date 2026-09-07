@@ -21,8 +21,8 @@ export class EmergencyService {
   }
 
 
-  escalate(id: number, data: EmergencyCreateRequest): Observable<ApiResponse<EmergencyDetail>> {
-    return this.api.put(`/api/v1/emergencies/${id}`, data);
+  escalate(id: number): Observable<ApiResponse<EmergencyDetail>> {
+    return this.api.post(`/api/v1/emergencies/${id}/escalate`);
   }
 
   cancelEmergency(id: number): Observable<ApiResponse<EmergencyDetail>> {

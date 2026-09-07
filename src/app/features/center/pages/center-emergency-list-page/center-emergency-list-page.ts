@@ -1,20 +1,28 @@
-import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Button } from 'primeng/button';
+import { Dialog } from 'primeng/dialog';
 import { TableModule } from 'primeng/table';
+import { Textarea } from 'primeng/textarea';
+import { Tooltip } from 'primeng/tooltip';
 import { CenterService } from '@/app/features/center/center.service';
 import { EmergencyService } from '@/app/features/emergency/emergency.service';
+import { EmergencyDetailsDialogComponent } from '@/app/features/emergency/components/emergency-details-dialog/emergency-details-dialog';
 import { AuthStore } from '@/app/core/auth/auth.store';
 import { LoadingSpinnerComponent } from '@/app/shared/components/loading-spinner/loading-spinner';
 import { EmptyStateComponent } from '@/app/shared/components/empty-state/empty-state';
 import { StatusBadgeComponent } from '@/app/shared/components/status-badge/status-badge';
 import type { Emergency, EmergencyStatus } from '@/app/shared/models/emergency.model';
 
+type EmergencyAction = 'cancel' | 'resolve' | 'escalate';
+
 @Component({
   selector: 'app-center-emergency-list-page',
   standalone: true,
-  imports: [CommonModule, Button, RouterLink, TableModule, LoadingSpinnerComponent, EmptyStateComponent, StatusBadgeComponent],
+  imports: [CommonModule, FormsModule, Button, Dialog, RouterLink, TableModule, Textarea, Tooltip,
+    EmergencyDetailsDialogComponent, LoadingSpinnerComponent, EmptyStateComponent, StatusBadgeComponent],
   templateUrl: './center-emergency-list-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -31,6 +39,20 @@ export class CenterEmergencyListPageComponent implements OnInit {
   protected readonly totalElements = signal(0);
   protected readonly statusFilter = signal<EmergencyStatus | ''>('');
   protected readonly pageSize = 20;
+
+  protected readonly selectedForDetails = signal<Emergency | null>(null);
+  protected readonly confirmDialogOpen = signal(false);
+  protected readonly actionEmergency = signal<Emergency | null>(null);
+  protected readonly pendingAction = signal<EmergencyAction | null>(null);
+  protected readonly resolveNotes = signal('');
+  protected readonly busy = signal(false);
+
+  protected readonly confirmHeader = computed(() => {
+    const action = this.pendingAction();
+    if (action === 'cancel') return 'Cancel Emergency?';
+    if (action === 'resolve') return 'Resolve Emergency?';
+    return 'Escalate Emergency?';
+  });
 
   protected readonly statuses: EmergencyStatus[] = ['OPEN', 'FULFILLED', 'CANCELLED', 'EXPIRED'];
 
@@ -101,5 +123,47 @@ export class CenterEmergencyListPageComponent implements OnInit {
       LOW: 'bg-green-100 text-green-700',
     };
     return map[urgency] ?? 'bg-gray-100 text-gray-700';
+  }
+
+  protected showDetails(emergency: Emergency): void {
+    this.selectedForDetails.set(emergency);
+  }
+
+  protected closeDetails(): void {
+    this.selectedForDetails.set(null);
+  }
+
+  protected openAction(emergency: Emergency, action: EmergencyAction): void {
+    this.actionEmergency.set(emergency);
+    this.pendingAction.set(action);
+    this.resolveNotes.set('');
+    this.confirmDialogOpen.set(true);
+  }
+
+  protected closeConfirm(): void {
+    if (this.busy()) return;
+    this.confirmDialogOpen.set(false);
+  }
+
+  protected confirmAction(): void {
+    const emergency = this.actionEmergency();
+    const action = this.pendingAction();
+    if (!emergency || !action) return;
+
+    this.busy.set(true);
+    const id = emergency.id;
+    const request =
+      action === 'cancel' ? this.emergencyService.cancelEmergency(id)
+      : action === 'resolve' ? this.emergencyService.resolve(id, this.resolveNotes())
+      : this.emergencyService.escalate(id);
+
+    request.subscribe({
+      next: () => {
+        this.busy.set(false);
+        this.confirmDialogOpen.set(false);
+        this.load();
+      },
+      error: () => this.busy.set(false),
+    });
   }
 }

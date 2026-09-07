@@ -1,43 +1,97 @@
-<div class="max-w-2xl mx-auto space-y-6">
+<div class="max-w-4xl mx-auto space-y-6">
   <div>
     <h1 class="text-2xl font-bold text-gray-900">Check-In</h1>
-    <p class="text-sm text-gray-500 mt-1">Scan a QR code or enter an appointment ID to check in a donor.</p>
+    <p class="text-sm text-gray-500 mt-1">Scan a QR code or check in donors from today's appointment list.</p>
   </div>
 
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-    <div class="bg-white rounded-xl border border-gray-200">
-      <div class="px-5 py-4 border-b border-gray-100">
-        <h3 class="text-lg font-semibold text-gray-900">QR Scanner</h3>
-      </div>
-      <div class="p-5">
-        @if (!scannerReady()) {
-          <p-button label="Start Camera" severity="primary" (click)="startScanner()" [disabled]="scanning()" [loading]="scanning()" />
-        }
-        <div #scannerContainer class="w-full aspect-square bg-black rounded-md overflow-hidden mt-2"></div>
-        @if (scannerReady()) {
-          <p-button label="Stop Camera" severity="danger" [outlined]="true" (click)="stopScanner()" class="mt-2" />
-        }
-        @if (scanError()) {
-          <p class="text-red-500 text-sm mt-2">{{ scanError() }}</p>
-        }
-      </div>
-    </div>
+  <p-tabs value="qr">
+    <p-tablist>
+      <p-tab value="qr">QR Code</p-tab>
+      <p-tab value="list">Appointments</p-tab>
+    </p-tablist>
 
-    <div class="bg-white rounded-xl border border-gray-200">
-      <div class="px-5 py-4 border-b border-gray-100">
-        <h3 class="text-lg font-semibold text-gray-900">Manual Entry</h3>
-      </div>
-      <div class="p-5">
-        <div class="space-y-3">
-          <div class="flex flex-col gap-2">
-            <label for="appointmentId" class="text-sm font-medium text-gray-700">Appointment ID</label>
-            <input pInputText id="appointmentId" type="number" [(ngModel)]="manualAppointmentId" placeholder="Enter appointment ID" class="w-full" />
+    <p-tabpanel value="qr">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+        <div class="bg-white rounded-xl border border-gray-200">
+          <div class="px-5 py-4 border-b border-gray-100">
+            <h3 class="text-lg font-semibold text-gray-900">QR Scanner</h3>
           </div>
-          <p-button label="Check In" severity="primary" (click)="manualCheckIn()" [disabled]="!manualAppointmentId() || checkingIn()" [loading]="checkingIn()" class="w-full" />
+          <div class="p-5">
+            @if (!scannerReady()) {
+              <p-button label="Start Camera" severity="primary" (click)="startScanner()" [disabled]="scanning()" [loading]="scanning()" />
+            }
+            <div #scannerContainer class="w-full aspect-square bg-black rounded-md overflow-hidden mt-2"></div>
+            @if (scannerReady()) {
+              <p-button label="Stop Camera" severity="danger" [outlined]="true" (click)="stopScanner()" class="mt-2" />
+            }
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl border border-gray-200">
+          <div class="px-5 py-4 border-b border-gray-100">
+            <h3 class="text-lg font-semibold text-gray-900">Manual Entry</h3>
+          </div>
+          <div class="p-5">
+            <div class="space-y-3">
+              <div class="flex flex-col gap-2">
+                <label for="appointmentId" class="text-sm font-medium text-gray-700">Appointment ID</label>
+                <input pInputText id="appointmentId" type="number" [(ngModel)]="manualAppointmentId" placeholder="Enter appointment ID" class="w-full" />
+              </div>
+              <p-button label="Check In" severity="primary" (click)="manualCheckIn()" [disabled]="!manualAppointmentId() || checkingIn()" [loading]="checkingIn()" class="w-full" />
+            </div>
+          </div>
         </div>
       </div>
-    </div>
-  </div>
+    </p-tabpanel>
+
+    <p-tabpanel value="list">
+      <div class="mt-4">
+        @if (isLoading()) {
+          <app-loading-spinner />
+        } @else if (queue().length === 0) {
+          <div class="bg-white rounded-xl border border-gray-200 p-5">
+            <app-empty-state icon="list" title="No appointments today" message="There are no appointments to check in for today." />
+          </div>
+        } @else {
+          <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+            <p-table [value]="queue()" [tableStyle]="{ 'min-width': '50rem' }">
+              <ng-template pTemplate="header">
+                <tr>
+                  <th class="text-gray-500">Appointment</th>
+                  <th class="text-gray-500">Donor</th>
+                  <th class="text-gray-500">Type</th>
+                  <th class="text-gray-500">Status</th>
+                  <th class="text-gray-500">Actions</th>
+                </tr>
+              </ng-template>
+              <ng-template pTemplate="body" let-a>
+                <tr>
+                  <td class="text-gray-900">#{{ a.id }}</td>
+                  <td class="text-gray-900">Donor #{{ a.donorId }}</td>
+                  <td>
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
+                      {{ a.appointmentType }}
+                    </span>
+                  </td>
+                  <td><app-status-badge [status]="a.status" /></td>
+                  <td>
+                    <p-button
+                      label="Check In"
+                      icon="pi pi-check"
+                      severity="primary"
+                      size="small"
+                      [disabled]="!canCheckIn(a) || checkingIn()"
+                      (click)="checkInFromTable(a.id)"
+                    />
+                  </td>
+                </tr>
+              </ng-template>
+            </p-table>
+          </div>
+        }
+      </div>
+    </p-tabpanel>
+  </p-tabs>
 
   @if (result(); as r) {
     <div class="bg-white rounded-xl border-2 p-5" [class.border-green-500]="r.status === 'CHECKED_IN'" [class.border-red-500]="r.status !== 'CHECKED_IN'">
@@ -51,5 +105,9 @@
         <p class="text-gray-900"><span class="text-gray-500">Type:</span> {{ r.appointmentType }}</p>
       </div>
     </div>
+  }
+
+  @if (scanError()) {
+    <p class="text-red-500 text-sm">{{ scanError() }}</p>
   }
 </div>

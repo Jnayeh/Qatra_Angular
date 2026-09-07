@@ -57,14 +57,13 @@
               </td>
               <td><app-status-badge [status]="e.status" /></td>
               <td class="text-gray-600 text-sm">{{ e.createdAt | date: 'medium' }}</td>
-              <td class="text-right">
-                <a
-                  pButton
-                  label="View"
-                  severity="secondary"
-                  styleClass="p-button-text p-button-sm"
-                  routerLink="/center-management/emergencies/{{ e.id }}"
-                ></a>
+              <td class="text-right whitespace-nowrap">
+                @if (e.status === 'OPEN') {
+                  <p-button icon="pi pi-times" severity="danger" styleClass="p-button-rounded p-button-text" pTooltip="Cancel" tooltipPosition="top" (click)="openAction(e, 'cancel')" />
+                  <p-button icon="pi pi-check" severity="success" styleClass="p-button-rounded p-button-text" pTooltip="Resolve" tooltipPosition="top" (click)="openAction(e, 'resolve')" />
+                  <p-button icon="pi pi-arrow-up" severity="warn" styleClass="p-button-rounded p-button-text" pTooltip="Escalate" tooltipPosition="top" (click)="openAction(e, 'escalate')" />
+                }
+                <p-button icon="pi pi-eye" severity="secondary" styleClass="p-button-rounded p-button-text" pTooltip="Details" tooltipPosition="top" (click)="showDetails(e)" />
               </td>
             </tr>
           </ng-template>
@@ -92,3 +91,33 @@
     </div>
   }
 </div>
+
+<p-dialog [header]="confirmHeader()" [(visible)]="confirmDialogOpen" [modal]="true" [style]="{ width: '440px' }" [closable]="!busy()">
+  @if (pendingAction() === 'resolve') {
+    <div class="space-y-3">
+      <p class="text-sm text-gray-600">Confirm that this emergency has been fulfilled and can be marked as resolved.</p>
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Notes (optional)</label>
+        <p-textarea [ngModel]="resolveNotes()" (ngModelChange)="resolveNotes.set($event)" rows="3" class="w-full" placeholder="Resolution notes..." />
+      </div>
+    </div>
+  } @else if (pendingAction() === 'cancel') {
+    <p class="text-sm text-gray-600">Are you sure you want to cancel this emergency? Matched donors will no longer be notified.</p>
+  } @else {
+    <p class="text-sm text-gray-600">Escalate this emergency? The match radius will increase and more donors will be notified.</p>
+  }
+  <ng-template #footer>
+    <p-button label="Go Back" severity="secondary" styleClass="p-button-text" (click)="closeConfirm()" [disabled]="busy()" />
+    <p-button
+      [label]="pendingAction() === 'escalate' ? 'Escalate' : pendingAction() === 'resolve' ? 'Resolve' : 'Cancel'"
+      [severity]="pendingAction() === 'cancel' ? 'danger' : 'primary'"
+      [loading]="busy()"
+      [disabled]="busy()"
+      (click)="confirmAction()"
+    />
+  </ng-template>
+</p-dialog>
+
+@if (selectedForDetails(); as d) {
+  <app-emergency-details-dialog [emergencyId]="d.id" (close)="closeDetails()" />
+}

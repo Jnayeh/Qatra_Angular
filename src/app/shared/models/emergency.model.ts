@@ -25,6 +25,11 @@ export interface Emergency {
   updatedAt: string;
   resolvedAt: string | null;
   resolvedByUserId: number | null;
+  matchedDonorCount?: number;
+  pendingMatchCount?: number;
+  responseCount?: number;
+  acceptedCount?: number;
+  declinedCount?: number;
 }
 
 export interface EmergencyDetail extends Emergency {

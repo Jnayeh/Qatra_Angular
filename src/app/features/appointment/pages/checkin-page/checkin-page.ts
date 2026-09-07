@@ -1,11 +1,16 @@
-import { AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, inject, OnDestroy, signal, viewChild } from '@angular/core';
+import { AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, inject, OnDestroy, OnInit, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Button } from 'primeng/button';
 import { InputText } from 'primeng/inputtext';
-import { ProgressSpinner } from 'primeng/progressspinner';
+import { TableModule } from 'primeng/table';
+import { Tabs, TabList, Tab, TabPanel } from 'primeng/tabs';
 import { Html5Qrcode } from 'html5-qrcode';
 import { Appointment } from '@/app/shared/models/appointment.model';
 import { AppointmentService } from '@/app/features/appointment/appointment.service';
+import { StaffStore } from '@/app/features/appointment/staff.store';
+import { EmptyStateComponent } from '@/app/shared/components/empty-state/empty-state';
+import { LoadingSpinnerComponent } from '@/app/shared/components/loading-spinner/loading-spinner';
+import { StatusBadgeComponent } from '@/app/shared/components/status-badge/status-badge';
 
 @Component({
   selector: 'app-checkin-page',
@@ -14,13 +19,21 @@ import { AppointmentService } from '@/app/features/appointment/appointment.servi
     FormsModule,
     Button,
     InputText,
-    ProgressSpinner,
+    TableModule,
+    Tabs,
+    TabList,
+    Tab,
+    TabPanel,
+    EmptyStateComponent,
+    LoadingSpinnerComponent,
+    StatusBadgeComponent,
   ],
   templateUrl: './checkin-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class CheckinPageComponent implements AfterViewInit, OnDestroy {
+export class CheckinPageComponent implements AfterViewInit, OnInit, OnDestroy {
   private readonly appointmentService = inject(AppointmentService);
+  private readonly staffStore = inject(StaffStore);
   private html5QrCode: Html5Qrcode | null = null;
 
   protected readonly scannerContainer = viewChild<ElementRef<HTMLDivElement>>('scannerContainer');
@@ -30,6 +43,10 @@ export class CheckinPageComponent implements AfterViewInit, OnDestroy {
   protected readonly checkingIn = signal(false);
   protected readonly manualAppointmentId = signal<number | null>(null);
   protected readonly result = signal<Appointment | null>(null);
+
+  ngOnInit(): void {
+    this.staffStore.loadQueue({ page: 1, size: 50 });
+  }
 
   ngAfterViewInit(): void {
     const el = this.scannerContainer()?.nativeElement;
@@ -46,6 +63,22 @@ export class CheckinPageComponent implements AfterViewInit, OnDestroy {
         this.html5QrCode = null;
       });
     }
+  }
+
+  protected get queue() {
+    return this.staffStore.queue;
+  }
+
+  protected get isLoading() {
+    return this.staffStore.isLoading;
+  }
+
+  protected canCheckIn(item: Appointment): boolean {
+    return item.status === 'SCHEDULED' || item.status === 'IN_SCREENING';
+  }
+
+  protected checkInFromTable(id: number): void {
+    this.doCheckIn(id);
   }
 
   protected async startScanner(): Promise<void> {
@@ -90,11 +123,13 @@ export class CheckinPageComponent implements AfterViewInit, OnDestroy {
 
   private doCheckIn(appointmentId: number): void {
     this.checkingIn.set(true);
+    this.scanError.set('');
     this.appointmentService.checkIn(appointmentId).subscribe({
       next: (res) => {
         this.result.set(res.data);
         this.checkingIn.set(false);
         this.stopScanner();
+        this.staffStore.loadQueue({ page: 1, size: 50 });
       },
       error: (err: any) => {
         this.scanError.set(err.friendlyMessage ?? 'Check-in failed');

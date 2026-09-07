@@ -1,0 +1,101 @@
+<p-dialog
+  header="Emergency Details"
+  [(visible)]="visible"
+  [modal]="true"
+  [style]="{ width: '90%', 'max-width': '56rem' }"
+  (onHide)="onHide()"
+>
+  @if (loading()) {
+    <app-loading-spinner />
+  } @else if (error(); as err) {
+    <app-empty-state icon="exclamation-triangle" title="Something went wrong" [message]="err" />
+  } @else if (detail(); as e) {
+    <div class="space-y-5">
+      <div>
+        <div class="flex items-center justify-between">
+          <h3 class="text-lg font-bold text-gray-900">Emergency #{{ e.id }}</h3>
+          <app-status-badge [status]="e.status" />
+        </div>
+        <p class="text-sm text-gray-500 mt-1">
+          {{ e.bloodType }} · {{ e.unitsNeeded }} unit{{ e.unitsNeeded !== 1 ? 's' : '' }} needed
+          <span class="px-2 py-0.5 rounded-full text-xs font-medium ml-2" [class]="urgencyClass(e.urgency)">{{ e.urgency }}</span>
+        </p>
+      </div>
+
+      @if (e.responseCount != null) {
+        <div class="grid grid-cols-2 md:grid-cols-5 gap-4 rounded-xl border border-gray-200 p-4">
+          <div>
+            <div class="text-2xl font-bold text-gray-900">{{ e.matchedDonorCount }}</div>
+            <div class="text-xs text-gray-500">Donors Matched</div>
+          </div>
+          <div>
+            <div class="text-2xl font-bold text-gray-900">{{ e.pendingMatchCount }}</div>
+            <div class="text-xs text-gray-500">Pending Replies</div>
+          </div>
+          <div>
+            <div class="text-2xl font-bold text-gray-900">{{ e.responseCount }}</div>
+            <div class="text-xs text-gray-500">Total Responses</div>
+          </div>
+          <div>
+            <div class="text-2xl font-bold text-green-600">{{ e.acceptedCount }}</div>
+            <div class="text-xs text-gray-500">Accepted</div>
+          </div>
+          <div>
+            <div class="text-2xl font-bold text-red-600">{{ e.declinedCount }}</div>
+            <div class="text-xs text-gray-500">Declined</div>
+          </div>
+        </div>
+      }
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="rounded-xl border border-gray-200 p-4">
+          <div class="space-y-3 text-sm">
+            <div class="flex justify-between"><span class="text-gray-500">Match Radius</span><span class="text-gray-900 font-medium">{{ e.matchRadius }} km</span></div>
+            <div class="flex justify-between"><span class="text-gray-500">Escalation Level</span><span class="text-gray-900 font-medium">{{ e.escalationLevel }}</span></div>
+            <div class="flex justify-between"><span class="text-gray-500">Contact Phone</span><span class="text-gray-900 font-medium">{{ e.contactPhone }}</span></div>
+          </div>
+        </div>
+        <div class="rounded-xl border border-gray-200 p-4">
+          <div class="space-y-3 text-sm">
+            <div class="flex justify-between"><span class="text-gray-500">Created At</span><span class="text-gray-900 font-medium">{{ e.createdAt | date: 'medium' }}</span></div>
+            <div class="flex justify-between"><span class="text-gray-500">Expires At</span><span class="text-gray-900 font-medium">{{ e.expiresAt | date: 'medium' }}</span></div>
+            <div class="flex justify-between"><span class="text-gray-500">Resolved At</span><span class="text-gray-900 font-medium">{{ e.resolvedAt ? (e.resolvedAt | date: 'medium') : '—' }}</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <h4 class="text-sm font-semibold text-gray-900">Donor Responses</h4>
+          <span class="text-xs text-gray-500">{{ responses().length }} total</span>
+        </div>
+        @if (responses().length === 0) {
+          <app-empty-state icon="inbox" title="No responses yet" message="No donor has responded to this emergency." />
+        } @else {
+          <div class="overflow-x-auto rounded-xl border border-gray-200">
+            <table class="w-full text-sm">
+              <thead>
+                <tr class="bg-gray-50 text-left text-gray-500">
+                  <th class="px-4 py-2.5 font-medium">Donor ID</th>
+                  <th class="px-4 py-2.5 font-medium">Status</th>
+                  <th class="px-4 py-2.5 font-medium">Responded At</th>
+                  <th class="px-4 py-2.5 font-medium">Slot</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (r of responses(); track r.id) {
+                  <tr class="border-t border-gray-100">
+                    <td class="px-4 py-2.5 text-gray-700">#{{ r.donorId }}</td>
+                    <td class="px-4 py-2.5"><app-status-badge [status]="r.status" /></td>
+                    <td class="px-4 py-2.5 text-gray-600">{{ r.respondedAt | date: 'medium' }}</td>
+                    <td class="px-4 py-2.5 text-gray-600">{{ r.slotId ? '#' + r.slotId : '—' }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </div>
+    </div>
+  }
+</p-dialog>
