@@ -8,6 +8,7 @@ import { Select } from 'primeng/select';
 import { InputText } from 'primeng/inputtext';
 import { RouterLink } from '@angular/router';
 import { StatusBadgeComponent } from '@/app/shared/components/status-badge/status-badge';
+import { EmptyStateComponent } from '@/app/shared/components/empty-state/empty-state';
 import type { UserDetail, Role, UserStatus } from '@/app/shared/models/user.model';
 import { AdminService } from '@/app/features/admin/admin.service';
 
@@ -28,7 +29,7 @@ const STATUS_OPTIONS: { label: string; value: UserStatus }[] = [
 @Component({
   selector: 'app-user-management-page',
   standalone: true,
-  imports: [FormsModule, TableModule, Button, Dialog, Tag, Select, InputText, RouterLink, StatusBadgeComponent],
+  imports: [FormsModule, TableModule, Button, Dialog, Tag, Select, InputText, RouterLink, StatusBadgeComponent, EmptyStateComponent],
   templateUrl: './user-management-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

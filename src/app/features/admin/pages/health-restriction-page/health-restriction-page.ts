@@ -5,13 +5,14 @@ import { Dialog } from 'primeng/dialog';
 import { InputText } from 'primeng/inputtext';
 import { TableModule } from 'primeng/table';
 import { AdminService } from '@/app/features/admin/admin.service';
+import { EmptyStateComponent } from '@/app/shared/components/empty-state/empty-state';
 import { StatusBadgeComponent } from '@/app/shared/components/status-badge/status-badge';
 import type { RestrictedUser } from '@/app/shared/models/analytics.model';
 
 @Component({
   selector: 'app-health-restriction-page',
   standalone: true,
-  imports: [FormsModule, Button, Dialog, InputText, TableModule, StatusBadgeComponent],
+  imports: [FormsModule, Button, Dialog, InputText, TableModule, StatusBadgeComponent, EmptyStateComponent],
   templateUrl: './health-restriction-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

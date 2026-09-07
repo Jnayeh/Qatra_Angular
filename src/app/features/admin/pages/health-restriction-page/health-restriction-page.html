@@ -5,7 +5,14 @@
   </div>
 
   <div class="bg-white rounded-xl border border-gray-200 p-5">
-    <p-table [value]="restrictedUsers()" [tableStyle]="{'min-width': '50rem'}">
+    @if (restrictedUsers().length === 0) {
+      <app-empty-state
+        icon="ban"
+        title="No restricted donors"
+        message="There are no health restriction overrides pending."
+      />
+    } @else {
+      <p-table [value]="restrictedUsers()" [tableStyle]="{'min-width': '50rem'}">
       <ng-template pTemplate="header">
         <tr>
           <th class="text-gray-500">Name</th>
@@ -29,6 +36,7 @@
         </tr>
       </ng-template>
     </p-table>
+    }
   </div>
 
   <p-dialog

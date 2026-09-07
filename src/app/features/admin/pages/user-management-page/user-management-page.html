@@ -8,7 +8,14 @@
   </div>
 
   <div class="bg-white rounded-xl border border-gray-200 p-5">
-    <p-table [value]="users()" [tableStyle]="{'min-width': '70rem'}">
+    @if (users().length === 0) {
+      <app-empty-state
+        icon="users"
+        title="No users found"
+        message="There are no registered users in the system yet."
+      />
+    } @else {
+      <p-table [value]="users()" [tableStyle]="{'min-width': '70rem'}">
       <ng-template pTemplate="header">
         <tr>
           <th class="text-gray-500 cursor-pointer select-none" (click)="onSort('firstName')">
@@ -62,6 +69,7 @@
         </tr>
       </ng-template>
     </p-table>
+    }
   </div>
 
   <!-- Edit Dialog -->

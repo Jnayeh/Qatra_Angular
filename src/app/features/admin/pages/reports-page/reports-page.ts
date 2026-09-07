@@ -7,6 +7,7 @@ import { TableModule } from 'primeng/table';
 import { ProgressSpinner } from 'primeng/progressspinner';
 import Papa from 'papaparse';
 import { AdminService } from '@/app/features/admin/admin.service';
+import { EmptyStateComponent } from '@/app/shared/components/empty-state/empty-state';
 
 @Component({
   selector: 'app-reports-page',
@@ -18,6 +19,7 @@ import { AdminService } from '@/app/features/admin/admin.service';
     DatePicker,
     TableModule,
     ProgressSpinner,
+    EmptyStateComponent,
   ],
   templateUrl: './reports-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

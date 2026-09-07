@@ -57,5 +57,13 @@
         </div>
       </div>
     </div>
+  } @else {
+    <div class="bg-white rounded-xl border border-gray-200 p-5">
+      <app-empty-state
+        icon="chart-bar"
+        title="No report data"
+        message="Generate a report to see the results here."
+      />
+    </div>
   }
 </div>
