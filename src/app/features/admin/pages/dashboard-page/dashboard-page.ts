@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ElementRef, inject, OnInit, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, ElementRef, inject, OnInit, signal, viewChild } from '@angular/core';
 import { DecimalPipe, CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { Button } from 'primeng/button';
@@ -6,6 +6,7 @@ import { Chart, registerables } from 'chart.js';
 import { AdminService } from '@/app/features/admin/admin.service';
 import type { MetricsResponse } from '@/app/shared/models/analytics.model';
 import { AuthStore } from '@/app/core/auth/auth.store';
+import { yAxisMax } from '@/app/shared/utils/chart-scale';
 
 Chart.register(...registerables);
 
@@ -38,12 +39,20 @@ export class DashboardPageComponent implements OnInit {
   private barChart: Chart<'bar'> | null = null;
   private pieChart: Chart<'doughnut'> | null = null;
 
+  constructor() {
+    effect(() => {
+      const data = this.metrics();
+      if (data.length && (this.barCanvas() || this.pieCanvas())) {
+        this.renderCharts(data);
+      }
+    });
+  }
+
   ngOnInit(): void {
     this.adminService.getMetrics().subscribe({
       next: (res) => {
         this.metrics.set(res.data);
         this.isLoading.set(false);
-        setTimeout(() => this.renderCharts(res.data));
       },
       error: () => this.isLoading.set(false),
     });
@@ -69,7 +78,6 @@ export class DashboardPageComponent implements OnInit {
 
   protected onPeriodChange(value: string): void {
     this.period.set(value as Period);
-    this.renderCharts(this.metrics());
   }
 
   private renderCharts(data: MetricsResponse[]): void {
@@ -82,8 +90,8 @@ export class DashboardPageComponent implements OnInit {
     if (!ctx) return;
     const shown = data.slice(0, 6);
     const values = shown.map((m) => this.periodValue(m));
-    const top = values.length ? Math.max(...values) : 0;
-    const yScale = top > 50 ? 100 : top > 10 ? 50 : 10;
+      const top = values.length ? Math.max(...values) : 0;
+      const yScale = yAxisMax(top);
     this.barChart?.destroy();
     this.barChart = new Chart(ctx, {
       type: 'bar',

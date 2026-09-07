@@ -5,6 +5,7 @@ import { Chart, registerables } from 'chart.js';
 import { AdminService } from '@/app/features/admin/admin.service';
 import { LoadingSpinnerComponent } from '@/app/shared/components/loading-spinner/loading-spinner';
 import { BLOOD_TYPE_NAMES, formatBloodType } from '@/app/shared/utils/blood-type-utils';
+import { yAxisMax } from '@/app/shared/utils/chart-scale';
 import type { DemandForecast } from '@/app/shared/models/forecast.model';
 import type { BloodType } from '@/app/shared/models/donor.model';
 import { Select } from 'primeng/select';
@@ -73,7 +74,7 @@ export class ForecastPageComponent implements OnInit {
 
   private initChart(data: DemandForecast[]): void {
     const ctx = this.chartCanvas()?.nativeElement;
-    if (!ctx || !data.length) return;
+    if (!ctx) return;
 
     this.chart?.destroy();
 
@@ -86,6 +87,8 @@ export class ForecastPageComponent implements OnInit {
 
     const labels = Array.from(byBloodType.keys());
     const values = Array.from(byBloodType.values());
+    const top = values.length ? Math.max(...values) : 0;
+    const yScale = yAxisMax(top);
 
     this.chart = new Chart(ctx, {
       type: 'bar',
@@ -101,7 +104,7 @@ export class ForecastPageComponent implements OnInit {
       options: {
         responsive: true,
         plugins: { legend: { display: false } },
-        scales: { y: { beginAtZero: true } },
+        scales: { y: { beginAtZero: true, suggestedMax: yScale } },
       },
     });
   }
