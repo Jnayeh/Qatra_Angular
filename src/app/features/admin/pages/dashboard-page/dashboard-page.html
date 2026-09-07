@@ -1,32 +1,35 @@
 <div class="space-y-6 pb-8">
-  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
     <div>
       <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">System Dashboard</h1>
       <p class="text-sm text-gray-500 mt-1">Platform overview for {{ authStore.user()?.displayName ?? 'Admin' }}</p>
     </div>
+    <label class="flex items-center gap-2 text-sm text-gray-500">
+      Period
+      <select
+        [value]="period()"
+        (change)="onPeriodChange($any($event.target).value)"
+        class="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-primary-500"
+      >
+        <option *ngFor="let p of periods" [value]="p.value">{{ p.label }}</option>
+      </select>
+    </label>
   </div>
 
-  <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-    <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-gray-100">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-red-50 flex items-center justify-center shrink-0">
-          <i class="pi pi-exclamation-triangle text-red-500 text-lg sm:text-xl"></i>
-        </div>
-        <div class="min-w-0">
-          <p class="text-xl sm:text-2xl font-bold text-gray-900">{{ getMetric('active_emergencies')?.total ?? 0 }}</p>
-          <p class="text-xs sm:text-sm text-gray-500">Active Emergencies</p>
-        </div>
-      </div>
-    </div>
+  @let appt = getMetric('APPOINTMENT_CREATED');
+  @let apptDone = getMetric('APPOINTMENT_COMPLETED');
+  @let emerg = getMetric('EMERGENCY_CREATED');
+  @let emergDone = getMetric('EMERGENCY_FULFILLED');
 
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
     <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-gray-100">
       <div class="flex items-center gap-3">
         <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-blue-50 flex items-center justify-center shrink-0">
           <i class="pi pi-calendar text-blue-500 text-lg sm:text-xl"></i>
         </div>
         <div class="min-w-0">
-          <p class="text-xl sm:text-2xl font-bold text-gray-900">{{ getMetric('total_appointments')?.total ?? 0 }}</p>
-          <p class="text-xs sm:text-sm text-gray-500">Total Appointments</p>
+          <p class="text-xl sm:text-2xl font-bold text-gray-900">{{ periodValue(appt) }}</p>
+          <p class="text-xs sm:text-sm text-gray-500">Appointments</p>
         </div>
       </div>
     </div>
@@ -34,11 +37,23 @@
     <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-gray-100">
       <div class="flex items-center gap-3">
         <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-green-50 flex items-center justify-center shrink-0">
-          <i class="pi pi-chart-line text-green-500 text-lg sm:text-xl"></i>
+          <i class="pi pi-check-circle text-green-500 text-lg sm:text-xl"></i>
         </div>
         <div class="min-w-0">
-          <p class="text-xl sm:text-2xl font-bold text-gray-900">{{ getMetric('total_emergencies')?.today ?? 0 }}</p>
-          <p class="text-xs sm:text-sm text-gray-500">Today's Emergencies</p>
+          <p class="text-xl sm:text-2xl font-bold text-gray-900">{{ periodValue(apptDone) }}</p>
+          <p class="text-xs sm:text-sm text-gray-500">Completed Appointments</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-gray-100">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-red-50 flex items-center justify-center shrink-0">
+          <i class="pi pi-exclamation-triangle text-red-500 text-lg sm:text-xl"></i>
+        </div>
+        <div class="min-w-0">
+          <p class="text-xl sm:text-2xl font-bold text-gray-900">{{ periodValue(emerg) }}</p>
+          <p class="text-xs sm:text-sm text-gray-500">Emergencies</p>
         </div>
       </div>
     </div>
@@ -46,11 +61,11 @@
     <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-gray-100">
       <div class="flex items-center gap-3">
         <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-yellow-50 flex items-center justify-center shrink-0">
-          <i class="pi pi-clock text-yellow-500 text-lg sm:text-xl"></i>
+          <i class="pi pi-verified text-yellow-500 text-lg sm:text-xl"></i>
         </div>
         <div class="min-w-0">
-          <p class="text-xl sm:text-2xl font-bold text-gray-900">{{ getMetric('total_appointments')?.today ?? 0 }}</p>
-          <p class="text-xs sm:text-sm text-gray-500">Today's Appointments</p>
+          <p class="text-xl sm:text-2xl font-bold text-gray-900">{{ periodValue(emergDone) }}</p>
+          <p class="text-xs sm:text-sm text-gray-500">Emergencies Fulfilled</p>
         </div>
       </div>
     </div>
@@ -87,11 +102,11 @@
           <h3 class="text-lg font-semibold text-gray-900">Appointment Completion Rate</h3>
         </div>
         <div class="p-5">
-          <canvas #pieChart></canvas>
+          <div class="h-60">
+            <canvas #pieChart></canvas>
+          </div>
           <div class="text-center mt-4">
-            @let completed = getMetric('completed_appointments');
-            @let total = getMetric('total_appointments');
-            <p class="text-3xl font-bold text-gray-900">{{ total && total.total > 0 ? ((completed?.total ?? 0) * 100 / total.total | number:'1.0-0') : 0 }}%</p>
+            <p class="text-3xl font-bold text-gray-900">{{ periodValue(appt) > 0 ? (periodValue(apptDone) * 100 / periodValue(appt) | number:'1.0-0') : 0 }}%</p>
             <p class="text-sm text-gray-500">Appointment completion rate</p>
           </div>
         </div>

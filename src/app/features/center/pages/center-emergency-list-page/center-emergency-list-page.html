@@ -1,0 +1,94 @@
+<div class="max-w-6xl mx-auto space-y-6">
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-bold text-gray-900">Emergencies</h1>
+      <p class="text-sm text-gray-500 mt-1">
+        {{ totalElements() }} emergency request{{ totalElements() !== 1 ? 's' : '' }} for your center.
+      </p>
+    </div>
+    <div class="flex items-center gap-3">
+      <label class="text-sm text-gray-500" for="emergencyStatus">Status</label>
+      <select
+        id="emergencyStatus"
+        [value]="statusFilter()"
+        (change)="onStatusChange($any($event.target).value)"
+        class="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-primary-500"
+      >
+        <option value="">All</option>
+        <option *ngFor="let s of statuses" [value]="s">{{ s }}</option>
+      </select>
+      <a pButton label="New Emergency" icon="pi pi-plus" routerLink="/center-management/emergencies/create"></a>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <app-loading-spinner />
+  } @else if (emergencies().length === 0) {
+    <app-empty-state
+      icon="pi-exclamation-triangle"
+      title="No emergencies"
+      message="There are no emergencies for your center matching this filter."
+    />
+  } @else {
+    <div class="bg-white rounded-xl border border-gray-200">
+      <div class="p-5">
+        <p-table [value]="emergencies()" [tableStyle]="{ 'min-width': '60rem' }">
+          <ng-template pTemplate="header">
+            <tr>
+              <th class="text-gray-500">ID</th>
+              <th class="text-gray-500">Blood Type</th>
+              <th class="text-gray-500">Units</th>
+              <th class="text-gray-500">Urgency</th>
+              <th class="text-gray-500">Status</th>
+              <th class="text-gray-500">Created At</th>
+              <th class="text-gray-500"></th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-e>
+            <tr class="hover:bg-gray-50 transition-colors">
+              <td class="text-gray-500 text-sm">#{{ e.id }}</td>
+              <td class="text-gray-900 font-medium">{{ e.bloodType }}</td>
+              <td class="text-gray-900">{{ e.unitsNeeded }}</td>
+              <td>
+                <span
+                  class="px-2 py-0.5 rounded-full text-xs font-medium"
+                  [class]="urgencyClass(e.urgency)"
+                >{{ e.urgency }}</span>
+              </td>
+              <td><app-status-badge [status]="e.status" /></td>
+              <td class="text-gray-600 text-sm">{{ e.createdAt | date: 'medium' }}</td>
+              <td class="text-right">
+                <a
+                  pButton
+                  label="View"
+                  severity="secondary"
+                  styleClass="p-button-text p-button-sm"
+                  routerLink="/center-management/emergencies/{{ e.id }}"
+                ></a>
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
+      <div class="px-5 py-3 border-t border-gray-100">
+        <div class="flex items-center justify-between">
+          <p-button
+            icon="pi pi-chevron-left"
+            severity="secondary"
+            styleClass="p-button-text p-button-sm"
+            [disabled]="page() === 0"
+            (click)="prevPage()"
+          />
+          <span class="text-sm text-gray-500">Page {{ page() + 1 }} of {{ totalPages() }}</span>
+          <p-button
+            icon="pi pi-chevron-right"
+            severity="secondary"
+            styleClass="p-button-text p-button-sm"
+            [disabled]="page() >= totalPages() - 1"
+            (click)="nextPage()"
+          />
+        </div>
+      </div>
+    </div>
+  }
+</div>

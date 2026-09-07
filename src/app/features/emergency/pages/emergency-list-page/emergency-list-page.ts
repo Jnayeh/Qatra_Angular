@@ -16,7 +16,8 @@ import { EmergencyStore } from '@/app/features/emergency/emergency.store';
 export class EmergencyListPageComponent implements OnInit {
   protected readonly store = inject(EmergencyStore);
   private readonly router = inject(Router);
-  protected readonly emergencyPrefix = () => this.router.url.startsWith('/donor') ? '/donor/emergencies' : '/center-management/emergencies'; 
+  protected readonly emergencyPrefix = () => this.router.url.startsWith('/donor') ? '/donor/emergencies' : '/center-management/emergencies';
+  protected readonly isDonorContext = () => this.router.url.startsWith('/donor');
 
   ngOnInit(): void {
     this.store.loadEmergencies({ page: 1, size: 20 });

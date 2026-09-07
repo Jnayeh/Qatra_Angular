@@ -75,7 +75,7 @@ export default [
   {
     path: 'emergencies',
     canActivate: [roleGuard('CENTER_STAFF', 'CENTER_ADMIN')],
-    loadComponent: () => import('@/app/features/emergency/pages/emergency-list-page/emergency-list-page').then((m) => m.EmergencyListPageComponent),
+    loadComponent: () => import('@/app/features/center/pages/center-emergency-list-page/center-emergency-list-page').then((m) => m.CenterEmergencyListPageComponent),
   },
   {
     path: 'emergencies/create',

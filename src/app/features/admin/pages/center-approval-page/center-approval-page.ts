@@ -21,7 +21,7 @@ export class CenterApprovalPageComponent implements OnInit {
   }
 
   protected approve(id: number, approved: boolean): void {
-    this.centerService.approveCenter(id, approved).subscribe(() => {
+    this.centerService.approveCenter(id, approved, "APPROVED BY ADMIN").subscribe(() => {
       this.pendingCenters.update((list) => list.filter((c) => c.id !== id));
     });
   }
