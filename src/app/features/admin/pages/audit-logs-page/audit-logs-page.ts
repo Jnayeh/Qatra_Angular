@@ -81,10 +81,10 @@ export class AuditLogsPageComponent implements OnInit {
       params['action'] = this.selectedAction;
     }
     if (this.dateFrom) {
-      params['fromDate'] = this.toIsoDate(this.dateFrom);
+      params['fromDate'] = this.toUtcIso(this.dateFrom);
     }
     if (this.dateTo) {
-      params['toDate'] = this.toIsoDate(this.dateTo);
+      params['toDate'] = this.toUtcIso(this.dateTo);
     }
 
     this.adminService.getAuditLogs(params).subscribe({
@@ -131,7 +131,7 @@ export class AuditLogsPageComponent implements OnInit {
     this.loadLogs();
   }
 
-  private toIsoDate(date: Date): string {
-    return date.toISOString().split('T')[0];
+  private toUtcIso(date: Date): string {
+    return date.toISOString();
   }
 }

@@ -69,7 +69,20 @@ export class SlotManagementPageComponent implements OnInit {
     this.centerId = Number(this.route.snapshot.params['id']);
     if (this.centerId) {
       this.loadCenter();
+      return;
     }
+    this.centerService.getMyAdminProfile().subscribe({
+      next: (res) => {
+        const cid = res.data?.centerId;
+        if (cid) {
+          this.centerId = cid;
+          this.loadCenter();
+        } else {
+          this.isLoading.set(false);
+        }
+      },
+      error: () => this.isLoading.set(false),
+    });
   }
 
   private loadCenter(): void {

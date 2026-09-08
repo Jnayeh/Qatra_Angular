@@ -96,6 +96,9 @@
           <h3 class="text-sm font-semibold text-gray-900 mb-4">Appointments Per Day</h3>
           <div class="relative h-64">
             <canvas #barChart></canvas>
+            @if (!m.appointmentsByDay?.length) {
+              <div class="absolute inset-0 flex items-center justify-center text-sm text-gray-400 bg-white rounded-b-xl">No appointment data yet</div>
+            }
           </div>
         </div>
 
@@ -103,6 +106,9 @@
           <h3 class="text-sm font-semibold text-gray-900 mb-4">Today: Regular vs Emergency</h3>
           <div class="relative h-64">
             <canvas #pieChart></canvas>
+            @if (m.todayAppointments === 0) {
+              <div class="absolute inset-0 flex items-center justify-center text-sm text-gray-400 bg-white rounded-b-xl">No reservations yet</div>
+            }
           </div>
         </div>
       </div>

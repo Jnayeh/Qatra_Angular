@@ -1,7 +1,5 @@
 import { AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, inject, OnDestroy, OnInit, signal, viewChild } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { Button } from 'primeng/button';
-import { InputText } from 'primeng/inputtext';
 import { TableModule } from 'primeng/table';
 import { Tabs, TabList, Tab, TabPanel } from 'primeng/tabs';
 import { Html5Qrcode } from 'html5-qrcode';
@@ -16,9 +14,7 @@ import { StatusBadgeComponent } from '@/app/shared/components/status-badge/statu
   selector: 'app-checkin-page',
   standalone: true,
   imports: [
-    FormsModule,
     Button,
-    InputText,
     TableModule,
     Tabs,
     TabList,
@@ -41,7 +37,6 @@ export class CheckinPageComponent implements AfterViewInit, OnInit, OnDestroy {
   protected readonly scanning = signal(false);
   protected readonly scanError = signal('');
   protected readonly checkingIn = signal(false);
-  protected readonly manualAppointmentId = signal<number | null>(null);
   protected readonly result = signal<Appointment | null>(null);
 
   ngOnInit(): void {
@@ -58,6 +53,10 @@ export class CheckinPageComponent implements AfterViewInit, OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     if (this.html5QrCode) {
+      if (this.html5QrCode.getState() === 1) {
+        this.html5QrCode = null;
+        return;
+      }
       this.html5QrCode.stop().catch(() => {}).finally(() => {
         this.html5QrCode?.clear();
         this.html5QrCode = null;
@@ -106,12 +105,6 @@ export class CheckinPageComponent implements AfterViewInit, OnInit, OnDestroy {
       this.scannerReady.set(false);
       this.scanning.set(false);
     });
-  }
-
-  protected manualCheckIn(): void {
-    const id = this.manualAppointmentId();
-    if (!id) return;
-    this.doCheckIn(id);
   }
 
   private handleScanResult(value: string): void {

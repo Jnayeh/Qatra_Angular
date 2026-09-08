@@ -8,9 +8,12 @@
     <app-loading-spinner />
   } @else if (store.selectedCenter(); as c) {
     <div class="bg-white rounded-xl border border-gray-200">
-      <div class="px-5 py-4 border-b border-gray-100">
-        <h3 class="text-lg font-semibold text-gray-900">{{ c.name }}</h3>
-        <p class="text-sm text-gray-500 mt-0.5">Center ID: {{ c.id }}</p>
+      <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between gap-4">
+        <div>
+          <h3 class="text-lg font-semibold text-gray-900">{{ c.name }}</h3>
+          <p class="text-sm text-gray-500 mt-0.5">Center ID: {{ c.id }}</p>
+        </div>
+        <p-button label="Edit" icon="pi pi-pencil" styleClass="p-button-outlined" (click)="openEdit()"></p-button>
       </div>
       <div class="p-5">
         <div class="space-y-4">
@@ -40,3 +43,185 @@
     </div>
   }
 </div>
+
+<p-dialog
+  header="Edit Center"
+  [(visible)]="editDialogOpen"
+  [modal]="true"
+  [style]="{ width: 'min(42rem, 92vw)' }"
+  [draggable]="false"
+  [resizable]="false"
+>
+  <form [formGroup]="editForm" (ngSubmit)="submitEdit()" class="space-y-4">
+    <div class="bg-white rounded-xl border border-gray-200 p-5">
+      <div class="space-y-4">
+        <div class="flex flex-col gap-2">
+          <label class="text-sm font-medium text-gray-700">Center Name</label>
+          <input pInputText formControlName="name" placeholder="e.g. Tunis Blood Bank" class="w-full" />
+          @if (editForm.get('name')?.hasError('required') && editForm.get('name')?.touched) {
+            <small class="text-red-500">Name is required</small>
+          }
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <label class="text-sm font-medium text-gray-700">Facility Type</label>
+          <p-select formControlName="facilityType" class="w-full" [options]="facilityTypeOptions" optionLabel="label" optionValue="value" placeholder="Select facility type" />
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <label class="text-sm font-medium text-gray-700">Address</label>
+          <input pInputText formControlName="address" placeholder="Street address" class="w-full" />
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="flex flex-col gap-2">
+            <label class="text-sm font-medium text-gray-700">City</label>
+            <input pInputText formControlName="city" class="w-full" />
+          </div>
+          <div class="flex flex-col gap-2">
+            <label class="text-sm font-medium text-gray-700">Country</label>
+            <input pInputText formControlName="country" class="w-full" />
+          </div>
+          <div class="flex flex-col gap-2">
+            <label class="text-sm font-medium text-gray-700">Postal Code</label>
+            <input pInputText formControlName="postalCode" class="w-full" />
+          </div>
+          <div class="flex flex-col gap-2">
+            <label class="text-sm font-medium text-gray-700">Phone</label>
+            <input pInputText formControlName="phone" placeholder="+216 XX XXX XXX" class="w-full" />
+          </div>
+          <div class="flex flex-col gap-2">
+            <label class="text-sm font-medium text-gray-700">Email</label>
+            <input pInputText formControlName="email" type="email" placeholder="center@example.com" class="w-full" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div class="flex flex-col gap-2">
+              <label class="text-sm font-medium text-gray-700">Latitude</label>
+              <input pInputText formControlName="latitude" type="number" step="any" class="w-full" />
+            </div>
+            <div class="flex flex-col gap-2">
+              <label class="text-sm font-medium text-gray-700">Longitude</label>
+              <input pInputText formControlName="longitude" type="number" step="any" class="w-full" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-xl border border-gray-200 p-5">
+      <div class="space-y-4">
+        <h2 class="text-lg font-semibold text-gray-900">Capacity &amp; Scheduling</h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="flex flex-col gap-2">
+            <label class="text-sm font-medium text-gray-700">Total Capacity</label>
+            <input pInputText formControlName="totalCapacity" type="number" min="0" class="w-full" />
+          </div>
+          <div class="flex flex-col gap-2">
+            <label class="text-sm font-medium text-gray-700">Max Regular / Slot</label>
+            <input pInputText formControlName="maxRegular" type="number" min="0" class="w-full" />
+          </div>
+          <div class="flex flex-col gap-2">
+            <label class="text-sm font-medium text-gray-700">Slot Period (min)</label>
+            <input pInputText formControlName="slotPeriod" type="number" min="5" class="w-full" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-xl border border-gray-200 p-5">
+      <div class="space-y-4">
+        <h2 class="text-lg font-semibold text-gray-900">Operating Hours</h2>
+        <p class="text-sm text-gray-500">Set the opening hours for each day of the week.</p>
+
+        <div class="space-y-3">
+          @for (day of days; track day) {
+            <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+              <div class="flex items-center gap-2">
+                <p-toggleswitch
+                  [ngModel]="operatingHours()[day] !== null"
+                  (ngModelChange)="toggleDay(day, $event)"
+                  [ngModelOptions]="{standalone: true}"
+                  [name]="day"
+                />
+                <span class="text-sm font-medium text-gray-700 w-20 sm:w-24">{{ dayLabels[day] }}</span>
+              </div>
+              @if (operatingHours()[day]; as schedule) {
+                <div class="flex items-center gap-2 pl-8 sm:pl-0">
+                  <input
+                    type="time"
+                    [value]="schedule.opens"
+                    (change)="updateDayTime(day, 'opens', $any($event.target).value)"
+                    class="rounded-md border border-gray-300 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
+                  />
+                  <span class="text-sm text-gray-500">to</span>
+                  <input
+                    type="time"
+                    [value]="schedule.closes"
+                    (change)="updateDayTime(day, 'closes', $any($event.target).value)"
+                    class="rounded-md border border-gray-300 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
+                  />
+                </div>
+              } @else {
+                <span class="text-sm text-gray-400 italic pl-8 sm:pl-0">Closed</span>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-xl border border-gray-200 p-5">
+      <div class="space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-semibold text-gray-900">Closures</h2>
+            <p class="text-sm text-gray-500">Add temporary closure dates (optional).</p>
+          </div>
+          <p-button label="Add" icon="pi pi-plus" severity="secondary" [text]="true" (click)="addClosure()" size="small" type="button" />
+        </div>
+
+        @for (closure of closures(); track $index; let i = $index) {
+            <div class="flex flex-col sm:flex-row sm:flex-wrap items-start sm:items-end gap-3 p-3 bg-gray-50 rounded-lg">
+              <div class="flex flex-col gap-1 w-full sm:w-auto">
+                <label class="text-xs font-medium text-gray-500">Date</label>
+                <input type="date" [value]="closure.date" (change)="updateClosure(i, 'date', $any($event.target).value)" class="rounded-md border border-gray-300 px-3 py-1.5 text-sm w-full" />
+              </div>
+              <div class="flex flex-col gap-1 w-full sm:w-auto">
+                <label class="text-xs font-medium text-gray-500">All Day</label>
+                <p-toggleswitch [ngModel]="closure.allDay" (ngModelChange)="updateClosure(i, 'allDay', $event)" [ngModelOptions]="{standalone: true}" />
+              </div>
+            @if (!closure.allDay) {
+              <div class="flex flex-col gap-1 w-full sm:w-auto">
+                <label class="text-xs font-medium text-gray-500">From</label>
+                <input type="time" [value]="closure.startTime" (change)="updateClosure(i, 'startTime', $any($event.target).value)" class="rounded-md border border-gray-300 px-3 py-1.5 text-sm w-full" />
+              </div>
+              <div class="flex flex-col gap-1 w-full sm:w-auto">
+                <label class="text-xs font-medium text-gray-500">To</label>
+                <input type="time" [value]="closure.endTime" (change)="updateClosure(i, 'endTime', $any($event.target).value)" class="rounded-md border border-gray-300 px-3 py-1.5 text-sm w-full" />
+              </div>
+            }
+            <div class="flex flex-col gap-1 w-full sm:w-auto sm:flex-1 sm:min-w-[120px]">
+              <label class="text-xs font-medium text-gray-500">Reason</label>
+              <input type="text" [value]="closure.reason" (change)="updateClosure(i, 'reason', $any($event.target).value)" placeholder="e.g. Public holiday" class="rounded-md border border-gray-300 px-3 py-1.5 text-sm w-full" />
+            </div>
+            <p-button icon="pi pi-trash" severity="danger" [text]="true" size="small" (click)="removeClosure(i)" type="button" />
+          </div>
+        } @empty {
+          <p class="text-sm text-gray-400 italic">No closures added.</p>
+        }
+      </div>
+    </div>
+
+    @if (errorMessage()) {
+      <div class="rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
+        {{ errorMessage() }}
+      </div>
+    }
+
+    <div class="flex justify-end gap-2">
+      <p-button label="Cancel" severity="secondary" styleClass="p-button-outlined" type="button" (click)="editDialogOpen.set(false)" />
+      <p-button label="Save Changes" icon="pi pi-check" type="submit" [disabled]="editForm.invalid || submitting()" [loading]="submitting()" />
+    </div>
+  </form>
+</p-dialog>
