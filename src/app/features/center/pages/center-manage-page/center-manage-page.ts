@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
-import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, FormsModule, ReactiveFormsModule, Validators, ValidatorFn } from '@angular/forms';
 import { Button } from 'primeng/button';
 import { Dialog } from 'primeng/dialog';
 import { Divider } from 'primeng/divider';
@@ -9,6 +9,7 @@ import { ToggleSwitch } from 'primeng/toggleswitch';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { LoadingSpinnerComponent } from '@/app/shared/components/loading-spinner/loading-spinner';
 import { StatusBadgeComponent } from '@/app/shared/components/status-badge/status-badge';
+import { LocationPickerComponent } from '@/app/shared/components/location-picker/location-picker';
 import { CenterStore } from '@/app/features/center/center.store';
 import { CenterService } from '@/app/features/center/center.service';
 import type { FacilityType } from '@/app/shared/models/center.model';
@@ -29,6 +30,7 @@ import type { DaySchedule, OperatingHours } from '@/app/shared/models/operating-
     RouterLink,
     LoadingSpinnerComponent,
     StatusBadgeComponent,
+    LocationPickerComponent,
   ],
   templateUrl: './center-manage-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -77,6 +79,25 @@ export class CenterManagePageComponent implements OnInit {
 
   protected readonly closures = signal<{ date: string; allDay: boolean; startTime: string; endTime: string; reason: string }[]>([]);
 
+  protected readonly hoursOpen = signal(true);
+  protected readonly closuresOpen = signal(true);
+
+  protected toggleHoursOpen(): void {
+    this.hoursOpen.update((o) => !o);
+  }
+
+  protected toggleClosuresOpen(): void {
+    this.closuresOpen.update((o) => !o);
+  }
+
+  private readonly capacityValidator: ValidatorFn = (control) => {
+    const totalCapacity = control.get('totalCapacity')?.value;
+    const maxRegular = control.get('maxRegular')?.value;
+    return maxRegular != null && totalCapacity != null && maxRegular > totalCapacity
+      ? { capacityExceeded: true }
+      : null;
+  };
+
   protected readonly editForm = this.fb.group({
     name: ['', Validators.required],
     facilityType: [<FacilityType | null>null, Validators.required],
@@ -91,7 +112,9 @@ export class CenterManagePageComponent implements OnInit {
     totalCapacity: [<number | null>null, Validators.required],
     maxRegular: [<number | null>null, Validators.required],
     slotPeriod: [<number | null>null, Validators.required],
-  });
+  },
+  { validators: this.capacityValidator },
+  );
 
   ngOnInit(): void {
     const id = Number(this.route.snapshot.params['id']);
@@ -145,8 +168,10 @@ export class CenterManagePageComponent implements OnInit {
       maxRegular: c.maxRegular,
       slotPeriod: c.slotPeriod,
     });
-    this.errorMessage.set(null);
-    this.editDialogOpen.set(true);
+this.errorMessage.set(null);
+      this.hoursOpen.set(true);
+      this.closuresOpen.set(true);
+      this.editDialogOpen.set(true);
   }
 
   protected toggleDay(day: string, enabled: boolean): void {
@@ -210,7 +235,7 @@ export class CenterManagePageComponent implements OnInit {
       email: v.email!,
       latitude: v.latitude ?? 0,
       longitude: v.longitude ?? 0,
-      totalCapacity: v.totalCapacity ?? 0,
+      totalCapacity: v.totalCapacity ?? 1,
       maxRegular: v.maxRegular ?? 0,
       slotPeriod: v.slotPeriod ?? 30,
       operatingHours,

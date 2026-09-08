@@ -82,7 +82,7 @@
                   (click)="selectSlot(slot)"
                 >
                   <p class="font-semibold text-gray-900">
-                    {{ formatTime(slot.startTime) }} ÔÇô {{ formatTime(slot.endTime) }}
+                    {{ formatTime(slot.startTime) }} – {{ formatTime(slot.endTime) }}
                   </p>
                   <p class="text-xs text-gray-500 mt-1">
                     {{ slot.maxBookings - slot.bookedCount }} / {{ slot.maxBookings }} available
@@ -109,7 +109,7 @@
             <div class="flex justify-between">
               <dt class="text-gray-500">New Time</dt>
               <dd class="font-medium text-gray-900">
-                {{ formatTime(selectedSlot()!.startTime) }} ÔÇô {{ formatTime(selectedSlot()!.endTime) }}
+                {{ formatTime(selectedSlot()!.startTime) }} – {{ formatTime(selectedSlot()!.endTime) }}
               </dd>
             </div>
           </dl>

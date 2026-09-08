@@ -42,7 +42,7 @@
               <div class="flex items-center justify-between py-1">
                 <span class="text-gray-500 w-24">{{ day.label }}</span>
                 @if (c.operatingHours[day.key]; as schedule) {
-                  <span class="text-gray-900 font-medium">{{ schedule.opens }} ÔÇô {{ schedule.closes }}</span>
+                  <span class="text-gray-900 font-medium">{{ schedule.opens }} – {{ schedule.closes }}</span>
                 } @else {
                   <span class="text-gray-400">Closed</span>
                 }

@@ -9,7 +9,7 @@
       <div class="space-y-4">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div class="flex flex-col gap-2">
-            <label for="temperature" class="text-sm font-medium text-gray-700">Temperature (┬░C)</label>
+            <label for="temperature" class="text-sm font-medium text-gray-700">Temperature (°C)</label>
             <p-inputNumber formControlName="temperature" inputId="temperature" placeholder="36.5" class="w-full" [step]="0.1" [min]="34" [max]="42" />
             @if (form.get('temperature')?.invalid && form.get('temperature')?.touched) {
               @if (form.get('temperature')?.hasError('min')) { <small class="text-red-500">Too low</small> }

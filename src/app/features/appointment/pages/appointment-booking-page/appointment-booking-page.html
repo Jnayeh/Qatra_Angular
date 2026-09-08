@@ -120,7 +120,7 @@
                     [class.border-gray-200]="selectedSlot()?.id !== slot.id"
                     (click)="selectSlot(slot)"
                   >
-                    <p class="font-semibold text-gray-900">{{ formatTime(slot.startTime) }} ÔÇô {{ formatTime(slot.endTime) }}</p>
+                    <p class="font-semibold text-gray-900">{{ formatTime(slot.startTime) }} – {{ formatTime(slot.endTime) }}</p>
                     <p class="text-xs text-gray-500 mt-1">{{ slot.maxBookings - slot.bookedCount }} / {{ slot.maxBookings }} available</p>
                   </button>
                 }
@@ -139,7 +139,7 @@
             <dl class="space-y-3 text-sm">
               <div class="flex justify-between"><dt class="text-gray-500">Center</dt><dd class="font-medium text-gray-900">{{ selectedCenter()?.name }}</dd></div>
               <div class="flex justify-between"><dt class="text-gray-500">Date</dt><dd class="font-medium text-gray-900">{{ formatDate(selectedDate()!.toISOString().split('T')[0]) }}</dd></div>
-              <div class="flex justify-between"><dt class="text-gray-500">Time</dt><dd class="font-medium text-gray-900">{{ formatTime(selectedSlot()!.startTime) }} ÔÇô {{ formatTime(selectedSlot()!.endTime) }}</dd></div>
+              <div class="flex justify-between"><dt class="text-gray-500">Time</dt><dd class="font-medium text-gray-900">{{ formatTime(selectedSlot()!.startTime) }} – {{ formatTime(selectedSlot()!.endTime) }}</dd></div>
               <div class="flex justify-between"><dt class="text-gray-500">Type</dt><dd class="font-medium text-gray-900">Regular Donation</dd></div>
             </dl>
 
@@ -167,9 +167,9 @@
       <div class="bg-white rounded-xl border border-gray-200 p-5 sticky top-24">
         <h3 class="text-lg font-semibold text-gray-900 mb-4">Your Selection</h3>
         <dl class="space-y-2 text-sm">
-          <div><dt class="text-gray-400">Center</dt><dd class="font-medium">{{ selectedCenter()?.name ?? 'ÔÇö' }}</dd></div>
-          <div><dt class="text-gray-400">Date</dt><dd class="font-medium">{{ selectedDate() ? formatDate(selectedDate()!.toISOString().split('T')[0]) : 'ÔÇö' }}</dd></div>
-          <div><dt class="text-gray-400">Time</dt><dd class="font-medium">{{ selectedSlot() ? formatTime(selectedSlot()!.startTime) + ' ÔÇô ' + formatTime(selectedSlot()!.endTime) : 'ÔÇö' }}</dd></div>
+          <div><dt class="text-gray-400">Center</dt><dd class="font-medium">{{ selectedCenter()?.name ?? '—' }}</dd></div>
+          <div><dt class="text-gray-400">Date</dt><dd class="font-medium">{{ selectedDate() ? formatDate(selectedDate()!.toISOString().split('T')[0]) : '—' }}</dd></div>
+          <div><dt class="text-gray-400">Time</dt><dd class="font-medium">{{ selectedSlot() ? formatTime(selectedSlot()!.startTime) + ' – ' + formatTime(selectedSlot()!.endTime) : '—' }}</dd></div>
         </dl>
       </div>
     </div>

@@ -15,9 +15,9 @@ export class AvailabilityPageComponent {
   private readonly donorStore = inject(DonorStore);
 
   protected readonly availabilityOptions = [
-    { value: 'AVAILABLE', label: 'Available', icon: 'check_circle', description: 'Ready to donate ÔÇö you may receive emergency alerts' },
-    { value: 'TEMPORARILY_UNAVAILABLE', label: 'Temporarily Unavailable', icon: 'pause_circle', description: 'Not available right now ÔÇö no emergency alerts' },
-    { value: 'VACATION_MODE', label: 'Vacation Mode', icon: 'beach_access', description: 'On vacation ÔÇö no emergency alerts' },
+    { value: 'AVAILABLE', label: 'Available', icon: 'check_circle', description: 'Ready to donate — you may receive emergency alerts' },
+    { value: 'TEMPORARILY_UNAVAILABLE', label: 'Temporarily Unavailable', icon: 'pause_circle', description: 'Not available right now — no emergency alerts' },
+    { value: 'VACATION_MODE', label: 'Vacation Mode', icon: 'beach_access', description: 'On vacation — no emergency alerts' },
   ];
 
   protected readonly currentStatus = computed(() => this.donorStore.profile()?.availability ?? 'AVAILABLE');

@@ -31,7 +31,7 @@
             @if (daySchedule(); as sched) {
               <div class="mb-4 p-3 rounded-xl bg-gray-50">
                 <p class="text-sm text-gray-700">
-                  <span class="font-medium">Hours:</span> {{ sched.opens }} ÔÇô {{ sched.closes }}
+                  <span class="font-medium">Hours:</span> {{ sched.opens }} – {{ sched.closes }}
                 </p>
               </div>
             } @else {
@@ -49,14 +49,14 @@
                        [class.opacity-50]="slot.isBlocked">
                     <div class="flex-1 min-w-0">
                       <div class="flex items-center gap-2">
-                        <span class="text-sm font-medium text-gray-900">{{ formatTime(slot.startTime) }} ÔÇô {{ formatTime(slot.endTime) }}</span>
+                        <span class="text-sm font-medium text-gray-900">{{ formatTime(slot.startTime) }} – {{ formatTime(slot.endTime) }}</span>
                         @if (slot.isBlocked) {
                           <p-tag value="Blocked" severity="danger" styleClass="text-xs" />
                         }
                       </div>
                       <p class="text-xs text-gray-500 mt-0.5">
                         {{ slot.bookedCount }}/{{ slot.maxBookings }} booked
-                        ┬À {{ slot.regularBookedCount }}/{{ slot.maxRegularBookings }} regular
+                        · {{ slot.regularBookedCount }}/{{ slot.maxRegularBookings }} regular
                       </p>
                     </div>
                     <p-button
@@ -85,7 +85,7 @@
                   <div class="flex items-center justify-between py-1.5 border-b border-gray-50 last:border-0">
                     <span class="text-sm text-gray-700">{{ day }}</span>
                     @if (hours[weekDayKeys[i]]; as sched) {
-                      <span class="text-sm text-gray-900 font-medium">{{ sched.opens }} ÔÇô {{ sched.closes }}</span>
+                      <span class="text-sm text-gray-900 font-medium">{{ sched.opens }} – {{ sched.closes }}</span>
                     } @else {
                       <span class="text-sm text-gray-400 italic">Closed</span>
                     }

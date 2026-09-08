@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, FormsModule, ReactiveFormsModule, Validators, ValidatorFn } from '@angular/forms';
 import { Button } from 'primeng/button';
 import { InputText } from 'primeng/inputtext';
 import { Select } from 'primeng/select';
@@ -68,6 +68,17 @@ export class CenterCreatePageComponent {
 
   protected readonly closures = signal<{ date: string; allDay: boolean; startTime: string; endTime: string; reason: string }[]>([]);
 
+  protected readonly hoursOpen = signal(true);
+  protected readonly closuresOpen = signal(true);
+
+  protected toggleHoursOpen(): void {
+    this.hoursOpen.update((o) => !o);
+  }
+
+  protected toggleClosuresOpen(): void {
+    this.closuresOpen.update((o) => !o);
+  }
+
   protected toggleDay(day: string, enabled: boolean): void {
     this.operatingHours.update((h) => ({
       ...h,
@@ -94,6 +105,14 @@ export class CenterCreatePageComponent {
     this.closures.update((c) => c.map((item, i) => i === index ? { ...item, [field]: value } : item));
   }
 
+  private readonly capacityValidator: ValidatorFn = (control) => {
+    const totalCapacity = control.get('totalCapacity')?.value;
+    const maxRegular = control.get('maxRegular')?.value;
+    return maxRegular != null && totalCapacity != null && maxRegular > totalCapacity
+      ? { capacityExceeded: true }
+      : null;
+  };
+
   protected readonly form = this.fb.group({
     name: ['', Validators.required],
     facilityType: [<FacilityType | null>null, Validators.required],
@@ -104,10 +123,12 @@ export class CenterCreatePageComponent {
     email: [''],
     latitude: [<number | null>null],
     longitude: [<number | null>null],
-    totalCapacity: [<number | null>null],
-    maxRegular: [<number | null>null],
+    totalCapacity: [1],
+    maxRegular: [0],
     slotPeriod: [30],
-  });
+  },
+  { validators: this.capacityValidator },
+  );
 
   protected submit(): void {
     if (this.form.invalid) return;
@@ -143,7 +164,7 @@ export class CenterCreatePageComponent {
       email: formValue.email!,
       latitude: formValue.latitude ?? 0,
       longitude: formValue.longitude ?? 0,
-      totalCapacity: formValue.totalCapacity ?? 0,
+      totalCapacity: formValue.totalCapacity ?? 1,
       maxRegular: formValue.maxRegular ?? 0,
       slotPeriod: formValue.slotPeriod ?? 30,
       operatingHours,

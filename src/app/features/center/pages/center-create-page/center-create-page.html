@@ -57,7 +57,7 @@
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div class="flex flex-col gap-2">
             <label for="totalCapacity" class="text-sm font-medium text-gray-700">Total Capacity</label>
-            <input pInputText id="totalCapacity" formControlName="totalCapacity" type="number" min="0" class="w-full" />
+            <input pInputText id="totalCapacity" formControlName="totalCapacity" type="number" min="1" class="w-full" />
           </div>
 
           <div class="flex flex-col gap-2">
@@ -70,14 +70,24 @@
             <input pInputText id="slotPeriod" formControlName="slotPeriod" type="number" min="5" class="w-full" />
           </div>
         </div>
+
+        @if (form.hasError('capacityExceeded')) {
+          <p class="text-sm text-red-500">Max Regular / Slot cannot exceed Total Capacity.</p>
+        }
       </div>
     </div>
 
     <div class="bg-white rounded-xl border border-gray-200 p-5">
       <div class="space-y-4">
-        <h2 class="text-lg font-semibold text-gray-900">Operating Hours</h2>
-        <p class="text-sm text-gray-500">Set the opening hours for each day of the week.</p>
+        <button type="button" class="flex w-full items-center justify-between text-left" (click)="toggleHoursOpen()">
+          <div>
+            <h2 class="text-lg font-semibold text-gray-900">Operating Hours</h2>
+            <p class="text-sm text-gray-500">Set the opening hours for each day of the week.</p>
+          </div>
+          <i class="pi" [class]="hoursOpen() ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
+        </button>
 
+        @if (hoursOpen()) {
         <div class="space-y-3">
           @for (day of days; track day) {
             <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
@@ -111,17 +121,23 @@
               }
             </div>
           }
-        </div>
+</div>
+        }
       </div>
     </div>
 
     <div class="bg-white rounded-xl border border-gray-200 p-5">
       <div class="space-y-4">
-        <div class="flex items-center justify-between">
+        <button type="button" class="flex w-full items-center justify-between text-left" (click)="toggleClosuresOpen()">
           <div>
             <h2 class="text-lg font-semibold text-gray-900">Closures</h2>
             <p class="text-sm text-gray-500">Add temporary closure dates (optional).</p>
           </div>
+          <i class="pi" [class]="closuresOpen() ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
+        </button>
+
+        @if (closuresOpen()) {
+        <div class="flex justify-end">
           <p-button label="Add" icon="pi pi-plus" severity="secondary" [text]="true" (click)="addClosure()" size="small" type="button" />
         </div>
 
@@ -153,6 +169,7 @@
           </div>
         } @empty {
           <p class="text-sm text-gray-400 italic">No closures added.</p>
+        }
         }
       </div>
     </div>
