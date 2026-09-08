@@ -1,9 +1,15 @@
-<div class="space-y-6">
-  <div>
-    <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">Book Appointment</h1>
-    <p class="mt-1 text-sm text-gray-500">Choose a center, date, and time slot for your donation.</p>
+<div class="min-h-screen">
+
+  <div class="bg-linear-to-br from-primary-700 via-primary-600 to-primary-500 text-white px-4 pt-8 pb-16 sm:px-6 sm:pt-10 sm:pb-20">
+    <div class="max-w-4xl mx-auto">
+      <h1 class="text-2xl sm:text-3xl font-bold">Book Appointment</h1>
+      <p class="text-primary-100 text-sm mt-1">Choose a center, date, and time slot for your donation.</p>
+    </div>
   </div>
 
+  <div class="max-w-6xl mx-auto -mt-10 p-4 sm:px-6 space-y-6">
+
+  <div class="bg-white rounded-2xl border border-gray-200 shadow-md p-5">
 
   <div class="flex items-center gap-2 overflow-x-auto pb-2">
     @for (label of steps; track label; let i = $index) {
@@ -35,120 +41,186 @@
   <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
     <div class="lg:col-span-2 space-y-4">
       @if (step() === 1) {
-        <div class="bg-white rounded-xl border border-gray-200">
+        <div class="bg-white rounded-2xl border border-gray-200 shadow-md">
           <div class="px-5 py-4 border-b border-gray-100">
             <h3 class="text-lg font-semibold text-gray-900">Select a Donation Center</h3>
           </div>
           <div class="p-5">
             <div class="flex flex-col sm:flex-row gap-2 mb-4">
-              <input pInputText [formControl]="searchControl" placeholder="Search by city..." class="flex-1" />
+              <input pInputText [formControl]="searchControl" placeholder="Search by name or city..." class="flex-1" />
               <p-button label="Search" icon="pi pi-search" (onClick)="searchCenters()" />
             </div>
 
-            @if (centerStore.isLoading()) {
-              <app-loading-spinner />
-            } @else if (centerStore.centers().length === 0) {
-              <app-empty-state icon="map-marker" title="No centers found" message="Try a different city or check back later." />
-            } @else {
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                @for (center of centerStore.centers(); track center.id) {
-                  <button
-                    type="button"
-                    class="text-left rounded-2xl border p-4 transition-all hover:shadow-md hover:border-primary-300"
-                    [class.border-primary-500]="selectedCenter()?.id === center.id"
-                    [class.bg-primary-50]="selectedCenter()?.id === center.id"
-                    [class.border-gray-200]="selectedCenter()?.id !== center.id"
-                    (click)="selectCenter(center)"
-                  >
-                    <div class="flex items-start justify-between gap-2">
-                      <div>
-                        <p class="font-semibold text-gray-900">{{ center.name }}</p>
-                        <p class="text-sm text-gray-500">{{ center.city }}, {{ center.country }}</p>
-                      </div>
-                      <app-status-badge [status]="center.status" />
+@if (centerStore.isLoading()) {
+                <app-loading-spinner />
+              } @else if (centerStore.centers().length === 0) {
+                <app-empty-state icon="map-marker" title="No centers found" message="Try a different city or check back later." />
+              } @else {
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  @for (center of centerStore.centers(); track center.id) {
+                    @let selected = selectedCenter()?.id === center.id;
+                    <div
+                      class="flex items-center gap-1 rounded-lg border pl-3 pr-2 py-1.5 transition-all hover:border-primary-300 hover:bg-primary-50/40"
+                      [class.border-primary-500]="selected"
+                      [class.bg-primary-50]="selected"
+                      [class.border-gray-200]="!selected"
+                    >
+                      <button
+                        type="button"
+                        class="flex-1 min-w-0 text-left"
+                        (click)="selectCenter(center)"
+                      >
+                        <p class="font-medium text-sm text-gray-900 truncate">{{ center.name }}</p>
+                        <p class="text-xs text-gray-500 truncate">{{ center.city }}, {{ center.country }}</p>
+                      </button>
+                      <p-button
+                        icon="pi pi-eye"
+                        severity="secondary"
+                        size="small"
+                        pTooltip="View center details"
+                        (onClick)="openCenterDetail(center)"
+                      />
                     </div>
-                    <p class="text-xs text-gray-400 mt-2">{{ center.status === 'ACTIVE' ? 'Available' : 'N/A' }}</p>
-                  </button>
+                  }
+                </div>
+
+                @if (centerStore.totalPages() > 1) {
+                  <div class="flex items-center justify-between mt-4 pt-3 border-t border-gray-100">
+                    <p-button
+                      icon="pi pi-chevron-left"
+                      [text]="true"
+                      severity="secondary"
+                      size="small"
+                      [disabled]="centersPage() === 0"
+                      pTooltip="Previous page"
+                      (onClick)="goToPage(centersPage() - 1)"
+                    />
+                    <span class="text-sm text-gray-500">
+                      Page {{ centersPage() + 1 }} of {{ centerStore.totalPages() }}
+                    </span>
+                    <p-button
+                      icon="pi pi-chevron-right"
+                      [text]="true"
+                      severity="secondary"
+                      size="small"
+                      [disabled]="centersPage() >= centerStore.totalPages() - 1"
+                      pTooltip="Next page"
+                      (onClick)="goToPage(centersPage() + 1)"
+                    />
+                  </div>
                 }
-              </div>
-            }
+              }
           </div>
         </div>
       }
 
       @if (step() === 2) {
-        <div class="bg-white rounded-xl border border-gray-200">
+        <div class="bg-white rounded-2xl border border-gray-200 shadow-md">
           <div class="px-5 py-4 border-b border-gray-100 space-y-1">
-            <h3 class="text-lg font-semibold text-gray-900">Select a Date</h3>
-            <p class="text-sm text-gray-500">{{ selectedCenter()?.name }}</p>
+            <h3 class="text-lg font-semibold text-gray-900">Select Date & Time</h3>
           </div>
           <div class="p-5">
-            <div class="flex flex-col items-center gap-4">
-              <p-datepicker
-                (onSelect)="onDateChange($event)"
-                [minDate]="minDate"
-                [showIcon]="true"
-                inline
-              />
-              @if (selectedDate()) {
-                <p-button label="Continue to Time Slots" icon="pi pi-arrow-right" iconPos="right" (onClick)="step.set(3)" />
-              }
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div class="lg:col-span-2">
+                <label class="text-sm font-medium text-gray-700 mb-2 block">Date</label>
+                <p-datepicker
+                  (onSelect)="onDateChange($event)"
+                  [minDate]="minDate"
+                  [disabledDates]="disabledDates()"
+                  [showIcon]="true"
+                  inline
+                  styleClass="w-full"
+                />
+              </div>
+              <div class="flex flex-col">
+                <label class="text-sm font-medium text-gray-700 mb-2 block">Time Slot</label>
+                <div class="grid grid-cols-2 md:grid-cols-1 overflow-y-auto max-h-72 space-y-2 pr-1 -mr-1">
+                  @if (!selectedDate()) {
+                    <app-empty-state icon="calendar-times" title="Choose a date" message="Pick a date to see available time slots." />
+                  } @else if (centerStore.isLoading()) {
+                    <app-loading-spinner />
+                  } @else if (availableSlots().length === 0) {
+                    <app-empty-state icon="calendar-times" title="No slots available" message="Try a different date." />
+                  } @else {
+                    @for (slot of availableSlots(); track slot.id) {
+                      <button
+                        type="button"
+                        class="w-full rounded-xl border p-3 text-center transition-all hover:border-primary-400 hover:shadow-sm"
+                        [class.border-primary-500]="selectedSlot()?.id === slot.id"
+                        [class.bg-primary-50]="selectedSlot()?.id === slot.id"
+                        [class.border-gray-200]="selectedSlot()?.id !== slot.id"
+                        (click)="selectSlot(slot)"
+                      >
+                        <p class="font-semibold text-gray-900">{{ formatTime(slot.startTime) }} – {{ formatTime(slot.endTime) }}</p>
+                        <p class="text-xs text-gray-500 mt-1">{{ slot.maxBookings - slot.bookedCount }} / {{ slot.maxBookings }} available</p>
+                      </button>
+                    }
+                  }
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
-      }
 
-      @if (step() === 3) {
-        <div class="bg-white rounded-xl border border-gray-200">
-          <div class="px-5 py-4 border-b border-gray-100 space-y-1">
-            <h3 class="text-lg font-semibold text-gray-900">Select a Time Slot</h3>
-            <p class="text-sm text-gray-500">{{ formatDate(selectedDate()!.toISOString().split('T')[0]) }}</p>
-          </div>
-          <div class="p-5">
-            @if (centerStore.isLoading()) {
-              <app-loading-spinner />
-            } @else if (availableSlots().length === 0) {
-              <app-empty-state icon="calendar-times" title="No slots available" message="Try a different date." actionLabel="Change date" (action)="step.set(2)" />
-            } @else {
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                @for (slot of availableSlots(); track slot.id) {
-                  <button
-                    type="button"
-                    class="rounded-xl border p-4 text-center transition-all hover:border-primary-400 hover:shadow-sm"
-                    [class.border-primary-500]="selectedSlot()?.id === slot.id"
-                    [class.bg-primary-50]="selectedSlot()?.id === slot.id"
-                    [class.border-gray-200]="selectedSlot()?.id !== slot.id"
-                    (click)="selectSlot(slot)"
-                  >
-                    <p class="font-semibold text-gray-900">{{ formatTime(slot.startTime) }} – {{ formatTime(slot.endTime) }}</p>
-                    <p class="text-xs text-gray-500 mt-1">{{ slot.maxBookings - slot.bookedCount }} / {{ slot.maxBookings }} available</p>
-                  </button>
-                }
+            @if (selectedSlot()) {
+              <div class="flex flex-col sm:flex-row gap-2 justify-between mt-6">
+                <p-button label="Back" severity="secondary" [outlined]="true" icon="pi pi-arrow-left" (onClick)="goToStep(1)" />
+                <p-button label="Continue" icon="pi pi-arrow-right" iconPos="right" (onClick)="step.set(3)" />
               </div>
             }
           </div>
         </div>
       }
 
-      @if (step() === 4) {
-        <div class="bg-white rounded-xl border border-gray-200">
+      @if (step() === 3) {
+        <div class="bg-white rounded-2xl border border-gray-200 shadow-md">
           <div class="px-5 py-4 border-b border-gray-100">
             <h3 class="text-lg font-semibold text-gray-900">Confirm Your Booking</h3>
           </div>
           <div class="p-5">
-            <dl class="space-y-3 text-sm">
-              <div class="flex justify-between"><dt class="text-gray-500">Center</dt><dd class="font-medium text-gray-900">{{ selectedCenter()?.name }}</dd></div>
-              <div class="flex justify-between"><dt class="text-gray-500">Date</dt><dd class="font-medium text-gray-900">{{ formatDate(selectedDate()!.toISOString().split('T')[0]) }}</dd></div>
-              <div class="flex justify-between"><dt class="text-gray-500">Time</dt><dd class="font-medium text-gray-900">{{ formatTime(selectedSlot()!.startTime) }} – {{ formatTime(selectedSlot()!.endTime) }}</dd></div>
-              <div class="flex justify-between"><dt class="text-gray-500">Type</dt><dd class="font-medium text-gray-900">Regular Donation</dd></div>
-            </dl>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="flex items-start gap-3 rounded-xl border border-gray-200 bg-gray-50/50 p-4">
+                <div class="w-10 h-10 rounded-lg bg-primary-100 text-primary-600 flex items-center justify-center shrink-0">
+                  <i class="pi pi-building text-lg"></i>
+                </div>
+                <div class="min-w-0">
+                  <p class="text-xs font-medium text-gray-400 uppercase tracking-wide">Center</p>
+                  <p class="font-semibold text-gray-900 truncate">{{ selectedCenter()?.name }}</p>
+                </div>
+              </div>
+              <div class="flex items-start gap-3 rounded-xl border border-gray-200 bg-gray-50/50 p-4">
+                <div class="w-10 h-10 rounded-lg bg-primary-100 text-primary-600 flex items-center justify-center shrink-0">
+                  <i class="pi pi-calendar text-lg"></i>
+                </div>
+                <div class="min-w-0">
+                  <p class="text-xs font-medium text-gray-400 uppercase tracking-wide">Date</p>
+                  <p class="font-semibold text-gray-900">{{ formatDate(toLocalIsoDate(selectedDate()!)) }}</p>
+                </div>
+              </div>
+              <div class="flex items-start gap-3 rounded-xl border border-gray-200 bg-gray-50/50 p-4">
+                <div class="w-10 h-10 rounded-lg bg-primary-100 text-primary-600 flex items-center justify-center shrink-0">
+                  <i class="pi pi-clock text-lg"></i>
+                </div>
+                <div class="min-w-0">
+                  <p class="text-xs font-medium text-gray-400 uppercase tracking-wide">Time</p>
+                  <p class="font-semibold text-gray-900">{{ formatTime(selectedSlot()!.startTime) }} – {{ formatTime(selectedSlot()!.endTime) }}</p>
+                </div>
+              </div>
+              <div class="flex items-start gap-3 rounded-xl border border-gray-200 bg-gray-50/50 p-4">
+                <div class="w-10 h-10 rounded-lg bg-primary-100 text-primary-600 flex items-center justify-center shrink-0">
+                  <i class="pi pi-heart text-lg"></i>
+                </div>
+                <div class="min-w-0">
+                  <p class="text-xs font-medium text-gray-400 uppercase tracking-wide">Type</p>
+                  <p class="font-semibold text-gray-900">Regular Donation</p>
+                </div>
+              </div>
+            </div>
 
             @if (bookingError()) {
               <p class="text-red-500 text-sm mt-4">{{ bookingError() }}</p>
             }
 
             <div class="flex flex-col sm:flex-row gap-2 mt-6">
-              <p-button label="Back" severity="secondary" [outlined]="true" (onClick)="step.set(3)" />
+              <p-button label="Back" severity="secondary" [outlined]="true" (onClick)="step.set(2)" />
               <p-button
                 label="Confirm Booking"
                 icon="pi pi-check"
@@ -164,17 +236,32 @@
 
 
     <div class="hidden lg:block">
-      <div class="bg-white rounded-xl border border-gray-200 p-5 sticky top-24">
+      <div class="bg-white rounded-2xl border border-gray-200 shadow-md p-5 sticky top-24">
         <h3 class="text-lg font-semibold text-gray-900 mb-4">Your Selection</h3>
         <dl class="space-y-2 text-sm">
           <div><dt class="text-gray-400">Center</dt><dd class="font-medium">{{ selectedCenter()?.name ?? '—' }}</dd></div>
-          <div><dt class="text-gray-400">Date</dt><dd class="font-medium">{{ selectedDate() ? formatDate(selectedDate()!.toISOString().split('T')[0]) : '—' }}</dd></div>
+          <div><dt class="text-gray-400">Date</dt><dd class="font-medium">{{ selectedDate() ? formatDate(toLocalIsoDate(selectedDate()!)) : '—' }}</dd></div>
           <div><dt class="text-gray-400">Time</dt><dd class="font-medium">{{ selectedSlot() ? formatTime(selectedSlot()!.startTime) + ' – ' + formatTime(selectedSlot()!.endTime) : '—' }}</dd></div>
         </dl>
       </div>
     </div>
   </div>
+  </div>
 </div>
+
+<p-dialog
+  header="Center details"
+  [modal]="true"
+  [visible]="showDetailDialog()"
+  (visibleChange)="showDetailDialog.set($event)"
+  [closable]="true"
+  [dismissableMask]="true"
+  styleClass="min-w-0 w-full max-w-[min(56rem,94vw)]"
+>
+  @if (showDetailDialog()) {
+    <app-center-detail-page [showBookButton]="false" />
+  }
+</p-dialog>
 
 <p-dialog
   header="Booking Confirmed!"
@@ -195,3 +282,4 @@
     <p-button label="View My Appointments" (onClick)="closeQrDialog()" class="w-full" />
   </div>
 </p-dialog>
+</div>

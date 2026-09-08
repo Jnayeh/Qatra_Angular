@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, HostListener, inject, OnInit } from '@angular/core';
 import { Button } from 'primeng/button';
 import { Badge } from 'primeng/badge';
 import { Router, RouterLink } from '@angular/router';
@@ -16,11 +16,19 @@ import type { Notification } from '@/app/shared/models/notification.model';
 export class NotificationBellComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly authStore = inject(AuthStore);
+  private readonly elementRef = inject(ElementRef);
   protected readonly store = inject(NotificationStore);
   protected panelOpen = false;
 
   ngOnInit(): void {
     this.store.loadNotifications();
+  }
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: Event): void {
+    if (this.panelOpen && !this.elementRef.nativeElement.contains(event.target as Node)) {
+      this.panelOpen = false;
+    }
   }
 
   protected togglePanel(event: Event): void {

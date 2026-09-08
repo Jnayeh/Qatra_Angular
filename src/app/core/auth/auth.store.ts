@@ -146,17 +146,23 @@ export const AuthStore = signalStore(
 
     logout() {
       authService.logout().subscribe({
-        next: () => this.clearAuth(),
-        error: () => this.clearAuth(),
+        next: () => this.clearAuth(this.loginPathFor(store.user()?.roles)),
+        error: () => this.clearAuth(this.loginPathFor(store.user()?.roles)),
       });
     },
 
-    clearAuth() {
+    loginPathFor(roles?: Role[]) {
+      if (roles?.includes('SUPER_ADMIN')) return '/auth/admin-login';
+      if (roles?.includes('CENTER_ADMIN') || roles?.includes('CENTER_STAFF')) return '/auth/center-login';
+      return '/auth/login';
+    },
+
+    clearAuth(path = '') {
       localStorage.removeItem('accessToken');
       localStorage.removeItem('refreshToken');
       localStorage.removeItem('authUser');
       patchState(store, initialState);
-      router.navigate(['']);
+      router.navigate([path]);
     },
 
     refreshTokens(accessToken: string, refreshToken: string) {

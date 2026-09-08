@@ -22,6 +22,8 @@ export class LocationPickerComponent implements AfterViewInit, OnDestroy {
   readonly mapContainer = viewChild.required<ElementRef<HTMLElement>>('mapContainer');
 
   readonly locationForm = input.required<FormGroup>();
+  readonly lat = input<number | null | undefined>(null);
+  readonly lng = input<number | null | undefined>(null);
 
   protected readonly selectedLat = signal<number | null>(null);
   protected readonly selectedLng = signal<number | null>(null);
@@ -37,8 +39,8 @@ export class LocationPickerComponent implements AfterViewInit, OnDestroy {
   }
 
   ngAfterViewInit(): void {
-    const lat = this.selectedLat() ?? this.form.get('latitude')?.value ?? 36.8065;
-    const lng = this.selectedLng() ?? this.form.get('longitude')?.value ?? 10.1815;
+    const lat = this.lat() ?? this.selectedLat() ?? this.form.get('latitude')?.value ?? 36.8065;
+    const lng = this.lng() ?? this.selectedLng() ?? this.form.get('longitude')?.value ?? 10.1815;
 
     if (lat !== 36.8065 || lng !== 10.1815) {
       this.selectedLat.set(lat);
@@ -53,7 +55,14 @@ export class LocationPickerComponent implements AfterViewInit, OnDestroy {
       zoom: 12,
     });
 
-    this.map.on('load', () => this.syncMarker());
+    this.map.on('load', () => {
+      this.syncMarker();
+      const iLat = this.lat();
+      const iLng = this.lng();
+      if (iLat != null && iLng != null) {
+        this.map!.flyTo({ center: [iLng, iLat], zoom: 14 });
+      }
+    });
     this.map.on('click', (e) => this.useGpsControl.value ? ()=>{} : this.onMapClick(e));
   }
 

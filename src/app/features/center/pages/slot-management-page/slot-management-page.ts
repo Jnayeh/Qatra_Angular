@@ -51,6 +51,7 @@ export class SlotManagementPageComponent implements OnInit {
     const dayIndex = this.activeDay();
     const dayName = this.weekDayKeys[dayIndex];
     const all = this.allSlots();
+    const dayDate = this.getWeekDates()[dayIndex];
     return all
       .filter((s) => {
         const d = new Date(s.date);
@@ -58,12 +59,33 @@ export class SlotManagementPageComponent implements OnInit {
         const mappedDay = jsDay === 0 ? 6 : jsDay - 1;
         return mappedDay === dayIndex;
       })
+      .map((s) => this.applyClosures(s, dayDate))
       .sort((a, b) => {
         const dateCmp = a.date.localeCompare(b.date);
         if (dateCmp !== 0) return dateCmp;
         return a.startTime.localeCompare(b.startTime);
       });
   });
+
+  protected readonly dayClosures = computed(() => {
+    const hours = this.operatingHours();
+    if (!hours) return [];
+    const dayDate = this.getWeekDates()[this.activeDay()];
+    return hours.closedWindows.filter((w) => w.date === dayDate);
+  });
+
+  private applyClosures(slot: Slot, dayDate: string): Slot {
+    const hours = this.operatingHours();
+    if (!hours || slot.date !== dayDate || slot.isBlocked) return slot;
+    for (const w of hours.closedWindows) {
+      if (w.date !== dayDate) continue;
+      if (w.allDay) return { ...slot, isBlocked: true };
+      if (w.startTime && w.endTime && slot.startTime < w.endTime && slot.endTime > w.startTime) {
+        return { ...slot, isBlocked: true };
+      }
+    }
+    return slot;
+  }
 
   ngOnInit(): void {
     this.centerId = Number(this.route.snapshot.params['id']);
@@ -152,6 +174,19 @@ export class SlotManagementPageComponent implements OnInit {
     });
   }
 
+  protected isClosureBlocked(slot: Slot): boolean {
+    const hours = this.operatingHours();
+    if (!hours) return false;
+    for (const w of hours.closedWindows) {
+      if (w.date !== slot.date) continue;
+      if (w.allDay) return true;
+      if (w.startTime && w.endTime && slot.startTime < w.endTime && slot.endTime > w.startTime) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   protected openClosureDialog(): void {
     this.closureDialogOpen.set(true);
     this.closureReason.set('');
@@ -189,7 +224,9 @@ export class SlotManagementPageComponent implements OnInit {
 
   protected dayAvailableSlots(dayIndex: number): number {
     const dayDate = this.getWeekDates()[dayIndex];
-    return this.allSlots().filter((s) => s.date === dayDate && !s.isBlocked && s.bookedCount < s.maxBookings).length;
+    return this.allSlots()
+      .map((s) => this.applyClosures(s, dayDate))
+      .filter((s) => s.date === dayDate && !s.isBlocked && s.bookedCount < s.maxBookings).length;
   }
 
   protected readonly formatTime = formatTime;

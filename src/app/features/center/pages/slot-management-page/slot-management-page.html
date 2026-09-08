@@ -43,6 +43,24 @@
             @if (filteredSlots().length === 0) {
               <app-empty-state icon="calendar-times" title="No slots" message="No slots configured for this day." />
             } @else {
+              @if (dayClosures().length > 0) {
+                <div class="mb-4 space-y-1">
+                  @for (closure of dayClosures(); track $index) {
+                    <div class="p-3 rounded-xl bg-red-50 border border-red-100">
+                      <p class="text-sm text-red-700">
+                        <i class="pi pi-ban mr-1"></i>
+                        <span class="font-medium">Closed</span>
+                        @if (!closure.allDay) {
+                          <span> · {{ closure.startTime }} – {{ closure.endTime }}</span>
+                        }
+                        @if (closure.reason) {
+                          <span> · {{ closure.reason }}</span>
+                        }
+                      </p>
+                    </div>
+                  }
+                </div>
+              }
               <div class="space-y-2">
                 @for (slot of filteredSlots(); track slot.id) {
                   <div class="flex items-center justify-between p-3 rounded-xl border border-gray-100 hover:border-gray-200 transition-colors"
@@ -64,6 +82,8 @@
                       [severity]="slot.isBlocked ? 'success' : 'warn'"
                       size="small"
                       styleClass="p-button-text"
+                      [disabled]="isClosureBlocked(slot)"
+                      [class.opacity-40]="isClosureBlocked(slot)"
                       (click)="toggleBlock(slot)"
                     />
                   </div>

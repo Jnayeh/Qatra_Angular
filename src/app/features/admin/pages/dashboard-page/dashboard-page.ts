@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, effect, ElementRef, inject, OnInit, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, ElementRef, inject, OnDestroy, OnInit, signal, viewChild } from '@angular/core';
 import { DecimalPipe, CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { Button } from 'primeng/button';
@@ -107,7 +107,7 @@ export class DashboardPageComponent implements OnInit {
     const pieCtx = this.pieCanvas()?.nativeElement;
     if (!pieCtx) return;
     const completed = this.periodValue(this.getMetric('APPOINTMENT_COMPLETED'));
-    const total = this.periodValue(this.getMetric('APPOINTMENT_CREATED'));
+    const total = this.periodValue(this.getMetric('APPOINTMENT_BOOKED'));
     const hasData = total > 0;
     const rate = hasData ? Math.round((completed / total) * 100) : 0;
     this.pieChart?.destroy();

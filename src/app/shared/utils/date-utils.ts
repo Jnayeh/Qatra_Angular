@@ -1,13 +1,14 @@
-export function nowUTC(): Date {
-  return new Date();
+export function nowUTC(): Temporal.Instant {
+  return Temporal.Now.instant();
 }
 
-export function todayUTC(): string {
-  return new Date().toISOString().split('T')[0];
+export function todayUTC(): Temporal.PlainDate {
+  return Temporal.Now.plainDateISO();
 }
 
 export function formatDateTime(iso: string): string {
-  return new Date(iso).toLocaleString('en-GB', {
+  const instant = Temporal.Instant.from(iso);
+  return instant.toLocaleString('en-US', {
     year: 'numeric',
     month: 'short',
     day: 'numeric',
@@ -17,7 +18,8 @@ export function formatDateTime(iso: string): string {
 }
 
 export function formatDate(iso: string): string {
-  return new Date(iso).toLocaleString('en-US', {
+  const plain = Temporal.PlainDate.from(iso);
+  return plain.toLocaleString('en-US', {
     year: 'numeric',
     month: 'short',
     day: 'numeric',
@@ -26,46 +28,51 @@ export function formatDate(iso: string): string {
 
 export function formatTime(hhmm: string): string {
   const [h, m] = hhmm.split(':').map(Number);
-  const dt = new Date(2000, 0, 1, h, m);
-  return dt.toLocaleString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  return Temporal.PlainTime.from({ hour: h, minute: m }).toLocaleString('en-US', {
+    hour: '2-digit',
+    minute: '2-digit',
+  });
 }
 
 export function isAfterNowUTC(iso: string): boolean {
-  return new Date(iso).getTime() > Date.now();
+  return Temporal.Instant.compare(Temporal.Instant.from(iso), nowUTC()) > 0;
 }
 
 export function isBeforeNowUTC(iso: string): boolean {
-  return new Date(iso).getTime() < Date.now();
+  return Temporal.Instant.compare(Temporal.Instant.from(iso), nowUTC()) < 0;
 }
 
-export function daysFromNow(days: number): Date {
-  const d = new Date();
-  d.setDate(d.getDate() + days);
-  return d;
+export function daysFromNow(days: number): Temporal.Instant {
+  return nowUTC().add({ days });
 }
 
-export function toIsoDate(date: Date): string {
-  return date.toISOString().split('T')[0];
+export function toIsoDate(instant: Temporal.Instant): string {
+  return instant.toZonedDateTimeISO('UTC').toPlainDate().toString();
 }
 
-export function toIsoDateTime(date: Date): string {
-  return date.toISOString();
+export function toLocalIsoDate(date: Date): string {
+  return Temporal.PlainDate.from({
+    year: date.getFullYear(),
+    month: date.getMonth() + 1,
+    day: date.getDate(),
+  }).toString();
+}
+
+export function toIsoDateTime(instant: Temporal.Instant): string {
+  return instant.toString();
 }
 
 export function addDays(iso: string, days: number): string {
-  const d = new Date(iso);
-  d.setDate(d.getDate() + days);
-  return d.toISOString().split('T')[0];
+  return Temporal.PlainDate.from(iso).add({ days }).toString();
 }
 
 export function diffInDays(isoA: string, isoB: string): number {
-  const a = new Date(isoA);
-  const b = new Date(isoB);
-  const diffMs = Math.abs(a.getTime() - b.getTime());
-  return Math.round(diffMs / (1000 * 60 * 60 * 24));
+  const a = Temporal.PlainDate.from(isoA);
+  const b = Temporal.PlainDate.from(isoB);
+  return Temporal.PlainDate.compare(a, b) >= 0 ? a.since(b).days : b.since(a).days;
 }
 
-export function parseHHmm(hhmm: string): { hour: number; minute: number } {
+export function parseHHmm(hhmm: string): Temporal.PlainTime {
   const [h, m] = hhmm.split(':').map(Number);
-  return { hour: h, minute: m };
+  return Temporal.PlainTime.from({ hour: h, minute: m });
 }

@@ -1,12 +1,12 @@
 import { HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { catchError, switchMap, throwError } from 'rxjs';
-import { AuthService } from '@/app/core/auth/auth.service';
 import { AuthStore } from '@/app/core/auth/auth.store';
+import { SessionExpiredService } from '@/app/core/auth/session-expired.service';
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const authStore = inject(AuthStore);
-  const authService = inject(AuthService);
+  const sessionExpired = inject(SessionExpiredService);
   const accessToken = authStore.accessToken() ?? localStorage.getItem('accessToken');
 
   let authReq = req;
@@ -18,27 +18,20 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 
   return next(authReq).pipe(
     catchError((error) => {
-      if ((error.status === 401 || error.status === 403) && !req.url.includes('/auth/refresh') && !req.url.includes('/auth/login')) {
-        if (error.status === 401) {
-          const refreshToken = authStore.refreshToken() ?? localStorage.getItem('refreshToken');
-          if (refreshToken) {
-            return authService.refreshToken(refreshToken).pipe(
-              switchMap((res) => {
-                const data = res.data;
-                authStore.refreshTokens(data.token, data.refreshToken);
-                const retryReq = req.clone({
-                  setHeaders: { Authorization: `Bearer ${data.token}` },
-                });
-                return next(retryReq);
-              }),
-              catchError(() => {
-                return throwError(() => error);
-              }),
-            );
-          }
-        }
-      }
-      return throwError(() => error);
+      const sessionExpiredError =
+        (error.status === 401 || error.status === 403) &&
+        !req.url.includes('/auth/refresh') &&
+        !req.url.includes('/auth/login') &&
+        !req.url.includes('/auth/signup');
+      if (!sessionExpiredError) return throwError(() => error);
+
+      return sessionExpired.waitForAction().pipe(
+        switchMap((action) => {
+          if (action === 'logout') return throwError(() => error);
+          const newToken = authStore.accessToken() ?? localStorage.getItem('accessToken');
+          return next(req.clone({ setHeaders: { Authorization: `Bearer ${newToken}` } }));
+        }),
+      );
     }),
   );
 };

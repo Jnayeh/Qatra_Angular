@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ElementRef, effect, inject, OnDestroy, OnInit, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, effect, inject, input, OnDestroy, OnInit, viewChild } from '@angular/core';
 import { Button } from 'primeng/button';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import maplibregl from 'maplibre-gl';
@@ -18,6 +18,7 @@ import { initMapLibre } from '@/app/shared/utils/map-init';
 export class CenterDetailPageComponent implements OnInit, OnDestroy {
   protected readonly store = inject(CenterStore);
   protected readonly authStore = inject(AuthStore);
+  readonly showBookButton = input(true);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   protected readonly mapEl = viewChild<ElementRef<HTMLDivElement>>('mapDetail');
@@ -41,8 +42,12 @@ export class CenterDetailPageComponent implements OnInit, OnDestroy {
     effect(() => {
       const c = this.store.selectedCenter();
       const el = this.mapEl()?.nativeElement;
-      if (c && el && !this.map) {
-        this.initMap(c, el);
+      if (c && el) {
+        if (!this.map) {
+          this.initMap(c, el);
+        } else {
+          this.map.resize();
+        }
       }
     });
   }
@@ -67,13 +72,20 @@ export class CenterDetailPageComponent implements OnInit, OnDestroy {
       center: [c.longitude, c.latitude],
       zoom: 14,
     });
-    const markerEl = document.createElement('div');
-    markerEl.style.cssText = 'width:28px;height:28px;cursor:pointer;display:flex;align-items:center;justify-content:center;';
-    markerEl.innerHTML = `<svg viewBox="0 0 24 24" width="28" height="28" fill="#cc0000"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>`;
-    this.marker = new maplibregl.Marker({ element: markerEl })
-      .setLngLat([c.longitude, c.latitude])
-      .setPopup(new maplibregl.Popup({ offset: 15 }).setHTML(`<div dir="auto"><b>${c.name}</b></div>`))
-      .addTo(this.map);
-    this.marker.togglePopup();
+    this.map.on('load', () => {
+      this.map?.resize();
+      const markerEl = document.createElement('div');
+      markerEl.className = 'w-8 h-8 rounded-full flex items-center justify-center text-white text-sm shadow-lg border-2 border-white';
+      markerEl.innerHTML = `
+<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path d="M24 6a12 12 0 0 0-12 12c0 8 12 24 12 24s12-16 12-24A12 12 0 0 0 24 6Z" fill="#C0182A"></path>
+  <path d="M24 13c0 0-4 4.5-4 7a4 4 0 0 0 8 0C28 17.5 24 13 24 13Z" fill="white"></path>
+</svg>`;
+      this.marker = new maplibregl.Marker({ element: markerEl, anchor: 'bottom' })
+        .setLngLat([c.longitude, c.latitude])
+        .setPopup(new maplibregl.Popup({ offset: 15 }).setHTML(`<div dir="auto"><b>${c.name}</b></div>`))
+        .addTo(this.map!);
+      this.marker.togglePopup();
+    });
   }
 }

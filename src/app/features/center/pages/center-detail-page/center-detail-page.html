@@ -69,7 +69,9 @@
     </div>
 
     <div class="flex gap-2">
-      <p-button label="Book Appointment" severity="primary" [routerLink]="centerPrefix() + '/' + c.id + '/book'"></p-button>
+      @if (showBookButton()) {
+        <p-button label="Book Appointment" severity="primary" [routerLink]="centerPrefix() + '/' + c.id + '/book'"></p-button>
+      }
       @if (!isDonor()) {
         <p-button label="Manage Center" severity="secondary" styleClass="p-button-outlined" [routerLink]="centerPrefix() + '/' + c.id + '/manage'"></p-button>
       }

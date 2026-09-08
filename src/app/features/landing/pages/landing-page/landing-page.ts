@@ -1,4 +1,4 @@
-import { AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, inject, OnInit, signal, viewChild } from '@angular/core';
+import { AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, effect, inject, OnDestroy, OnInit, afterNextRender, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import maplibregl from 'maplibre-gl';
 import { CenterService } from '@/app/features/center/center.service';
@@ -110,6 +110,20 @@ export class LandingPageComponent implements OnInit, AfterViewInit {
   private readonly statsSection = viewChild<ElementRef<HTMLElement>>('statsSection');
   private statsAnimated = false;
   private map: maplibregl.Map | null = null;
+  private markers: maplibregl.Marker[] = [];
+
+  constructor() {
+    afterNextRender(() => this.initMap());
+    effect(() => {
+      this.centers();
+      if (this.map) this.addMarkers();
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.map?.remove();
+    this.map = null;
+  }
 
   ngOnInit(): void {
     if ('geolocation' in navigator) {
@@ -142,7 +156,6 @@ export class LandingPageComponent implements OnInit, AfterViewInit {
       );
       observer.observe(el);
     }
-    setTimeout(() => this.initMap(), 400);
   }
 
   protected urgencyBadgeClass(urgency: string): string {
@@ -181,17 +194,17 @@ export class LandingPageComponent implements OnInit, AfterViewInit {
     const container = document.getElementById('landing-map');
     if (!container || this.map) return;
 
-    const DEFAULT_ZOOM = 7;
-
-    const style = getComputedStyle(document.documentElement);
-    const primary500 = style.getPropertyValue('--p-primary-500').trim() || '#cc0000';
-
     this.map = new maplibregl.Map({
       container,
       style: 'https://tiles.openfreemap.org/styles/liberty',
       center: [10.1815, 36.8065],
-      zoom: DEFAULT_ZOOM,
+      zoom: 7,
       attributionControl: false,
+    });
+
+    this.map.on('load', () => {
+      this.map?.resize();
+      this.addMarkers();
     });
 
     if (navigator.geolocation) {
@@ -204,19 +217,26 @@ export class LandingPageComponent implements OnInit, AfterViewInit {
         { timeout: 5000, maximumAge: 600000 },
       );
     }
+  }
 
-    const coords: [number, number][] = [
-      [10.1815, 36.8065], [10.7603, 34.7406], [10.6405, 35.8288], [10.0999, 35.6781],
-    ];
-    coords.forEach(([lng, lat], i) => {
+  private addMarkers(): void {
+    if (!this.map) return;
+    this.markers.forEach((m) => m.remove());
+    this.markers = [];
+
+    const primary500 = getComputedStyle(document.documentElement).getPropertyValue('--p-primary-500').trim() || '#cc0000';
+
+    for (const c of this.centers()) {
+      if (c.latitude == null || c.longitude == null) continue;
       const el = document.createElement('div');
       el.style.cssText = `width:14px;height:14px;border-radius:50%;background:${primary500};border:2px solid white;box-shadow:0 1px 4px rgba(0,0,0,0.3);cursor:pointer;`;
-      const popup = new maplibregl.Popup({ offset: 15 }).setHTML(`<div dir="auto"><b>${this.centers()[i]?.name ?? ''}</b></div>`);
-      new maplibregl.Marker({ element: el })
-        .setLngLat([lng, lat])
+      const popup = new maplibregl.Popup({ offset: 15 }).setHTML(
+        `<div dir="auto"><b>${c.name}</b><br/><span style="color:#6b7280;font-size:12px">${c.city}</span><br/><a href="/donor/centers/${c.id}" style="display:block;margin-top:4px;color:#cc0000;font-size:12px">View details</a></div>`,
+      );
+      this.markers.push(new maplibregl.Marker({ element: el })
+        .setLngLat([c.longitude, c.latitude])
         .setPopup(popup)
-        .addTo(this.map!);
-    });
-    setTimeout(() => this.map?.resize(), 200);
+        .addTo(this.map!));
+    }
   }
 }

@@ -1,27 +1,54 @@
 <div class="max-w-4xl mx-auto space-y-6">
+  <div class="flex flex-col lg:flex-row lg:justify-between gap-4">
   <div>
     <h1 class="text-2xl font-bold text-gray-900">Manage Center</h1>
     <p class="text-sm text-gray-500 mt-1">View and manage your center settings and capacity.</p>
+  </div>
+    @if (store.selectedCenter(); as c) {
+    <div class="flex gap-2">
+      <p-button class="no-wrap" label="Edit Details" icon="pi pi-pencil" severity="primary" (click)="openEdit()"></p-button>
+    </div> }
   </div>
 
   @if (store.isLoading()) {
     <app-loading-spinner />
   } @else if (store.selectedCenter(); as c) {
-    <div class="bg-white rounded-xl border border-gray-200">
-      <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between gap-4">
-        <div>
-          <h3 class="text-lg font-semibold text-gray-900">{{ c.name }}</h3>
-          <p class="text-sm text-gray-500 mt-0.5">Center ID: {{ c.id }}</p>
+
+    <div class="flex items-center justify-between">
+      <div>
+        <h1 class="text-2xl font-bold text-gray-900">{{ c.name }}</h1>
+        <p class="text-sm text-gray-500 mt-1">{{ c.address }}, {{ c.city }}, {{ c.country }}</p>
+      </div>
+      <app-status-badge [status]="c.status" />
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="bg-white rounded-xl border border-gray-200 p-5">
+        <div class="text-center py-4">
+          <i class="pi pi-phone text-3xl text-primary-500 mb-2"></i>
+          <p class="text-sm text-gray-500">{{ c.phone }}</p>
         </div>
-        <p-button label="Edit" icon="pi pi-pencil" styleClass="p-button-outlined" (click)="openEdit()"></p-button>
+      </div>
+      <div class="bg-white rounded-xl border border-gray-200 p-5">
+        <div class="text-center py-4">
+          <i class="pi pi-envelope text-3xl text-primary-500 mb-2"></i>
+          <p class="text-sm text-gray-500">{{ c.email }}</p>
+        </div>
+      </div>
+      <div class="bg-white rounded-xl border border-gray-200 p-5">
+        <div class="text-center py-4">
+          <i class="pi pi-building text-3xl text-primary-500 mb-2"></i>
+          <p class="text-sm text-gray-500">{{ facilityTypeLabel(c.facilityType) }}</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-xl border border-gray-200">
+      <div class="px-5 py-4 border-b border-gray-100">
+        <h3 class="text-lg font-semibold text-gray-900">Capacity &amp; Scheduling</h3>
       </div>
       <div class="p-5">
         <div class="space-y-4">
-          <div class="flex items-center justify-between">
-            <span class="text-gray-500">Status</span>
-            <app-status-badge [status]="c.status" />
-          </div>
-          <p-divider />
           <div class="flex items-center justify-between">
             <span class="text-gray-500">Total Capacity</span>
             <span class="text-gray-900 font-medium">{{ c.totalCapacity }}</span>
@@ -34,10 +61,44 @@
             <span class="text-gray-500">Slot Period</span>
             <span class="text-gray-900 font-medium">{{ c.slotPeriod }} min</span>
           </div>
-          <p-divider />
-          <div class="flex gap-2">
-            <p-button label="Back" severity="secondary" styleClass="p-button-outlined" routerLink="/center-management/dashboard"></p-button>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div class="bg-white rounded-xl border border-gray-200">
+        <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
+          <h3 class="text-lg font-semibold text-gray-900">Operating Hours</h3>
+          <p-button label="Edit" icon="pi pi-pencil" styleClass="p-button-outlined" size="small" (click)="openEdit()"></p-button>
+        </div>
+        <div class="p-5">
+          <div class="space-y-2">
+            @for (day of days; track day) {
+              <div class="flex items-center justify-between py-1">
+                <span class="text-gray-500 w-24">{{ dayLabels[day] }}</span>
+                @if (c.operatingHours[day]; as schedule) {
+                  <span class="text-gray-900 font-medium">{{ schedule.opens }} – {{ schedule.closes }}</span>
+                } @else {
+                  <span class="text-gray-400">Closed</span>
+                }
+              </div>
+            }
           </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-gray-200">
+        <div class="px-5 py-4 border-b border-gray-100">
+          <h3 class="text-lg font-semibold text-gray-900">Location</h3>
+        </div>
+        <div class="p-5">
+          @defer (on viewport) {
+            <div #mapDetail class="w-full h-64 rounded-md"></div>
+          } @placeholder {
+            <div class="flex items-center justify-center h-64 bg-gray-50 rounded-md">
+              <p class="text-sm text-gray-400">Loading map...</p>
+            </div>
+          }
         </div>
       </div>
     </div>
@@ -86,7 +147,7 @@
 
         <div>
           <h3 class="text-sm font-medium text-gray-700 mb-2">Location</h3>
-          <app-location-picker [locationForm]="editForm" />
+          <app-location-picker [locationForm]="editForm" [lat]="store.selectedCenter()?.latitude" [lng]="store.selectedCenter()?.longitude" />
         </div>
       </div>
     </div>

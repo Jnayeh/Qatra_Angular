@@ -1,19 +1,21 @@
-import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, inject, OnInit, signal } from '@angular/core';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Button } from 'primeng/button';
 import { DatePicker } from 'primeng/datepicker';
 import { Dialog } from 'primeng/dialog';
 import { InputText } from 'primeng/inputtext';
+import { Tooltip } from 'primeng/tooltip';
 import { Router } from '@angular/router';
 import { AppointmentService } from '@/app/features/appointment/appointment.service';
 import { CenterStore } from '@/app/features/center/center.store';
+import { CenterDetailPageComponent } from '@/app/features/center/pages/center-detail-page/center-detail-page';
+import type { CenterDetail } from '@/app/shared/models/center.model';
 import { DonorStore } from '@/app/features/donor/donor.store';
 import { LoadingSpinnerComponent } from '@/app/shared/components/loading-spinner/loading-spinner';
 import { EmptyStateComponent } from '@/app/shared/components/empty-state/empty-state';
-import { StatusBadgeComponent } from '@/app/shared/components/status-badge/status-badge';
 import type { CenterSummary } from '@/app/shared/models/center.model';
 import type { Slot } from '@/app/shared/models/center.model';
-import { formatDate, formatTime } from '@/app/shared/utils/date-utils';
+import { formatDate, formatTime, toLocalIsoDate } from '@/app/shared/utils/date-utils';
 
 @Component({
   selector: 'app-appointment-booking-page',
@@ -25,9 +27,10 @@ import { formatDate, formatTime } from '@/app/shared/utils/date-utils';
     DatePicker,
     Dialog,
     InputText,
+    Tooltip,
     LoadingSpinnerComponent,
     EmptyStateComponent,
-    StatusBadgeComponent,
+    CenterDetailPageComponent,
   ],
   templateUrl: './appointment-booking-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -40,36 +43,90 @@ export class AppointmentBookingPageComponent implements OnInit {
 
   protected readonly step = signal(1);
   protected readonly searchControl = new FormControl('');
+  protected readonly centersPage = signal(0);
   protected readonly selectedCenter = signal<CenterSummary | null>(null);
   protected readonly selectedDate = signal<Date | null>(null);
   protected readonly selectedSlot = signal<Slot | null>(null);
   protected readonly showQrDialog = signal(false);
+  protected readonly showDetailDialog = signal(false);
   protected readonly isBooking = signal(false);
   protected readonly bookingError = signal('');
   protected readonly lastQrCode = signal('');
 
   protected readonly formatDate = formatDate;
   protected readonly formatTime = formatTime;
+  protected readonly toLocalIsoDate = toLocalIsoDate;
 
-  protected readonly steps = ['Center', 'Date', 'Time', 'Confirm'];
+  protected readonly steps = ['Center', 'Date & Time', 'Confirm'];
   protected readonly minDate = new Date();
 
+  protected readonly dayKeys = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'] as const;
+
+  private readonly disabledDateList = signal<Date[]>([]);
+  protected readonly disabledDates = this.disabledDateList.asReadonly();
+
+  constructor() {
+    effect(() => {
+      this.disabledDateList.set(this.buildDisabledDates(this.centerDetail()));
+    });
+  }
+
+  private buildDisabledDates(detail: CenterDetail | null): Date[] {
+    if (!detail) return [];
+    const hours = detail.operatingHours;
+    const closed: Date[] = [];
+    for (const w of hours.closedWindows) {
+      if (w.allDay) { closed.push(new Date(`${w.date}T00:00:00`)); }
+    }
+    const start = new Date(this.minDate);
+    const end = new Date(start);
+    end.setDate(end.getDate() + 180);
+    for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+      const dayKey = this.dayKeys[d.getDay()];
+      if (!hours[dayKey]) {
+        closed.push(new Date(d));
+      }
+    }
+    return closed;
+  }
+
   ngOnInit(): void {
-    this.centerStore.loadCenters({ page: 0, size: 50, status: 'ACTIVE' });
+    this.loadCentersPage(0);
+  }
+
+  protected loadCentersPage(page: number): void {
+    this.centersPage.set(page);
+    const params: Record<string, string | number | boolean | undefined> = { page, size: 8, status: 'ACTIVE' };
+    const search = this.searchControl.value?.trim();
+    if (search) params['search'] = search;
+    this.centerStore.loadCenters(params);
+  }
+
+  protected goToPage(page: number): void {
+    if (page < 0 || page >= this.centerStore.totalPages()) return;
+    this.loadCentersPage(page);
   }
 
   protected searchCenters(): void {
-    const params: Record<string, string | number | boolean | undefined> = { page: 0, size: 50, status: 'ACTIVE' };
-    const city = this.searchControl.value?.trim();
-    if (city) params['city'] = city;
-    this.centerStore.loadCenters(params);
+    this.loadCentersPage(0);
   }
 
   protected selectCenter(center: CenterSummary): void {
     this.selectedCenter.set(center);
     this.selectedDate.set(null);
     this.selectedSlot.set(null);
+    this.centerStore.loadCenter(center.id);
     this.step.set(2);
+  }
+
+  protected openCenterDetail(center: CenterSummary): void {
+    this.centerStore.loadCenter(center.id);
+    this.showDetailDialog.set(true);
+  }
+
+  private centerDetail() {
+    const center = this.selectedCenter();
+    return center ? this.centerStore.selectedCenter()?.id === center.id ? this.centerStore.selectedCenter() : null : null;
   }
 
   protected onDateChange(date: Date | null): void {
@@ -77,15 +134,30 @@ export class AppointmentBookingPageComponent implements OnInit {
     this.selectedSlot.set(null);
     const center = this.selectedCenter();
     if (date && center) {
-      const isoDate = date.toISOString().split('T')[0];
+      const isoDate = this.toLocalIsoDate(date);
       this.centerStore.loadSlots({ centerId: center.id, params: { date: isoDate } });
     }
+  }
+
+  protected availableSlots(): Slot[] {
+    const detail = this.centerDetail();
+    const closures = detail?.operatingHours.closedWindows ?? [];
+    const dateIso = this.selectedDate() ? this.toLocalIsoDate(this.selectedDate()!) : null;
+    return this.centerStore.slots().filter((s) => {
+      if (s.isBlocked || s.bookedCount >= s.maxBookings) return false;
+      for (const w of closures) {
+        if (w.date !== dateIso) continue;
+        if (w.allDay) return false;
+        if (timeOverlaps(s.startTime, s.endTime, w.startTime, w.endTime)) return false;
+      }
+      return true;
+    });
   }
 
   protected selectSlot(slot: Slot): void {
     if (slot.isBlocked || slot.bookedCount >= slot.maxBookings) return;
     this.selectedSlot.set(slot);
-    this.step.set(4);
+    this.step.set(3);
   }
 
   protected goToStep(target: number): void {
@@ -118,10 +190,11 @@ export class AppointmentBookingPageComponent implements OnInit {
 
   protected closeQrDialog(): void {
     this.showQrDialog.set(false);
-    this.router.navigate([this.router.url.startsWith('/donor') ? '/donor/my-appointments' : '/center-management/appointments/queue']); 
+    this.router.navigate([this.router.url.startsWith('/donor') ? '/donor/my-appointments' : '/center-management/appointments/queue']);
   }
+}
 
-  protected availableSlots(): Slot[] {
-    return this.centerStore.slots().filter((s) => !s.isBlocked && s.bookedCount < s.maxBookings);
-  }
+function timeOverlaps(slotStart: string, slotEnd: string, closureStart: string | null, closureEnd: string | null): boolean {
+  if (!closureStart || !closureEnd) return false;
+  return slotStart < closureEnd && slotEnd > closureStart;
 }

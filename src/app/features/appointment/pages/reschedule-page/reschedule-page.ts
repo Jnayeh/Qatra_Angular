@@ -9,7 +9,7 @@ import { AppointmentService } from '@/app/features/appointment/appointment.servi
 import { CenterService } from '@/app/features/center/center.service';
 import { LoadingSpinnerComponent } from '@/app/shared/components/loading-spinner/loading-spinner';
 import { EmptyStateComponent } from '@/app/shared/components/empty-state/empty-state';
-import { formatTime } from '@/app/shared/utils/date-utils';
+import { formatTime, toLocalIsoDate } from '@/app/shared/utils/date-utils';
 import type { Appointment } from '@/app/shared/models/appointment.model';
 import type { Slot } from '@/app/shared/models/center.model';
 
@@ -79,7 +79,7 @@ export class ReschedulePageComponent implements OnInit {
 
     const appt = this.appointment();
     if (date && appt) {
-      const isoDate = date.toISOString().split('T')[0];
+      const isoDate = toLocalIsoDate(date);
       this.isLoadingSlots.set(true);
       this.centerService.getSlots(appt.centerId, { date: isoDate }).subscribe({
         next: (res) => {

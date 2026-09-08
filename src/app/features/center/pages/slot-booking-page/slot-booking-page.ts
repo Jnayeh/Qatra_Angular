@@ -4,7 +4,7 @@ import { Button } from 'primeng/button';
 import { DatePicker } from 'primeng/datepicker';
 import { RadioButton } from 'primeng/radiobutton';
 import { ActivatedRoute, Router } from '@angular/router';
-import { formatTime } from '@/app/shared/utils/date-utils';
+import { formatTime, toLocalIsoDate } from '@/app/shared/utils/date-utils';
 import { AppointmentService } from '@/app/features/appointment/appointment.service';
 import { CenterStore } from '@/app/features/center/center.store';
 import { DonorStore } from '@/app/features/donor/donor.store';
@@ -58,7 +58,7 @@ export class SlotBookingPageComponent implements OnInit {
     this.selectedDate.set(date);
     this.selectedSlotId.set(null);
     if (date) {
-      const isoDate = date.toISOString().split('T')[0];
+      const isoDate = toLocalIsoDate(date);
       this.store.loadSlots({ centerId: this.centerId, params: { date: isoDate } });
     }
   }

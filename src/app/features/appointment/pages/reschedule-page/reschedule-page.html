@@ -1,8 +1,13 @@
-<div class="space-y-6 max-w-2xl">
-  <div>
-    <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">Reschedule Appointment</h1>
-    <p class="mt-1 text-sm text-gray-500">Pick a new date and time for your donation.</p>
+<div class="min-h-screen">
+
+  <div class="bg-gradient-to-br from-primary-700 via-primary-600 to-primary-500 text-white px-4 pt-8 pb-16 sm:px-6 sm:pt-10 sm:pb-20">
+    <div class="max-w-4xl mx-auto">
+      <h1 class="text-2xl sm:text-3xl font-bold">Reschedule Appointment</h1>
+      <p class="text-primary-100 text-sm mt-1">Pick a new date and time for your donation.</p>
+    </div>
   </div>
+
+  <div class="max-w-4xl mx-auto -mt-10 p-4 sm:px-6 space-y-6">
 
   @if (successMessage()) {
     <p-message severity="success" [text]="successMessage()" styleClass="w-full" />
@@ -15,7 +20,7 @@
   @if (isLoadingAppointment()) {
     <app-loading-spinner />
   } @else if (appointment()) {
-    <div class="bg-white rounded-xl border border-gray-200">
+    <div class="bg-white rounded-2xl border border-gray-200 shadow-md">
       <div class="px-5 py-4 border-b border-gray-100">
         <h3 class="text-lg font-semibold text-gray-900">Current Appointment</h3>
       </div>
@@ -37,30 +42,36 @@
       </div>
     </div>
 
-    <div class="bg-white rounded-xl border border-gray-200">
-      <div class="px-5 py-4 border-b border-gray-100">
-        <h3 class="text-lg font-semibold text-gray-900">Select New Date</h3>
-      </div>
-      <div class="p-5">
-        <div class="flex justify-center">
-          <p-datepicker
-            [formControl]="dateControl"
-            (onSelect)="onDateChange($event)"
-            [minDate]="minDate"
-            [showIcon]="true"
-            inline
-          />
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="bg-white rounded-2xl border border-gray-200 shadow-md h-fit">
+        <div class="px-5 py-4 border-b border-gray-100">
+          <h3 class="text-lg font-semibold text-gray-900">Select New Date</h3>
+        </div>
+        <div class="p-5">
+          <div class="flex justify-center">
+            <p-datepicker
+              [formControl]="dateControl"
+              (onSelect)="onDateChange($event)"
+              [minDate]="minDate"
+              [showIcon]="true"
+              inline
+            />
+          </div>
         </div>
       </div>
-    </div>
 
-    @if (selectedDate()) {
-      <div class="bg-white rounded-xl border border-gray-200">
+      <div class="bg-white rounded-2xl border border-gray-200 shadow-md">
         <div class="px-5 py-4 border-b border-gray-100">
           <h3 class="text-lg font-semibold text-gray-900">Available Time Slots</h3>
         </div>
         <div class="p-5">
-          @if (isLoadingSlots()) {
+          @if (!selectedDate()) {
+            <app-empty-state
+              icon="calendar-clock"
+              title="Pick a date"
+              message="Select a date on the left to see available time slots."
+            />
+          } @else if (isLoadingSlots()) {
             <app-loading-spinner />
           } @else if (slots().length === 0) {
             <app-empty-state
@@ -71,7 +82,7 @@
               (action)="selectedDate.set(null)"
             />
           } @else {
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               @for (slot of slots(); track slot.id) {
                 <button
                   type="button"
@@ -93,10 +104,10 @@
           }
         </div>
       </div>
-    }
+    </div>
 
     @if (selectedSlot()) {
-      <div class="bg-white rounded-xl border border-gray-200">
+      <div class="bg-white rounded-2xl border border-gray-200 shadow-md">
         <div class="px-5 py-4 border-b border-gray-100">
           <h3 class="text-lg font-semibold text-gray-900">Confirm Reschedule</h3>
         </div>
@@ -141,4 +152,5 @@
       (action)="goBack()"
     />
   }
+  </div>
 </div>

@@ -1,17 +1,18 @@
-import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, effect, inject, OnInit, OnDestroy, signal, viewChild } from '@angular/core';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators, ValidatorFn } from '@angular/forms';
 import { Button } from 'primeng/button';
 import { Dialog } from 'primeng/dialog';
-import { Divider } from 'primeng/divider';
 import { InputText } from 'primeng/inputtext';
 import { Select } from 'primeng/select';
 import { ToggleSwitch } from 'primeng/toggleswitch';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
+import maplibregl from 'maplibre-gl';
 import { LoadingSpinnerComponent } from '@/app/shared/components/loading-spinner/loading-spinner';
 import { StatusBadgeComponent } from '@/app/shared/components/status-badge/status-badge';
 import { LocationPickerComponent } from '@/app/shared/components/location-picker/location-picker';
 import { CenterStore } from '@/app/features/center/center.store';
 import { CenterService } from '@/app/features/center/center.service';
+import { initMapLibre } from '@/app/shared/utils/map-init';
 import type { FacilityType } from '@/app/shared/models/center.model';
 import type { DaySchedule, OperatingHours } from '@/app/shared/models/operating-hours.model';
 
@@ -23,11 +24,9 @@ import type { DaySchedule, OperatingHours } from '@/app/shared/models/operating-
     ReactiveFormsModule,
     Button,
     Dialog,
-    Divider,
     InputText,
     Select,
     ToggleSwitch,
-    RouterLink,
     LoadingSpinnerComponent,
     StatusBadgeComponent,
     LocationPickerComponent,
@@ -35,7 +34,7 @@ import type { DaySchedule, OperatingHours } from '@/app/shared/models/operating-
   templateUrl: './center-manage-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class CenterManagePageComponent implements OnInit {
+export class CenterManagePageComponent implements OnInit, OnDestroy {
   protected readonly store = inject(CenterStore);
   private readonly route = inject(ActivatedRoute);
   private readonly centerService = inject(CenterService);
@@ -44,6 +43,10 @@ export class CenterManagePageComponent implements OnInit {
   protected readonly editDialogOpen = signal(false);
   protected readonly submitting = signal(false);
   protected readonly errorMessage = signal<string | null>(null);
+
+  protected readonly mapEl = viewChild<ElementRef<HTMLDivElement>>('mapDetail');
+  private map: maplibregl.Map | null = null;
+  private marker: maplibregl.Marker | null = null;
 
   private centerId = 0;
 
@@ -54,6 +57,10 @@ export class CenterManagePageComponent implements OnInit {
     { value: 'COMMUNITY_CENTER', label: 'Community Center' },
     { value: 'CLINIC', label: 'Clinic' },
   ];
+
+  protected facilityTypeLabel(type: FacilityType): string {
+    return this.facilityTypeOptions.find((o) => o.value === type)?.label ?? type;
+  }
 
   protected readonly days = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'] as const;
 
@@ -66,6 +73,50 @@ export class CenterManagePageComponent implements OnInit {
     saturday: 'Saturday',
     sunday: 'Sunday',
   };
+
+  constructor() {
+    effect(() => {
+      const c = this.store.selectedCenter();
+      const el = this.mapEl()?.nativeElement;
+      if (c && el) {
+        if (!this.map) {
+          this.initMap(c, el);
+        } else {
+          this.map.resize();
+        }
+      }
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.map?.remove();
+    this.map = null;
+  }
+
+  private initMap(c: { longitude: number; latitude: number; name: string }, el: HTMLDivElement): void {
+    initMapLibre();
+    this.map = new maplibregl.Map({
+      container: el,
+      style: 'https://tiles.openfreemap.org/styles/liberty',
+      center: [c.longitude, c.latitude],
+      zoom: 14,
+    });
+    this.map.on('load', () => {
+      this.map?.resize();
+      const markerEl = document.createElement('div');
+      markerEl.className = 'w-8 h-8 rounded-full flex items-center justify-center text-white text-sm shadow-lg border-2 border-white';
+      markerEl.innerHTML = `
+<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path d="M24 6a12 12 0 0 0-12 12c0 8 12 24 12 24s12-16 12-24A12 12 0 0 0 24 6Z" fill="#C0182A"></path>
+  <path d="M24 13c0 0-4 4.5-4 7a4 4 0 0 0 8 0C28 17.5 24 13 24 13Z" fill="white"></path>
+</svg>`;
+      this.marker = new maplibregl.Marker({ element: markerEl, anchor: 'bottom' })
+        .setLngLat([c.longitude, c.latitude])
+        .setPopup(new maplibregl.Popup({ offset: 15 }).setHTML(`<div dir="auto"><b>${c.name}</b></div>`))
+        .addTo(this.map!);
+      this.marker.togglePopup();
+    });
+  }
 
   protected readonly operatingHours = signal<Record<string, DaySchedule | null>>({
     monday: null,
