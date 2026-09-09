@@ -118,7 +118,7 @@ export class GeolocationService {
       this.lastPosition.set({
         latitude: position.coords.latitude,
         longitude: position.coords.longitude,
-        timestamp: new Date(position.timestamp).toISOString(),
+        timestamp: Temporal.Instant.fromEpochMilliseconds(position.timestamp).toString(),
       });
       return true;
     } catch {
@@ -138,7 +138,7 @@ export class GeolocationService {
         this.lastPosition.set({
           latitude,
           longitude,
-          timestamp: new Date(position.timestamp).toISOString(),
+          timestamp: Temporal.Instant.fromEpochMilliseconds(position.timestamp).toString(),
         });
         this.permissionStatus.set('granted');
         this.donorService.updateLocation({ latitude, longitude }).subscribe();

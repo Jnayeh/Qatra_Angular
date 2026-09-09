@@ -192,7 +192,7 @@
                 </div>
                 <div class="min-w-0">
                   <p class="text-xs font-medium text-gray-400 uppercase tracking-wide">Date</p>
-                  <p class="font-semibold text-gray-900">{{ formatDate(toLocalIsoDate(selectedDate()!)) }}</p>
+                  <p class="font-semibold text-gray-900">{{ formatDate(selectedDate()!.toString()) }}</p>
                 </div>
               </div>
               <div class="flex items-start gap-3 rounded-xl border border-gray-200 bg-gray-50/50 p-4">
@@ -240,7 +240,7 @@
         <h3 class="text-lg font-semibold text-gray-900 mb-4">Your Selection</h3>
         <dl class="space-y-2 text-sm">
           <div><dt class="text-gray-400">Center</dt><dd class="font-medium">{{ selectedCenter()?.name ?? '—' }}</dd></div>
-          <div><dt class="text-gray-400">Date</dt><dd class="font-medium">{{ selectedDate() ? formatDate(toLocalIsoDate(selectedDate()!)) : '—' }}</dd></div>
+          <div><dt class="text-gray-400">Date</dt><dd class="font-medium">{{ selectedDate() ? formatDate(selectedDate()!.toString()) : '—' }}</dd></div>
           <div><dt class="text-gray-400">Time</dt><dd class="font-medium">{{ selectedSlot() ? formatTime(selectedSlot()!.startTime) + ' – ' + formatTime(selectedSlot()!.endTime) : '—' }}</dd></div>
         </dl>
       </div>

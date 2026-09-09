@@ -15,6 +15,7 @@ import { LoadingSpinnerComponent } from '@/app/shared/components/loading-spinner
 import { EmptyStateComponent } from '@/app/shared/components/empty-state/empty-state';
 import { StatusBadgeComponent } from '@/app/shared/components/status-badge/status-badge';
 import type { Emergency, EmergencyStatus } from '@/app/shared/models/emergency.model';
+import { formatDateTime } from '@/app/shared/utils/date-utils';
 
 type EmergencyAction = 'cancel' | 'resolve' | 'escalate';
 
@@ -55,6 +56,7 @@ export class CenterEmergencyListPageComponent implements OnInit {
   });
 
   protected readonly statuses: EmergencyStatus[] = ['OPEN', 'FULFILLED', 'CANCELLED', 'EXPIRED'];
+  protected readonly formatDateTime = formatDateTime;
 
   private centerId = 0;
 

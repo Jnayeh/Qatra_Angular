@@ -24,7 +24,7 @@ function distanceKm(lat1: number, lng1: number, lat2: number, lng2: number): num
 export function reverseGeocode(lat: number, lng: number): Promise<ReverseGeocodeResult> {
   if (pending) return pending;
 
-  const now = Date.now();
+  const now = Temporal.Now.instant().epochMilliseconds;
   const elapsed = now - lastCall;
   const moved = lastLat != null && lastLng != null && distanceKm(lastLat, lastLng, lat, lng) > MIN_DISTANCE_KM;
   const wait = elapsed < MIN_INTERVAL_MS && !moved ? MIN_INTERVAL_MS - elapsed : 0;
@@ -44,7 +44,7 @@ export function reverseGeocode(lat: number, lng: number): Promise<ReverseGeocode
     })
     .finally(() => {
       pending = null;
-      lastCall = Date.now();
+      lastCall = Temporal.Now.instant().epochMilliseconds;
       lastLat = lat;
       lastLng = lng;
     });

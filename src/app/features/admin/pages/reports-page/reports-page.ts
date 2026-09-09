@@ -8,6 +8,8 @@ import { ProgressSpinner } from 'primeng/progressspinner';
 import Papa from 'papaparse';
 import { AdminService } from '@/app/features/admin/admin.service';
 import { EmptyStateComponent } from '@/app/shared/components/empty-state/empty-state';
+import { jsDateFromPlainDate, plainDateFromJs } from '@/app/shared/utils/date-utils';
+import type { Temporal as TemporalType } from '@js-temporal/polyfill';
 
 @Component({
   selector: 'app-reports-page',
@@ -29,9 +31,23 @@ export class ReportsPageComponent {
   protected readonly generating = signal(false);
   protected readonly reportData = signal<Record<string, unknown>[]>([]);
   protected readonly reportColumns = signal<string[]>([]);
-  protected dateFrom: Date | null = null;
-  protected dateTo: Date | null = null;
+  protected dateFrom: TemporalType.PlainDate | null = null;
+  protected dateTo: TemporalType.PlainDate | null = null;
   protected reportType = 'DONATIONS';
+
+  protected get dateFromJs(): Date | null {
+    return this.dateFrom ? jsDateFromPlainDate(this.dateFrom) : null;
+  }
+  protected set dateFromJs(value: Date | null) {
+    this.dateFrom = value ? plainDateFromJs(value) : null;
+  }
+
+  protected get dateToJs(): Date | null {
+    return this.dateTo ? jsDateFromPlainDate(this.dateTo) : null;
+  }
+  protected set dateToJs(value: Date | null) {
+    this.dateTo = value ? plainDateFromJs(value) : null;
+  }
   protected readonly reportTypeOptions = [
     { value: 'DONATIONS', label: 'Donations' },
     { value: 'DONORS', label: 'Donors' },
@@ -42,8 +58,8 @@ export class ReportsPageComponent {
   protected generate(): void {
     this.generating.set(true);
     const params: Record<string, string | number | boolean | undefined> = { type: this.reportType };
-    if (this.dateFrom) params['from'] = this.dateFrom.toISOString().split('T')[0];
-    if (this.dateTo) params['to'] = this.dateTo.toISOString().split('T')[0];
+    if (this.dateFrom) params['from'] = this.dateFrom.toString();
+    if (this.dateTo) params['to'] = this.dateTo.toString();
 
     this.adminService.getReports(params).subscribe({
       next: (res) => {

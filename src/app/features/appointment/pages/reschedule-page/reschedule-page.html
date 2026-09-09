@@ -20,23 +20,35 @@
   @if (isLoadingAppointment()) {
     <app-loading-spinner />
   } @else if (appointment()) {
-    <div class="bg-white rounded-2xl border border-gray-200 shadow-md">
-      <div class="px-5 py-4 border-b border-gray-100">
+    <div class="bg-white rounded-2xl border border-gray-200 shadow-md overflow-hidden">
+      <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between gap-3">
         <h3 class="text-lg font-semibold text-gray-900">Current Appointment</h3>
+        <span
+          class="px-2.5 py-1 text-xs font-semibold uppercase tracking-wide rounded-full"
+          [class]="statusColor(appointment()!.status)"
+        >
+          {{ appointment()!.status }}
+        </span>
       </div>
       <div class="p-5">
-        <dl class="space-y-2 text-sm">
-          <div class="flex justify-between">
-            <dt class="text-gray-500">Appointment ID</dt>
-            <dd class="font-medium text-gray-900">#{{ appointment()!.id }}</dd>
+        <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="flex items-center gap-3 rounded-xl bg-gray-50 border border-gray-100 p-3">
+            <div class="w-10 h-10 rounded-lg bg-white border border-gray-200 flex items-center justify-center shrink-0">
+              <i class="pi pi-hashtag text-primary-500"></i>
+            </div>
+            <div class="min-w-0">
+              <dt class="text-xs text-gray-500 uppercase tracking-wide">Appointment ID</dt>
+              <dd class="font-semibold text-gray-900 truncate">#{{ appointment()!.id }}</dd>
+            </div>
           </div>
-          <div class="flex justify-between">
-            <dt class="text-gray-500">Status</dt>
-            <dd class="font-medium text-gray-900">{{ appointment()!.status }}</dd>
-          </div>
-          <div class="flex justify-between">
-            <dt class="text-gray-500">Type</dt>
-            <dd class="font-medium text-gray-900">{{ appointment()!.appointmentType }}</dd>
+          <div class="flex items-center gap-3 rounded-xl bg-gray-50 border border-gray-100 p-3">
+            <div class="w-10 h-10 rounded-lg bg-white border border-gray-200 flex items-center justify-center shrink-0">
+              <i class="pi pi-heart text-red-500"></i>
+            </div>
+            <div class="min-w-0">
+              <dt class="text-xs text-gray-500 uppercase tracking-wide">Type</dt>
+              <dd class="font-semibold text-gray-900 truncate">{{ appointment()!.appointmentType }}</dd>
+            </div>
           </div>
         </dl>
       </div>
@@ -50,7 +62,7 @@
         <div class="p-5">
           <div class="flex justify-center">
             <p-datepicker
-              [formControl]="dateControl"
+              [ngModel]="selectedDateJs()"
               (onSelect)="onDateChange($event)"
               [minDate]="minDate"
               [showIcon]="true"
@@ -115,7 +127,7 @@
           <dl class="space-y-3 text-sm">
             <div class="flex justify-between">
               <dt class="text-gray-500">New Date</dt>
-              <dd class="font-medium text-gray-900">{{ selectedDate() | date:'mediumDate' }}</dd>
+              <dd class="font-medium text-gray-900">{{ selectedDate() ? formatDate(selectedDate()!.toString()) : '—' }}</dd>
             </div>
             <div class="flex justify-between">
               <dt class="text-gray-500">New Time</dt>

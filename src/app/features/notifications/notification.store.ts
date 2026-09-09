@@ -5,6 +5,7 @@ import type { Notification } from '@/app/shared/models/notification.model';
 import { AuthStore } from '@/app/core/auth/auth.store';
 import { SocketService } from '@/app/core/http/socket.service';
 import { NotificationService } from '@/app/features/notifications/notification.service';
+import { nowUTC } from '@/app/shared/utils/date-utils';
 
 interface NotificationState {
   notifications: Notification[];
@@ -73,7 +74,7 @@ export const NotificationStore = signalStore(
         next: () => {
           patchState(store, {
             notifications: store.notifications().map((n) =>
-              n.id === id ? { ...n, status: 'READ' as const, readAt: new Date().toISOString() } : n,
+              n.id === id ? { ...n, status: 'READ' as const, readAt: nowUTC().toString() } : n,
             ),
             unreadCount: Math.max(0, store.unreadCount() - 1),
           });
@@ -85,7 +86,7 @@ export const NotificationStore = signalStore(
       notificationService.markAllAsRead().subscribe({
         next: () => {
           patchState(store, {
-            notifications: store.notifications().map((n) => ({ ...n, status: 'READ' as const, readAt: new Date().toISOString() })),
+            notifications: store.notifications().map((n) => ({ ...n, status: 'READ' as const, readAt: nowUTC().toString() })),
             unreadCount: 0,
           });
         },

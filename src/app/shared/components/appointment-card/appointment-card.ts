@@ -22,6 +22,14 @@ export class AppointmentCardComponent {
   protected readonly formatDate = formatDate;
   protected readonly formatTime = formatTime;
 
+  protected scheduledDate(appointment: Appointment): string {
+    return appointment.slotDate ? formatDate(appointment.slotDate) : formatDate(appointment.createdAt);
+  }
+
+  protected scheduledTime(appointment: Appointment): string {
+    return appointment.slotTime ? formatTime(appointment.slotTime) : '';
+  }
+
   protected isUpcoming(status: string): boolean {
     return status === 'SCHEDULED' || status === 'IN_SCREENING' || status === 'RESCHEDULED';
   }

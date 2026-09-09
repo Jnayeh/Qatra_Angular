@@ -32,7 +32,7 @@ export class DonorDashboardPageComponent implements OnInit {
   });
 
   protected readonly greeting = computed(() => {
-    const hour = new Date().getHours();
+    const hour = Temporal.Now.zonedDateTimeISO().hour;
     if (hour < 12) return 'Good morning';
     if (hour < 17) return 'Good afternoon';
     return 'Good evening';

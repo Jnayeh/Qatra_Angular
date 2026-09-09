@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, effect, inject, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, OnInit, signal } from '@angular/core';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Button } from 'primeng/button';
 import { DatePicker } from 'primeng/datepicker';
@@ -15,7 +15,14 @@ import { LoadingSpinnerComponent } from '@/app/shared/components/loading-spinner
 import { EmptyStateComponent } from '@/app/shared/components/empty-state/empty-state';
 import type { CenterSummary } from '@/app/shared/models/center.model';
 import type { Slot } from '@/app/shared/models/center.model';
-import { formatDate, formatTime, toLocalIsoDate } from '@/app/shared/utils/date-utils';
+import type { Temporal as TemporalType } from '@js-temporal/polyfill';
+import {
+  formatDate,
+  formatTime,
+  jsDateFromPlainDate,
+  plainDateFromJs,
+  todayUTC,
+} from '@/app/shared/utils/date-utils';
 
 @Component({
   selector: 'app-appointment-booking-page',
@@ -45,7 +52,7 @@ export class AppointmentBookingPageComponent implements OnInit {
   protected readonly searchControl = new FormControl('');
   protected readonly centersPage = signal(0);
   protected readonly selectedCenter = signal<CenterSummary | null>(null);
-  protected readonly selectedDate = signal<Date | null>(null);
+  protected readonly selectedDate = signal<TemporalType.PlainDate | null>(null);
   protected readonly selectedSlot = signal<Slot | null>(null);
   protected readonly showQrDialog = signal(false);
   protected readonly showDetailDialog = signal(false);
@@ -55,15 +62,14 @@ export class AppointmentBookingPageComponent implements OnInit {
 
   protected readonly formatDate = formatDate;
   protected readonly formatTime = formatTime;
-  protected readonly toLocalIsoDate = toLocalIsoDate;
 
   protected readonly steps = ['Center', 'Date & Time', 'Confirm'];
-  protected readonly minDate = new Date();
+  protected readonly minDate = jsDateFromPlainDate(todayUTC());
 
   protected readonly dayKeys = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'] as const;
 
-  private readonly disabledDateList = signal<Date[]>([]);
-  protected readonly disabledDates = this.disabledDateList.asReadonly();
+  private readonly disabledDateList = signal<TemporalType.PlainDate[]>([]);
+  protected readonly disabledDates = computed(() => this.disabledDateList().map(jsDateFromPlainDate));
 
   constructor() {
     effect(() => {
@@ -71,20 +77,16 @@ export class AppointmentBookingPageComponent implements OnInit {
     });
   }
 
-  private buildDisabledDates(detail: CenterDetail | null): Date[] {
+  private buildDisabledDates(detail: CenterDetail | null): TemporalType.PlainDate[] {
     if (!detail) return [];
     const hours = detail.operatingHours;
-    const closed: Date[] = [];
-    for (const w of hours.closedWindows) {
-      if (w.allDay) { closed.push(new Date(`${w.date}T00:00:00`)); }
-    }
-    const start = new Date(this.minDate);
-    const end = new Date(start);
-    end.setDate(end.getDate() + 180);
-    for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
-      const dayKey = this.dayKeys[d.getDay()];
+    const closed: TemporalType.PlainDate[] = [];
+    const start = todayUTC();
+    const end = start.add({ days: 180 });
+    for (let d = start; Temporal.PlainDate.compare(d, end) <= 0; d = d.add({ days: 1 })) {
+      const dayKey = this.dayKeys[d.dayOfWeek % 7];
       if (!hours[dayKey]) {
-        closed.push(new Date(d));
+        closed.push(d);
       }
     }
     return closed;
@@ -130,19 +132,18 @@ export class AppointmentBookingPageComponent implements OnInit {
   }
 
   protected onDateChange(date: Date | null): void {
-    this.selectedDate.set(date);
+    this.selectedDate.set(date ? plainDateFromJs(date) : null);
     this.selectedSlot.set(null);
     const center = this.selectedCenter();
     if (date && center) {
-      const isoDate = this.toLocalIsoDate(date);
-      this.centerStore.loadSlots({ centerId: center.id, params: { date: isoDate } });
+      this.centerStore.loadSlots({ centerId: center.id, params: { date: plainDateFromJs(date).toString() } });
     }
   }
 
   protected availableSlots(): Slot[] {
     const detail = this.centerDetail();
     const closures = detail?.operatingHours.closedWindows ?? [];
-    const dateIso = this.selectedDate() ? this.toLocalIsoDate(this.selectedDate()!) : null;
+    const dateIso = this.selectedDate() ? this.selectedDate()!.toString() : null;
     return this.centerStore.slots().filter((s) => {
       if (s.isBlocked || s.bookedCount >= s.maxBookings) return false;
       for (const w of closures) {

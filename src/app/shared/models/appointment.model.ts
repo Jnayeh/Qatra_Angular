@@ -17,6 +17,8 @@ export interface Appointment {
   centerId: number;
   emergencyId: number | null;
   slotId: number;
+  slotDate: string | null;
+  slotTime: string | null;
   completedByStaffId: number | null;
   status: AppointmentStatus;
   appointmentType: AppointmentType;

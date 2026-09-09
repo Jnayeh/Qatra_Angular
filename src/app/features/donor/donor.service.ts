@@ -11,6 +11,7 @@ import type {
 } from '@/app/shared/models/donor.model';
 import { ApiService } from '@/app/core/http/api.service';
 import { AuthStore } from '@/app/core/auth/auth.store';
+import { nowUTC } from '@/app/shared/utils/date-utils';
 
 @Injectable({ providedIn: 'root' })
 export class DonorService {
@@ -28,7 +29,7 @@ export class DonorService {
         success: true,
         data: cached.profile,
         message: 'Cached profile',
-        timestamp: new Date().toISOString(),
+        timestamp: nowUTC().toString(),
       });
     }
     return this.api.get<DonorProfile>('/api/v1/donors/me').pipe(

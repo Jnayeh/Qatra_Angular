@@ -57,9 +57,9 @@
         </div>
         <div class="rounded-xl border border-gray-200 p-4">
           <div class="space-y-3 text-sm">
-            <div class="flex justify-between"><span class="text-gray-500">Created At</span><span class="text-gray-900 font-medium">{{ e.createdAt | date: 'medium' }}</span></div>
-            <div class="flex justify-between"><span class="text-gray-500">Expires At</span><span class="text-gray-900 font-medium">{{ e.expiresAt | date: 'medium' }}</span></div>
-            <div class="flex justify-between"><span class="text-gray-500">Resolved At</span><span class="text-gray-900 font-medium">{{ e.resolvedAt ? (e.resolvedAt | date: 'medium') : '—' }}</span></div>
+            <div class="flex justify-between"><span class="text-gray-500">Created At</span><span class="text-gray-900 font-medium">{{ formatDateTime(e.createdAt) }}</span></div>
+            <div class="flex justify-between"><span class="text-gray-500">Expires At</span><span class="text-gray-900 font-medium">{{ formatDateTime(e.expiresAt) }}</span></div>
+            <div class="flex justify-between"><span class="text-gray-500">Resolved At</span><span class="text-gray-900 font-medium">{{ e.resolvedAt ? formatDateTime(e.resolvedAt) : '—' }}</span></div>
           </div>
         </div>
       </div>
@@ -87,7 +87,7 @@
                   <tr class="border-t border-gray-100">
                     <td class="px-4 py-2.5 text-gray-700">#{{ r.donorId }}</td>
                     <td class="px-4 py-2.5"><app-status-badge [status]="r.status" /></td>
-                    <td class="px-4 py-2.5 text-gray-600">{{ r.respondedAt | date: 'medium' }}</td>
+                    <td class="px-4 py-2.5 text-gray-600">{{ formatDateTime(r.respondedAt) }}</td>
                     <td class="px-4 py-2.5 text-gray-600">{{ r.slotId ? '#' + r.slotId : '—' }}</td>
                   </tr>
                 }

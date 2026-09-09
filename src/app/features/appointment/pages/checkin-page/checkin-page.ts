@@ -46,7 +46,7 @@ export class CheckinPageComponent implements AfterViewInit, OnInit, OnDestroy {
   ngAfterViewInit(): void {
     const el = this.scannerContainer()?.nativeElement;
     if (el) {
-      el.id = el.id || 'qr-scanner-' + Date.now();
+      el.id = el.id || 'qr-scanner-' + crypto.randomUUID();
       this.html5QrCode = new Html5Qrcode(el.id);
     }
   }

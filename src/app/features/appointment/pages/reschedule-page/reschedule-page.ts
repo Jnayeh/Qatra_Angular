@@ -1,6 +1,5 @@
-import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
-import { DatePipe } from '@angular/common';
-import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Button } from 'primeng/button';
 import { DatePicker } from 'primeng/datepicker';
@@ -9,7 +8,8 @@ import { AppointmentService } from '@/app/features/appointment/appointment.servi
 import { CenterService } from '@/app/features/center/center.service';
 import { LoadingSpinnerComponent } from '@/app/shared/components/loading-spinner/loading-spinner';
 import { EmptyStateComponent } from '@/app/shared/components/empty-state/empty-state';
-import { formatTime, toLocalIsoDate } from '@/app/shared/utils/date-utils';
+import { formatDate, formatTime, jsDateFromPlainDate, plainDateFromJs, todayUTC } from '@/app/shared/utils/date-utils';
+import type { Temporal as TemporalType } from '@js-temporal/polyfill';
 import type { Appointment } from '@/app/shared/models/appointment.model';
 import type { Slot } from '@/app/shared/models/center.model';
 
@@ -24,7 +24,6 @@ import type { Slot } from '@/app/shared/models/center.model';
     Message,
     LoadingSpinnerComponent,
     EmptyStateComponent,
-    DatePipe,
   ],
   templateUrl: './reschedule-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -36,7 +35,7 @@ export class ReschedulePageComponent implements OnInit {
   private readonly centerService = inject(CenterService);
 
   protected readonly appointment = signal<Appointment | null>(null);
-  protected readonly selectedDate = signal<Date | null>(null);
+  protected readonly selectedDate = signal<TemporalType.PlainDate | null>(null);
   protected readonly slots = signal<Slot[]>([]);
   protected readonly selectedSlot = signal<Slot | null>(null);
   protected readonly isLoadingAppointment = signal(true);
@@ -45,9 +44,13 @@ export class ReschedulePageComponent implements OnInit {
   protected readonly errorMessage = signal('');
   protected readonly successMessage = signal('');
 
-  protected readonly dateControl = new FormControl<Date | null>(null);
+  protected readonly formatDate = formatDate;
   protected readonly formatTime = formatTime;
-  protected readonly minDate = new Date();
+  protected readonly minDate = jsDateFromPlainDate(todayUTC());
+
+  protected readonly selectedDateJs = computed(() =>
+    this.selectedDate() ? jsDateFromPlainDate(this.selectedDate()!) : null,
+  );
 
   private myAppointmentsPath(): string { 
     return this.router.url.startsWith('/donor') ? '/donor/my-appointments' : '/center-management/appointments/queue';
@@ -73,13 +76,13 @@ export class ReschedulePageComponent implements OnInit {
   }
 
   protected onDateChange(date: Date | null): void {
-    this.selectedDate.set(date);
+    this.selectedDate.set(date ? plainDateFromJs(date) : null);
     this.selectedSlot.set(null);
     this.slots.set([]);
 
     const appt = this.appointment();
     if (date && appt) {
-      const isoDate = toLocalIsoDate(date);
+      const isoDate = plainDateFromJs(date).toString();
       this.isLoadingSlots.set(true);
       this.centerService.getSlots(appt.centerId, { date: isoDate }).subscribe({
         next: (res) => {
@@ -100,6 +103,19 @@ export class ReschedulePageComponent implements OnInit {
 
   protected selectSlot(slot: Slot): void {
     this.selectedSlot.set(slot);
+  }
+
+  protected statusColor(status: string): string {
+    switch (status) {
+      case 'SCHEDULED': return 'bg-blue-100 text-blue-700';
+      case 'CHECKED_IN': return 'bg-yellow-100 text-yellow-700';
+      case 'IN_SCREENING': return 'bg-orange-100 text-orange-700';
+      case 'COMPLETED': return 'bg-green-100 text-green-700';
+      case 'CANCELLED': return 'bg-gray-100 text-gray-500';
+      case 'NO_SHOW': return 'bg-red-100 text-red-700';
+      case 'RESCHEDULED': return 'bg-purple-100 text-purple-700';
+      default: return 'bg-gray-100 text-gray-500';
+    }
   }
 
   protected confirmReschedule(): void {

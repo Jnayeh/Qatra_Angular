@@ -22,48 +22,57 @@
       <app-status-badge [status]="c.status" />
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-      <div class="bg-white rounded-xl border border-gray-200 p-5">
-        <div class="text-center py-4">
-          <i class="pi pi-phone text-3xl text-primary-500 mb-2"></i>
-          <p class="text-sm text-gray-500">{{ c.phone }}</p>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+      <div class="flex items-center gap-3 rounded-xl border border-gray-200 bg-white p-3">
+        <div class="w-9 h-9 rounded-lg bg-primary-50 flex items-center justify-center shrink-0">
+          <i class="pi pi-phone text-primary-500"></i>
         </div>
+        <p class="text-sm text-gray-600 truncate">{{ c.phone }}</p>
       </div>
-      <div class="bg-white rounded-xl border border-gray-200 p-5">
-        <div class="text-center py-4">
-          <i class="pi pi-envelope text-3xl text-primary-500 mb-2"></i>
-          <p class="text-sm text-gray-500">{{ c.email }}</p>
+      <div class="flex items-center gap-3 rounded-xl border border-gray-200 bg-white p-3">
+        <div class="w-9 h-9 rounded-lg bg-primary-50 flex items-center justify-center shrink-0">
+          <i class="pi pi-envelope text-primary-500"></i>
         </div>
+        <p class="text-sm text-gray-600 truncate">{{ c.email }}</p>
       </div>
-      <div class="bg-white rounded-xl border border-gray-200 p-5">
-        <div class="text-center py-4">
-          <i class="pi pi-building text-3xl text-primary-500 mb-2"></i>
-          <p class="text-sm text-gray-500">{{ facilityTypeLabel(c.facilityType) }}</p>
+      <div class="flex items-center gap-3 rounded-xl border border-gray-200 bg-white p-3">
+        <div class="w-9 h-9 rounded-lg bg-primary-50 flex items-center justify-center shrink-0">
+          <i class="pi pi-building text-primary-500"></i>
         </div>
+        <p class="text-sm text-gray-600 truncate">{{ facilityTypeLabel(c.facilityType) }}</p>
       </div>
     </div>
 
-    <div class="bg-white rounded-xl border border-gray-200">
-      <div class="px-5 py-4 border-b border-gray-100">
-        <h3 class="text-lg font-semibold text-gray-900">Capacity &amp; Scheduling</h3>
-      </div>
-      <div class="p-5">
-        <div class="space-y-4">
-          <div class="flex items-center justify-between">
-            <span class="text-gray-500">Total Capacity</span>
-            <span class="text-gray-900 font-medium">{{ c.totalCapacity }}</span>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 md:w-4/5 mx-auto">
+        <div class="flex items-center gap-3 rounded-xl bg-gray-50  p-3">
+          <div class="w-9 h-9 rounded-lg bg-white border border-gray-200 flex items-center justify-center shrink-0">
+            <i class="pi pi-users text-primary-500"></i>
           </div>
-          <div class="flex items-center justify-between">
-            <span class="text-gray-500">Max Regular</span>
-            <span class="text-gray-900 font-medium">{{ c.maxRegular }}</span>
+          <div class="min-w-0">
+            <p class="text-xs text-gray-500">Total Capacity</p>
+            <p class="font-semibold text-gray-900">{{ c.totalCapacity }}</p>
           </div>
-          <div class="flex items-center justify-between">
-            <span class="text-gray-500">Slot Period</span>
-            <span class="text-gray-900 font-medium">{{ c.slotPeriod }} min</span>
+        </div>
+        <div class="flex items-center gap-3 rounded-xl bg-gray-50  p-3">
+          <div class="w-9 h-9 rounded-lg bg-white border border-gray-200 flex items-center justify-center shrink-0">
+            <i class="pi pi-user text-primary-500"></i>
+          </div>
+          <div class="min-w-0">
+            <p class="text-xs text-gray-500">Max Regular</p>
+            <p class="font-semibold text-gray-900">{{ c.maxRegular }}</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-3 rounded-xl bg-gray-50  p-3">
+          <div class="w-9 h-9 rounded-lg bg-white border border-gray-200 flex items-center justify-center shrink-0">
+            <i class="pi pi-clock text-primary-500"></i>
+          </div>
+          <div class="min-w-0">
+            <p class="text-xs text-gray-500">Slot Period</p>
+            <p class="font-semibold text-gray-900">{{ c.slotPeriod }} min</p>
           </div>
         </div>
       </div>
-    </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
       <div class="bg-white rounded-xl border border-gray-200">

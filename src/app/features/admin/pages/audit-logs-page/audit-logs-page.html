@@ -21,11 +21,11 @@
       </div>
       <div class="flex flex-col gap-2">
         <label for="dateFrom" class="text-sm font-medium text-gray-700">From</label>
-        <p-datepicker [(ngModel)]="dateFrom" inputId="dateFrom" [showIcon]="true" [showTime]="true" hourFormat="24" dateFormat="yy-mm-dd" dataType="date" styleClass="w-56" />
+        <p-datepicker [(ngModel)]="dateFromJs" inputId="dateFrom" [showIcon]="true" [showTime]="true" hourFormat="24" dateFormat="yy-mm-dd" dataType="date" styleClass="w-56" />
       </div>
       <div class="flex flex-col gap-2">
         <label for="dateTo" class="text-sm font-medium text-gray-700">To</label>
-        <p-datepicker [(ngModel)]="dateTo" inputId="dateTo" [showIcon]="true" [showTime]="true" hourFormat="24" dateFormat="yy-mm-dd" dataType="date" styleClass="w-56" />
+        <p-datepicker [(ngModel)]="dateToJs" inputId="dateTo" [showIcon]="true" [showTime]="true" hourFormat="24" dateFormat="yy-mm-dd" dataType="date" styleClass="w-56" />
       </div>
       <p-button label="Filter" severity="primary" (click)="applyFilters()" />
       <p-button label="Clear" severity="secondary" [text]="true" (click)="clearFilters()" />
@@ -51,7 +51,7 @@
         </ng-template>
         <ng-template pTemplate="body" let-l>
           <tr class="hover:bg-gray-50 transition-colors">
-            <td class="text-gray-900 text-sm whitespace-nowrap">{{ l.timestamp | date:'d MMM y HH:mm:ss' }}</td>
+            <td class="text-gray-900 text-sm whitespace-nowrap">{{ formatTimestamp(l.timestamp) }}</td>
             <td>
               <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
                 {{ l.action }}

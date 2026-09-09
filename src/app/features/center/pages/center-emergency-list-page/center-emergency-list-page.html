@@ -56,7 +56,7 @@
                 >{{ e.urgency }}</span>
               </td>
               <td><app-status-badge [status]="e.status" /></td>
-              <td class="text-gray-600 text-sm">{{ e.createdAt | date: 'medium' }}</td>
+              <td class="text-gray-600 text-sm">{{ formatDateTime(e.createdAt) }}</td>
               <td class="text-right whitespace-nowrap">
                 @if (e.status === 'OPEN') {
                   <p-button icon="pi pi-times" severity="danger" styleClass="p-button-rounded p-button-text" pTooltip="Cancel" tooltipPosition="top" (click)="openAction(e, 'cancel')" />

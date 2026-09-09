@@ -7,6 +7,8 @@ import { TableModule } from 'primeng/table';
 import { ProgressSpinner } from 'primeng/progressspinner';
 import { ActivatedRoute } from '@angular/router';
 import { CenterService } from '@/app/features/center/center.service';
+import { jsDateFromPlainDate, plainDateFromJs } from '@/app/shared/utils/date-utils';
+import type { Temporal as TemporalType } from '@js-temporal/polyfill';
 
 @Component({
   selector: 'app-center-reports-page',
@@ -23,10 +25,24 @@ export class CenterReportsPageComponent {
   protected readonly hasGenerated = signal(false);
   protected readonly reportData = signal<Record<string, unknown>[]>([]);
   protected readonly reportColumns = signal<string[]>([]);
-  protected dateFrom: Date | null = null;
-  protected dateTo: Date | null = null;
+  protected dateFrom: TemporalType.PlainDate | null = null;
+  protected dateTo: TemporalType.PlainDate | null = null;
   protected centerId = Number(this.route.snapshot.params['id']);
   protected reportType = 'donations';
+
+  protected get dateFromJs(): Date | null {
+    return this.dateFrom ? jsDateFromPlainDate(this.dateFrom) : null;
+  }
+  protected set dateFromJs(value: Date | null) {
+    this.dateFrom = value ? plainDateFromJs(value) : null;
+  }
+
+  protected get dateToJs(): Date | null {
+    return this.dateTo ? jsDateFromPlainDate(this.dateTo) : null;
+  }
+  protected set dateToJs(value: Date | null) {
+    this.dateTo = value ? plainDateFromJs(value) : null;
+  }
   protected readonly reportTypeOptions = [
     { value: 'donations', label: 'Donations' },
     { value: 'emergencies', label: 'Emergencies' },
@@ -39,8 +55,8 @@ export class CenterReportsPageComponent {
     }
     
     this.generating.set(true);
-    const startDate = this.dateFrom.toISOString().split('T')[0];
-    const endDate = this.dateTo.toISOString().split('T')[0];
+    const startDate = this.dateFrom.toString();
+    const endDate = this.dateTo.toString();
 
     this.centerService.getReport(this.centerId, startDate, endDate).subscribe({
       next: (csvData: Blob) => {
@@ -76,8 +92,8 @@ export class CenterReportsPageComponent {
       return;
     }
     
-    const startDate = this.dateFrom.toISOString().split('T')[0];
-    const endDate = this.dateTo.toISOString().split('T')[0];
+    const startDate = this.dateFrom.toString();
+    const endDate = this.dateTo.toString();
 
     this.centerService.getReport(this.centerId, startDate, endDate).subscribe({
       next: (csvData: Blob) => {

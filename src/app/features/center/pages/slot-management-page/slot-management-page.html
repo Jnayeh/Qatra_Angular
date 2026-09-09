@@ -11,7 +11,7 @@
       <div class="lg:col-span-2 space-y-4">
         <div class="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
             <div class="flex items-center justify-between mb-4">
-              <p-datepicker [(ngModel)]="selectedDate" (onSelect)="onWeekChange($event)" dateFormat="yy-mm-dd" styleClass="w-48" placeholder="Select week" />
+              <p-datepicker [ngModel]="selectedDateJs()" (onSelect)="onWeekChange($event)" dateFormat="yy-mm-dd" styleClass="w-48" placeholder="Select week" />
               <p-button label="Block Day" severity="danger" size="small" styleClass="p-button-outlined" (click)="openClosureDialog()" />
             </div>
 
@@ -120,7 +120,7 @@
 
         <div class="bg-white rounded-xl border border-gray-200 shadow-sm">
           <div class="px-5 py-4 border-b border-gray-100">
-            <h3 class="text-lg font-semibold text-gray-900">Center Info</h3>
+            <h3 class="text-lg font-semibold text-gray-900">Capacity & Scheduling</h3>
           </div>
           <div class="p-5">
             @if (center(); as c) {

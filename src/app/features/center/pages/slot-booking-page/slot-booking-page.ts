@@ -1,10 +1,11 @@
-import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Button } from 'primeng/button';
 import { DatePicker } from 'primeng/datepicker';
 import { RadioButton } from 'primeng/radiobutton';
 import { ActivatedRoute, Router } from '@angular/router';
-import { formatTime, toLocalIsoDate } from '@/app/shared/utils/date-utils';
+import { formatTime, jsDateFromPlainDate, plainDateFromJs, todayUTC } from '@/app/shared/utils/date-utils';
+import type { Temporal as TemporalType } from '@js-temporal/polyfill';
 import { AppointmentService } from '@/app/features/appointment/appointment.service';
 import { CenterStore } from '@/app/features/center/center.store';
 import { DonorStore } from '@/app/features/donor/donor.store';
@@ -32,7 +33,7 @@ export class SlotBookingPageComponent implements OnInit {
   private readonly appointmentService = inject(AppointmentService);
   private readonly donorStore = inject(DonorStore);
 
-  protected readonly selectedDate = signal<Date | null>(null);
+  protected readonly selectedDate = signal<TemporalType.PlainDate | null>(null);
   protected readonly selectedSlotId = signal<number | null>(null);
   protected readonly appointmentType = signal<'REGULAR' | 'EMERGENCY'>('REGULAR');
   protected readonly isBooking = signal(false);
@@ -43,7 +44,11 @@ export class SlotBookingPageComponent implements OnInit {
     { value: 'EMERGENCY' as const, label: 'Emergency' },
   ];
 
-  protected readonly minDate = new Date();
+  protected readonly minDate = jsDateFromPlainDate(todayUTC());
+
+  protected readonly selectedDateJs = computed(() =>
+    this.selectedDate() ? jsDateFromPlainDate(this.selectedDate()!) : null,
+  );
 
   private centerId = 0;
 
@@ -55,11 +60,10 @@ export class SlotBookingPageComponent implements OnInit {
   }
 
   protected onDateChange(date: Date | null): void {
-    this.selectedDate.set(date);
+    this.selectedDate.set(date ? plainDateFromJs(date) : null);
     this.selectedSlotId.set(null);
     if (date) {
-      const isoDate = toLocalIsoDate(date);
-      this.store.loadSlots({ centerId: this.centerId, params: { date: isoDate } });
+      this.store.loadSlots({ centerId: this.centerId, params: { date: plainDateFromJs(date).toString() } });
     }
   }
 

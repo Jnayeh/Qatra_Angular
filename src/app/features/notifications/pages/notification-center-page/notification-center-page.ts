@@ -108,7 +108,7 @@ export class NotificationCenterPageComponent implements OnInit, AfterViewInit, O
   protected isExpired(n: Notification): boolean {
     const data = this.getData(n);
     if (!data?.expiresAt) return false;
-    return new Date(data.expiresAt) < new Date();
+    return Temporal.Instant.compare(Temporal.Instant.from(data.expiresAt), Temporal.Now.instant()) < 0;
   }
 
   protected urgencySeverity(urgency: string): 'danger' | 'warn' | 'info' | 'success' {
@@ -143,13 +143,19 @@ export class NotificationCenterPageComponent implements OnInit, AfterViewInit, O
     this.emergencyService.getDetail(emergencyId).subscribe({
       next: (res) => {
         const detail = res.data;
-        const now = new Date();
-        const today = now.toISOString().split('T')[0];
+        const now = Temporal.Now.zonedDateTimeISO();
+        const today = now.toPlainDate().toString();
 
         this.centerService.getSlots(detail.centerId, { date: today }).subscribe({
           next: (slotRes) => {
             const available = slotRes.data.filter(
-              (s) => !s.isBlocked && s.bookedCount < s.maxBookings && new Date(`${s.date}T${s.endTime}`) > now,
+              (s) =>
+                !s.isBlocked &&
+                s.bookedCount < s.maxBookings &&
+                Temporal.PlainDateTime.compare(
+                  Temporal.PlainDateTime.from(`${s.date}T${s.endTime}`),
+                  now.toPlainDateTime(),
+                ) > 0,
             );
             this.availableSlots.set(available);
             this.isLoadingSlots.set(false);
@@ -271,18 +277,16 @@ export class NotificationCenterPageComponent implements OnInit, AfterViewInit, O
   }
 
   protected formatTime(dateStr: string): string {
-    const date = new Date(dateStr);
-    const now = new Date();
-    const diffMs = now.getTime() - date.getTime();
-    const diffMin = Math.floor(diffMs / 60000);
-    const diffHr = Math.floor(diffMin / 60);
-    const diffDay = Math.floor(diffHr / 24);
-
-    if (diffMin < 1) return 'Just now';
-    if (diffMin < 60) return `${diffMin}m ago`;
-    if (diffHr < 24) return `${diffHr}h ago`;
-    if (diffDay < 7) return `${diffDay}d ago`;
-    return date.toLocaleDateString();
+    const elapsed = Temporal.Now.instant().since(Temporal.Instant.from(dateStr));
+    if (elapsed.days === 0 && elapsed.hours === 0 && elapsed.minutes === 0) return 'Just now';
+    if (elapsed.days === 0 && elapsed.hours === 0) return `${elapsed.minutes}m ago`;
+    if (elapsed.days === 0) return `${elapsed.hours}h ago`;
+    if (elapsed.days < 7) return `${elapsed.days}d ago`;
+    return Temporal.Instant.from(dateStr).toLocaleString('en-GB', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    });
   }
 
   protected formatSlotTime(slot: Slot): string {
@@ -290,7 +294,7 @@ export class NotificationCenterPageComponent implements OnInit, AfterViewInit, O
   }
 
   protected formatDate(dateStr: string): string {
-    return new Date(dateStr).toLocaleString('en-GB');
+    return Temporal.Instant.from(dateStr).toLocaleString('en-GB');
   }
 
   protected readonly formatTimeSlot = formatTime;

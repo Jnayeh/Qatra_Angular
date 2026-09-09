@@ -1,15 +1,16 @@
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
-import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TableModule } from 'primeng/table';
 import { Button } from 'primeng/button';
 import { Select } from 'primeng/select';
 import { DatePicker } from 'primeng/datepicker';
+import type { Temporal as TemporalType } from '@js-temporal/polyfill';
 import type { AuditLogEntry } from '@/app/shared/models/analytics.model';
 import { AdminService } from '@/app/features/admin/admin.service';
 import { LoadingSpinnerComponent } from '@/app/shared/components/loading-spinner/loading-spinner';
 import { EmptyStateComponent } from '@/app/shared/components/empty-state/empty-state';
 import { createPaginationState } from '@/app/shared/utils/pagination-utils';
+import { formatTimestamp, instantFromJs, jsDateFromInstant } from '@/app/shared/utils/date-utils';
 
 const AUDIT_ACTIONS = [
   { value: null, label: 'All Actions' },
@@ -50,7 +51,7 @@ const AUDIT_ACTIONS = [
 @Component({
   selector: 'app-audit-logs-page',
   standalone: true,
-  imports: [DatePipe, FormsModule, TableModule, Button, Select, DatePicker, LoadingSpinnerComponent, EmptyStateComponent],
+  imports: [FormsModule, TableModule, Button, Select, DatePicker, LoadingSpinnerComponent, EmptyStateComponent],
   templateUrl: './audit-logs-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -63,8 +64,24 @@ export class AuditLogsPageComponent implements OnInit {
   protected readonly pagination = createPaginationState(20);
 
   protected selectedAction: string | null = null;
-  protected dateFrom: Date | null = null;
-  protected dateTo: Date | null = null;
+  protected dateFrom: TemporalType.Instant | null = null;
+  protected dateTo: TemporalType.Instant | null = null;
+
+  protected readonly formatTimestamp = formatTimestamp;
+
+  protected get dateFromJs(): Date | null {
+    return this.dateFrom ? jsDateFromInstant(this.dateFrom) : null;
+  }
+  protected set dateFromJs(value: Date | null) {
+    this.dateFrom = value ? instantFromJs(value) : null;
+  }
+
+  protected get dateToJs(): Date | null {
+    return this.dateTo ? jsDateFromInstant(this.dateTo) : null;
+  }
+  protected set dateToJs(value: Date | null) {
+    this.dateTo = value ? instantFromJs(value) : null;
+  }
 
   ngOnInit(): void {
     this.loadLogs();
@@ -81,16 +98,16 @@ export class AuditLogsPageComponent implements OnInit {
       params['action'] = this.selectedAction;
     }
     if (this.dateFrom) {
-      params['fromDate'] = this.toUtcIso(this.dateFrom);
+      params['fromDate'] = this.dateFrom.toString();
     }
     if (this.dateTo) {
-      params['toDate'] = this.toUtcIso(this.dateTo);
+      params['toDate'] = this.dateTo.toString();
     }
 
     this.adminService.getAuditLogs(params).subscribe({
       next: (res) => {
         const sorted = [...res.data].sort(
-          (a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime(),
+          (a, b) => Temporal.Instant.compare(Temporal.Instant.from(b.timestamp), Temporal.Instant.from(a.timestamp)),
         );
         this.logs.set(sorted);
         if (res.page) {
@@ -129,9 +146,5 @@ export class AuditLogsPageComponent implements OnInit {
   protected nextPage(): void {
     this.pagination.nextPage();
     this.loadLogs();
-  }
-
-  private toUtcIso(date: Date): string {
-    return date.toISOString();
   }
 }

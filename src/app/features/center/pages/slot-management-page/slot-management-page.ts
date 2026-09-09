@@ -7,7 +7,8 @@ import { Dialog } from 'primeng/dialog';
 import { Textarea } from 'primeng/textarea';
 import { ActivatedRoute } from '@angular/router';
 import { CenterService } from '@/app/features/center/center.service';
-import { formatTime } from '@/app/shared/utils/date-utils';
+import { formatTime, jsDateFromPlainDate, plainDateFromJs, todayUTC } from '@/app/shared/utils/date-utils';
+import type { Temporal as TemporalType } from '@js-temporal/polyfill';
 import type { Slot, CenterDetail } from '@/app/shared/models/center.model';
 import type { OperatingHours, DaySchedule } from '@/app/shared/models/operating-hours.model';
 import { LoadingSpinnerComponent } from '@/app/shared/components/loading-spinner/loading-spinner';
@@ -27,7 +28,7 @@ export class SlotManagementPageComponent implements OnInit {
   protected readonly isLoading = signal(true);
   protected readonly center = signal<CenterDetail | null>(null);
   protected readonly allSlots = signal<Slot[]>([]);
-  protected readonly selectedDate = signal<Date>(new Date());
+  protected readonly selectedDate = signal<TemporalType.PlainDate>(todayUTC());
   protected readonly activeDay = signal(0);
   protected readonly closureDialogOpen = signal(false);
   protected readonly closureReason = signal('');
@@ -38,6 +39,8 @@ export class SlotManagementPageComponent implements OnInit {
 
   protected readonly weekDays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
   protected readonly weekDayKeys: (keyof Omit<OperatingHours, 'closedWindows'>)[] = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+
+  protected readonly selectedDateJs = computed(() => jsDateFromPlainDate(this.selectedDate()));
 
   protected readonly operatingHours = computed(() => this.center()?.operatingHours ?? null);
 
@@ -54,9 +57,7 @@ export class SlotManagementPageComponent implements OnInit {
     const dayDate = this.getWeekDates()[dayIndex];
     return all
       .filter((s) => {
-        const d = new Date(s.date);
-        const jsDay = d.getDay();
-        const mappedDay = jsDay === 0 ? 6 : jsDay - 1;
+        const mappedDay = Temporal.PlainDate.from(s.date).dayOfWeek - 1;
         return mappedDay === dayIndex;
       })
       .map((s) => this.applyClosures(s, dayDate))
@@ -118,14 +119,7 @@ export class SlotManagementPageComponent implements OnInit {
   }
 
   private loadSlots(): void {
-    const start = new Date(this.selectedDate());
-    start.setDate(start.getDate() - start.getDay() + 1);
-
-    const weekDates = Array.from({ length: 7 }, (_, i) => {
-      const d = new Date(start);
-      d.setDate(d.getDate() + i);
-      return d.toISOString().split('T')[0];
-    });
+    const weekDates = this.getWeekDates();
 
     const allSlots$ = weekDates.map((date) =>
       this.centerService.getSlots(this.centerId, { date }),
@@ -159,7 +153,7 @@ export class SlotManagementPageComponent implements OnInit {
   }
 
   protected onWeekChange(date: Date): void {
-    this.selectedDate.set(date);
+    this.selectedDate.set(plainDateFromJs(date));
     this.isLoading.set(true);
     this.loadSlots();
   }
@@ -213,13 +207,9 @@ export class SlotManagementPageComponent implements OnInit {
   }
 
   protected getWeekDates(): string[] {
-    const start = new Date(this.selectedDate());
-    start.setDate(start.getDate() - start.getDay() + 1);
-    return Array.from({ length: 7 }, (_, i) => {
-      const d = new Date(start);
-      d.setDate(d.getDate() + i);
-      return d.toISOString().split('T')[0];
-    });
+    const mondayOffset = this.selectedDate().dayOfWeek - 1;
+    const monday = this.selectedDate().subtract({ days: mondayOffset });
+    return Array.from({ length: 7 }, (_, i) => monday.add({ days: i }).toString());
   }
 
   protected dayAvailableSlots(dayIndex: number): number {

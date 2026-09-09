@@ -1,17 +1,17 @@
 import { ChangeDetectionStrategy, Component, inject, input, output, signal, OnInit } from '@angular/core';
-import { DatePipe } from '@angular/common';
 import { forkJoin } from 'rxjs';
 import { Dialog } from 'primeng/dialog';
 import { EmergencyService } from '@/app/features/emergency/emergency.service';
 import { LoadingSpinnerComponent } from '@/app/shared/components/loading-spinner/loading-spinner';
 import { EmptyStateComponent } from '@/app/shared/components/empty-state/empty-state';
 import { StatusBadgeComponent } from '@/app/shared/components/status-badge/status-badge';
+import { formatDateTime } from '@/app/shared/utils/date-utils';
 import type { EmergencyDetail, DonorResponseDTO } from '@/app/shared/models/emergency.model';
 
 @Component({
   selector: 'app-emergency-details-dialog',
   standalone: true,
-  imports: [Dialog, DatePipe, LoadingSpinnerComponent, EmptyStateComponent, StatusBadgeComponent],
+  imports: [Dialog, LoadingSpinnerComponent, EmptyStateComponent, StatusBadgeComponent],
   templateUrl: './emergency-details-dialog.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -19,6 +19,7 @@ export class EmergencyDetailsDialogComponent implements OnInit {
   readonly emergencyId = input.required<number>();
   readonly close = output<void>();
 
+  protected readonly formatDateTime = formatDateTime;
   protected readonly visible = signal(true);
   protected readonly loading = signal(true);
   protected readonly error = signal<string | null>(null);
