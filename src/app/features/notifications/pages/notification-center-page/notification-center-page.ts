@@ -6,6 +6,7 @@ import { Dialog } from 'primeng/dialog';
 import { Tag } from 'primeng/tag';
 import { Textarea } from 'primeng/textarea';
 import { ProgressSpinner } from 'primeng/progressspinner';
+import { Tooltip } from 'primeng/tooltip';
 import { EmptyStateComponent } from '@/app/shared/components/empty-state/empty-state';
 import { StatusBadgeComponent } from '@/app/shared/components/status-badge/status-badge';
 import { NotificationStore } from '@/app/features/notifications/notification.store';
@@ -16,12 +17,12 @@ import { DonorStore } from '@/app/features/donor/donor.store';
 import type { Notification } from '@/app/shared/models/notification.model';
 import type { EmergencyNotificationSummary, EmergencyDetail } from '@/app/shared/models/emergency.model';
 import type { Slot } from '@/app/shared/models/center.model';
-import { formatTime } from '@/app/shared/utils/date-utils';
+import { formatDateTime, formatRelativeTime, formatTime } from '@/app/shared/utils/date-utils';
 
 @Component({
   selector: 'app-notification-center-page',
   standalone: true,
-  imports: [DecimalPipe, FormsModule, Button, Dialog, Tag, Textarea, ProgressSpinner, EmptyStateComponent, StatusBadgeComponent],
+  imports: [DecimalPipe, FormsModule, Button, Dialog, Tag, Textarea, ProgressSpinner, Tooltip, EmptyStateComponent, StatusBadgeComponent],
   templateUrl: './notification-center-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -145,18 +146,26 @@ export class NotificationCenterPageComponent implements OnInit, AfterViewInit, O
         const detail = res.data;
         const now = Temporal.Now.zonedDateTimeISO();
         const today = now.toPlainDate().toString();
+        const expires = Temporal.Instant.from(detail.expiresAt).toZonedDateTimeISO(now.timeZoneId).toPlainDateTime();
+        const created = Temporal.Instant.from(detail.createdAt).toZonedDateTimeISO(now.timeZoneId).toPlainDateTime();
+
+        if (Temporal.PlainDateTime.compare(now.toPlainDateTime(), expires) > 0) {
+          this.availableSlots.set([]);
+          this.isLoadingSlots.set(false);
+          return;
+        }
 
         this.centerService.getSlots(detail.centerId, { date: today }).subscribe({
           next: (slotRes) => {
-            const available = slotRes.data.filter(
-              (s) =>
-                !s.isBlocked &&
-                s.bookedCount < s.maxBookings &&
-                Temporal.PlainDateTime.compare(
-                  Temporal.PlainDateTime.from(`${s.date}T${s.endTime}`),
-                  now.toPlainDateTime(),
-                ) > 0,
-            );
+            const available = slotRes.data.filter((s) => {
+              if (s.isBlocked || s.bookedCount >= s.maxBookings) return false;
+              const start = Temporal.PlainDateTime.from(`${s.date}T${s.startTime}`);
+              const end = Temporal.PlainDateTime.from(`${s.date}T${s.endTime}`);
+              if (Temporal.PlainDateTime.compare(end, now.toPlainDateTime()) <= 0) return false;
+              if (Temporal.PlainDateTime.compare(start, created) < 0) return false;
+              if (Temporal.PlainDateTime.compare(start, expires) >= 0) return false;
+              return true;
+            });
             this.availableSlots.set(available);
             this.isLoadingSlots.set(false);
           },
@@ -175,31 +184,25 @@ export class NotificationCenterPageComponent implements OnInit, AfterViewInit, O
     const n = this.activeNotification();
     const data = this.emergencyData();
     const slotId = this.selectedSlotId();
-    if (!n || !data) return;
+    if (!n || !data || !slotId) return;
 
     this.isConfirming.set(true);
 
     this.emergencyService.accept(data.emergencyId).subscribe({
       next: () => {
-        if (slotId) {
-          this.appointmentService.create({
-            donorId: this.donorStore.profile()?.id ?? 0,
-            slotId,
-            type: 'EMERGENCY',
-            emergencyId: data.emergencyId,
-          }).subscribe({
-            next: (apptRes) => {
-              this.bookingResult.set({ appointmentId: apptRes.data.id, qrCode: apptRes.data.qrCode });
-              this.isConfirming.set(false);
-              this.updateNotificationData(n, 'ACCEPTED');
-            },
-            error: () => this.isConfirming.set(false),
-          });
-        } else {
-          this.bookingResult.set({ appointmentId: 0, qrCode: 'Staff will contact you to schedule' });
-          this.isConfirming.set(false);
-          this.updateNotificationData(n, 'ACCEPTED');
-        }
+        this.appointmentService.create({
+          donorId: this.donorStore.profile()?.id ?? 0,
+          slotId,
+          type: 'EMERGENCY',
+          emergencyId: data.emergencyId,
+        }).subscribe({
+          next: (apptRes) => {
+            this.bookingResult.set({ appointmentId: apptRes.data.id, qrCode: apptRes.data.qrCode });
+            this.isConfirming.set(false);
+            this.updateNotificationData(n, 'ACCEPTED');
+          },
+          error: () => this.isConfirming.set(false),
+        });
       },
       error: () => this.isConfirming.set(false),
     });
@@ -298,4 +301,6 @@ export class NotificationCenterPageComponent implements OnInit, AfterViewInit, O
   }
 
   protected readonly formatTimeSlot = formatTime;
+  protected readonly formatRelativeTime = formatRelativeTime;
+  protected readonly formatDateTime = formatDateTime;
 }

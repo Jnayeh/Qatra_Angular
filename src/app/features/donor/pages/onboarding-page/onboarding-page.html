@@ -1,31 +1,65 @@
-<div class="min-h-screen bg-gradient-to-br from-primary-700 to-primary-500 flex items-center justify-center p-4">
+<div class="min-h-screen bg-gradient-to-br from-primary-700 to-primary-500 flex items-center justify-center p-4 py-10 sm:py-12">
   <div class="w-full max-w-2xl">
-    <div class="flex items-center justify-between mb-6 px-2">
-      @for (s of [1, 2, 3]; track s) {
-        <div class="flex items-center gap-2">
-          <span
-            class="w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold transition-all"
-            [class.bg-white/80]="step() >= s" [class.text-primary-600]="step() >= s"
-            [class.bg-white/20]="step() < s" [class.text-white/60]="step() < s"
-          >{{ s }}</span>
-        </div>
-      }
+    <div class="mb-8 px-2">
+      <div class="flex items-center">
+        @for (s of [1, 2, 3]; track s; let i = $index) {
+          <div class="flex flex-col items-center gap-2 shrink-0">
+            <span
+              class="w-10 h-10 rounded-full flex items-center justify-center text-sm font-semibold border-2 transition-all shadow-lg"
+              [class.bg-primary-600]="step() >= s"
+              [class.border-primary-600]="step() >= s"
+              [class.text-white]="step() >= s"
+              [class.bg-white/10]="step() < s"
+              [class.border-white/30]="step() < s"
+              [class.text-white/70]="step() < s"
+            >
+              @if (step() > s) {
+                <i class="pi pi-check text-xs"></i>
+              } @else {
+                {{ s }}
+              }
+            </span>
+            <span
+              class="text-xs font-medium whitespace-nowrap"
+              [class.text-white]="step() >= s"
+              [class.text-white/50]="step() < s"
+            >
+              @switch (s) {
+                @case (1) { Health }
+                @case (2) { Blood & Location }
+                @case (3) { Preferences }
+              }
+            </span>
+          </div>
+          @if (i < 2) {
+            <div
+              class="flex-1 h-0.5 mx-2 sm:mx-4 rounded-full transition-colors duration-300 mt-[-14px]"
+              [class.bg-white]="step() > s"
+              [class.bg-white/20]="step() <= s"
+            ></div>
+          }
+        }
+      </div>
     </div>
-    <p class="text-center text-white/80 text-sm mb-4 font-medium">
-      @switch (step()) {
-        @case (1) { Health Screening }
-        @case (2) { Blood Type & Location }
-        @case (3) { Notification Preferences }
-      }
-    </p>
+
     <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
       @if (step() === 1) {
         <div class="p-6 sm:p-8">
-          <h2 class="text-xl font-bold text-gray-900 mb-1">Health Screening</h2>
-          <p class="text-sm text-gray-500 mb-6">Help us ensure your safety during donation.</p>
-          <form [formGroup]="healthForm" class="flex flex-col gap-4">
-            <div class="flex items-center justify-between">
-              <span class="text-sm font-medium text-gray-700">Chronic illness?</span>
+          <div class="flex items-center gap-3 mb-1">
+            <div class="w-11 h-11 rounded-xl bg-red-50 flex items-center justify-center shrink-0">
+              <i class="pi pi-heart text-red-500 text-lg"></i>
+            </div>
+            <div>
+              <h2 class="text-xl font-bold text-gray-900 leading-tight">Health Screening</h2>
+              <p class="text-sm text-gray-500">Help us ensure your safety during donation.</p>
+            </div>
+          </div>
+          <form [formGroup]="healthForm" class="flex flex-col gap-4 mt-6">
+            <div class="flex items-center justify-between p-4 rounded-xl bg-gray-50 border border-gray-100">
+              <div>
+                <p class="text-sm font-medium text-gray-700">Chronic illness?</p>
+                <p class="text-xs text-gray-400">Let us know if you have an ongoing condition.</p>
+              </div>
               <p-toggleswitch formControlName="hasChronicIllness" />
             </div>
             @if (healthForm.get('hasChronicIllness')?.value) {
@@ -35,32 +69,40 @@
               </div>
             }
 
-            <div class="flex items-center justify-between">
-                <span class="text-sm font-medium text-gray-700">On any medication?</span>
-                <p-toggleswitch formControlName="onMedication" />
+            <div class="flex items-center justify-between p-4 rounded-xl bg-gray-50 border border-gray-100">
+              <div>
+                <p class="text-sm font-medium text-gray-700">On any medication?</p>
+                <p class="text-xs text-gray-400">We'll factor this into your eligibility check.</p>
+              </div>
+              <p-toggleswitch formControlName="onMedication" />
             </div>
             @if (healthForm.get('onMedication')?.value) {
-                <div class="flex flex-col gap-2">
-                    <label class="text-sm font-medium text-gray-700">Medication details</label>
-                    <textarea pTextarea formControlName="medicationDetails" rows="2" class="w-full" placeholder="List your medications..."></textarea>
-                </div>
+              <div class="flex flex-col gap-2">
+                <label class="text-sm font-medium text-gray-700">Medication details</label>
+                <textarea pTextarea formControlName="medicationDetails" rows="2" class="w-full" placeholder="List your medications..."></textarea>
+              </div>
             }
 
-            <p-divider />
+            <div class="pt-2">
+              <p-divider class="!mb-4" />
+            </div>
 
-            <div class="grid grid-cols-2 lg:grid-cols-3 gap-4">
+            <div>
+              <p class="text-sm font-medium text-gray-700 mb-3">Recent history</p>
+              <div class="grid grid-cols-2 lg:grid-cols-3 gap-4">
                 <div class="flex flex-col gap-2">
-                    <label class="text-sm font-medium text-gray-700">Last surgery date</label>
-                    <input type="date" formControlName="lastSurgeryAt" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm" />
+                  <label class="text-sm text-gray-500">Last surgery date</label>
+                  <input type="date" formControlName="lastSurgeryAt" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-primary-500 focus:ring-2 focus:ring-primary-100 outline-none transition" />
                 </div>
                 <div class="flex flex-col gap-2">
-                    <label class="text-sm font-medium text-gray-700">Last travel date</label>
-                    <input type="date" formControlName="lastTravelAt" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm" />
+                  <label class="text-sm text-gray-500">Last travel date</label>
+                  <input type="date" formControlName="lastTravelAt" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-primary-500 focus:ring-2 focus:ring-primary-100 outline-none transition" />
                 </div>
                 <div class="flex flex-col gap-2 col-span-2 lg:col-span-1">
-                    <label class="text-sm font-medium text-gray-700">Last tattoo/piercing date</label>
-                    <input type="date" formControlName="lastTattooOrPiercingAt" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm" />
+                  <label class="text-sm text-gray-500">Last tattoo/piercing date</label>
+                  <input type="date" formControlName="lastTattooOrPiercingAt" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-primary-500 focus:ring-2 focus:ring-primary-100 outline-none transition" />
                 </div>
+              </div>
             </div>
           </form>
         </div>
@@ -69,49 +111,90 @@
       @if (step() === 2) {
         <div class="p-6 sm:p-8 flex flex-col gap-6">
           <div>
-            <h2 class="text-xl font-bold text-gray-900 mb-1">Blood Type</h2>
-            <p class="text-sm text-gray-500 mb-4">Tell us your blood type if you know it.</p>
-            <div class="flex flex-col gap-3" [formGroup]="bloodTypeForm">
-            <div class="flex items-center justify-between">
-              <span class="text-sm font-medium text-gray-700">I don't know my blood type</span>
-              <p-toggleswitch formControlName="unknown" />
-            </div>
-            @if (!bloodTypeForm.value.unknown) {
-              <div class="flex flex-col gap-2">
-                <label class="text-sm font-medium text-gray-700">Select your blood type</label>
-                <select formControlName="type" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm">
-                  <option [ngValue]="null" disabled>Select blood type</option>
-                  @for (bt of bloodTypes; track bt.value) {
-                    <option [ngValue]="bt.value">{{ bt.label }}</option>
-                  }
-                </select>
+            <div class="flex items-center gap-3 mb-1">
+              <div class="w-11 h-11 rounded-xl bg-red-50 flex items-center justify-center shrink-0">
+                <i class="pi pi-heart-fill text-red-500 text-lg"></i>
               </div>
-            }
+              <div>
+                <h2 class="text-xl font-bold text-gray-900 leading-tight">Blood Type</h2>
+                <p class="text-sm text-gray-500">Tell us your blood type if you know it.</p>
+              </div>
+            </div>
+            <div class="flex flex-col gap-3 mt-4" [formGroup]="bloodTypeForm">
+              <div class="flex items-center justify-between p-4 rounded-xl bg-gray-50 border border-gray-100">
+                <div>
+                  <p class="text-sm font-medium text-gray-700">I don't know my blood type</p>
+                  <p class="text-xs text-gray-400">We can determine it during your first visit.</p>
+                </div>
+                <p-toggleswitch formControlName="unknown" />
+              </div>
+              @if (!bloodTypeForm.value.unknown) {
+                <div class="flex flex-col gap-2">
+                  <label class="text-sm font-medium text-gray-700">Select your blood type</label>
+                  <div class="grid grid-cols-4 gap-2">
+                    @for (bt of bloodTypes; track bt.value) {
+                      <button
+                        type="button"
+                        class="p-2.5 rounded-lg border text-sm font-semibold transition-all cursor-pointer"
+                        [class.bg-primary-600]="bloodTypeForm.get('type')?.value === bt.value"
+                        [class.text-white]="bloodTypeForm.get('type')?.value === bt.value"
+                        [class.border-primary-600]="bloodTypeForm.get('type')?.value === bt.value"
+                        [class.bg-white]="bloodTypeForm.get('type')?.value !== bt.value"
+                        [class.border-gray-200]="bloodTypeForm.get('type')?.value !== bt.value"
+                        [class.text-gray-700]="bloodTypeForm.get('type')?.value !== bt.value"
+                        [class.hover:border-primary-400]="bloodTypeForm.get('type')?.value !== bt.value"
+                        (click)="bloodTypeForm.get('type')?.setValue(bt.value)"
+                      >{{ bt.label }}</button>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
           </div>
-          </div>
-
-          <p-divider />
 
           <div>
-            <h2 class="text-xl font-bold text-gray-900 mb-1">Your Location</h2>
-            <p class="text-sm text-gray-500 mb-4">Click on the map to find donation centers near you.</p>
-            <app-location-picker [locationForm]="locationForm" />
+            <p-divider />
+          </div>
+
+          <div>
+            <div class="flex items-center gap-3 mb-1">
+              <div class="w-11 h-11 rounded-xl bg-primary-50 flex items-center justify-center shrink-0">
+                <i class="pi pi-map-marker text-primary-500 text-lg"></i>
+              </div>
+              <div>
+                <h2 class="text-xl font-bold text-gray-900 leading-tight">Your Location</h2>
+                <p class="text-sm text-gray-500">Click on the map to find donation centers near you.</p>
+              </div>
+            </div>
+            <div class="mt-4">
+              <app-location-picker [locationForm]="locationForm" />
+            </div>
           </div>
         </div>
       }
 
       @if (step() === 3) {
         <div class="p-6 sm:p-8">
-          <h2 class="text-xl font-bold text-gray-900 mb-1">Notification Preferences</h2>
-          <p class="text-sm text-gray-500 mb-6">Choose how you'd like to be notified about emergencies.</p>
-          <form [formGroup]="prefsForm" class="flex flex-col gap-4">
-            <div class="flex items-center justify-between">
-              <span class="text-sm font-medium text-gray-700">Emergency notifications</span>
+          <div class="flex items-center gap-3 mb-1">
+            <div class="w-11 h-11 rounded-xl bg-primary-50 flex items-center justify-center shrink-0">
+              <i class="pi pi-bell text-primary-500 text-lg"></i>
+            </div>
+            <div>
+              <h2 class="text-xl font-bold text-gray-900 leading-tight">Notification Preferences</h2>
+              <p class="text-sm text-gray-500">Choose how you'd like to be notified about emergencies.</p>
+            </div>
+          </div>
+          <form [formGroup]="prefsForm" class="flex flex-col gap-4 mt-6">
+            <div class="flex items-center justify-between p-4 rounded-xl bg-gray-50 border border-gray-100">
+              <div>
+                <p class="text-sm font-medium text-gray-700">Emergency notifications</p>
+                <p class="text-xs text-gray-400">Alerts when your blood type is urgently needed.</p>
+              </div>
               <p-toggleswitch formControlName="allowEmergencyNotifications" />
             </div>
             <div class="flex flex-col gap-2">
               <label class="text-sm font-medium text-gray-700">Notification frequency</label>
-              <select formControlName="frequency" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm">
+              <select formControlName="frequency" class="w-full appearance-none rounded-lg border border-gray-300 px-3 py-2 text-sm bg-white focus:border-primary-500 focus:ring-2 focus:ring-primary-100 outline-none transition">
                 <option value="IMMEDIATE">Immediate</option>
                 <option value="DAILY_DIGEST">Daily Digest</option>
                 <option value="EMERGENCY_ONLY">Emergency Only</option>
@@ -122,7 +205,7 @@
         </div>
       }
 
-      <div class="px-6 sm:px-8 pb-6 sm:pb-8 flex items-center justify-between">
+      <div class="px-6 sm:px-8 pb-6 sm:pb-8 pt-1 border-t border-gray-100 mt-2 flex items-center justify-between">
         @if (step() > 1) {
           <p-button label="Back" severity="secondary" [text]="true" (onClick)="prevStep()" />
         } @else {

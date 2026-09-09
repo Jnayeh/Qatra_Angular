@@ -29,13 +29,33 @@
           <div class="px-5 py-4 border-b border-gray-100">
             <h3 class="text-lg font-semibold text-gray-900">Donations by Type</h3>
           </div>
-          <div class="p-5"><canvas #donutChart></canvas></div>
+          <div class="p-5">
+            <div class="relative h-64">
+              <canvas #donutChart></canvas>
+              @if (!hasDonutData()) {
+                <div class="absolute inset-0 flex flex-col items-center justify-center bg-white/95 rounded-xl">
+                  <i class="pi pi-chart-pie text-3xl text-gray-300 mb-2"></i>
+                  <p class="text-sm text-gray-500">No donations recorded yet</p>
+                </div>
+              }
+            </div>
+          </div>
         </div>
         <div class="bg-white rounded-2xl border border-gray-200 shadow-md">
           <div class="px-5 py-4 border-b border-gray-100">
             <h3 class="text-lg font-semibold text-gray-900">Monthly Donations</h3>
           </div>
-          <div class="p-5"><canvas #barChart></canvas></div>
+          <div class="p-5">
+            <div class="relative h-64">
+              <canvas #barChart></canvas>
+              @if (!hasMonthlyData()) {
+                <div class="absolute inset-0 flex flex-col items-center justify-center bg-white/95 rounded-xl">
+                  <i class="pi pi-chart-bar text-3xl text-gray-300 mb-2"></i>
+                  <p class="text-sm text-gray-500">No donations recorded yet</p>
+                </div>
+              }
+            </div>
+          </div>
         </div>
       </div>
     } @placeholder {

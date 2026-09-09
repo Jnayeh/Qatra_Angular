@@ -1,17 +1,17 @@
-import { ChangeDetectionStrategy, Component, ElementRef, effect, inject, input, OnDestroy, OnInit, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, ElementRef, effect, inject, input, OnDestroy, OnInit, viewChild } from '@angular/core';
 import { Button } from 'primeng/button';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import maplibregl from 'maplibre-gl';
 import { AuthStore } from '@/app/core/auth/auth.store';
 import { LoadingSpinnerComponent } from '@/app/shared/components/loading-spinner/loading-spinner';
-import { StatusBadgeComponent } from '@/app/shared/components/status-badge/status-badge';
 import { CenterStore } from '@/app/features/center/center.store';
+import type { FacilityType } from '@/app/shared/models/center.model';
 import { initMapLibre } from '@/app/shared/utils/map-init';
 
 @Component({
   selector: 'app-center-detail-page',
   standalone: true,
-  imports: [Button, RouterLink, LoadingSpinnerComponent, StatusBadgeComponent],
+  imports: [Button, RouterLink, LoadingSpinnerComponent],
   templateUrl: './center-detail-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -19,14 +19,17 @@ export class CenterDetailPageComponent implements OnInit, OnDestroy {
   protected readonly store = inject(CenterStore);
   protected readonly authStore = inject(AuthStore);
   readonly showBookButton = input(true);
+  readonly showActions = input(true);
+  readonly centerId = input<number | null>(null);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   protected readonly mapEl = viewChild<ElementRef<HTMLDivElement>>('mapDetail');
   private map: maplibregl.Map | null = null;
   private marker: maplibregl.Marker | null = null;
 
-  protected readonly isDonor = () => this.router.url.startsWith('/donor');
-  protected readonly centerPrefix = () => this.isDonor() ? '/donor/centers' : '/center-management/dashboard'; 
+  protected readonly isAdmin = () => this.router.url.startsWith('/center-management') || this.router.url.startsWith('/admin');
+  protected readonly centerPrefix = () => this.isAdmin() ? '/donor/centers' : '/center-management/dashboard';
+  protected readonly isPage = computed(() => this.showBookButton() && this.showActions() && this.centerId() === null);
 
   protected readonly days = [
     { key: 'monday', label: 'Monday' },
@@ -37,6 +40,18 @@ export class CenterDetailPageComponent implements OnInit, OnDestroy {
     { key: 'saturday', label: 'Saturday' },
     { key: 'sunday', label: 'Sunday' },
   ] as const;
+
+  protected readonly facilityTypeOptions: { value: FacilityType; label: string }[] = [
+    { value: 'HOSPITAL', label: 'Hospital' },
+    { value: 'BLOOD_BANK', label: 'Blood Bank' },
+    { value: 'MOBILE_UNIT', label: 'Mobile Unit' },
+    { value: 'COMMUNITY_CENTER', label: 'Community Center' },
+    { value: 'CLINIC', label: 'Clinic' },
+  ];
+
+  protected facilityTypeLabel(type: FacilityType): string {
+    return this.facilityTypeOptions.find((o) => o.value === type)?.label ?? type;
+  }
 
   constructor() {
     effect(() => {
@@ -53,7 +68,7 @@ export class CenterDetailPageComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    const id = Number(this.route.snapshot.params['id']);
+    const id = this.centerId() ?? Number(this.route.snapshot.params['id']);
     if (id) {
       this.store.loadCenter(id);
     }

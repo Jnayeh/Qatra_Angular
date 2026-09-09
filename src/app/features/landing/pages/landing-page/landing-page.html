@@ -251,3 +251,17 @@
     </div>
   </footer>
 </main>
+
+<p-dialog
+  header="Center Details"
+  [visible]="detailOpen()"
+  (visibleChange)="!$event && closeCenterDetails()"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ width: 'min(56rem, 94vw)' }"
+>
+  @if (detailCenterId(); as centerId) {
+    <app-center-detail-page [centerId]="centerId" [showActions]="true"/>
+  }
+</p-dialog>

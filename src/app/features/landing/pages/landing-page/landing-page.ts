@@ -1,7 +1,9 @@
 import { AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, effect, inject, OnDestroy, OnInit, afterNextRender, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import maplibregl from 'maplibre-gl';
+import { Dialog } from 'primeng/dialog';
 import { CenterService } from '@/app/features/center/center.service';
+import { CenterDetailPageComponent } from '@/app/features/center/pages/center-detail-page/center-detail-page';
 import type { CenterSummary } from '@/app/shared/models/center.model';
 import { PublicNavbarComponent } from '@/app/shared/components/public-navbar/public-navbar';
 import { initMapLibre } from '@/app/shared/utils/map-init';
@@ -49,7 +51,7 @@ interface CampaignItem {
 @Component({
   selector: 'app-landing-page',
   standalone: true,
-  imports: [RouterLink, PublicNavbarComponent],
+  imports: [RouterLink, PublicNavbarComponent, Dialog, CenterDetailPageComponent],
   templateUrl: 'landing-page.html',
   styleUrl: 'landing-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -57,6 +59,8 @@ interface CampaignItem {
 export class LandingPageComponent implements OnInit, AfterViewInit {
   private readonly centerService = inject(CenterService);
   protected readonly centers = signal<CenterSummary[]>([]);
+  protected readonly detailCenterId = signal<number | null>(null);
+  protected readonly detailOpen = signal(false);
 
   /* ── Group 1: Intro ── */
   protected readonly stats = signal<StatItem[]>([
@@ -231,12 +235,28 @@ export class LandingPageComponent implements OnInit, AfterViewInit {
       const el = document.createElement('div');
       el.style.cssText = `width:14px;height:14px;border-radius:50%;background:${primary500};border:2px solid white;box-shadow:0 1px 4px rgba(0,0,0,0.3);cursor:pointer;`;
       const popup = new maplibregl.Popup({ offset: 15 }).setHTML(
-        `<div dir="auto"><b>${c.name}</b><br/><span style="color:#6b7280;font-size:12px">${c.city}</span><br/><a href="/donor/centers/${c.id}" style="display:block;margin-top:4px;color:#cc0000;font-size:12px">View details</a></div>`,
+        `<div dir="auto"><b>${c.name}</b><br/><span style="color:#6b7280;font-size:12px">${c.city}</span><br/><a href="#" class="popup-center-link" style="display:block;margin-top:4px;color:#cc0000;font-size:12px">View details</a></div>`,
       );
+      popup.on('open', () => {
+        popup.getElement().querySelector<HTMLAnchorElement>('.popup-center-link')?.addEventListener('click', (e) => {
+          e.preventDefault();
+          this.openCenterDetails(c.id);
+        });
+      });
       this.markers.push(new maplibregl.Marker({ element: el })
         .setLngLat([c.longitude, c.latitude])
         .setPopup(popup)
         .addTo(this.map!));
     }
+  }
+
+  protected openCenterDetails(centerId: number): void {
+    this.detailCenterId.set(centerId);
+    this.detailOpen.set(true);
+  }
+
+  protected closeCenterDetails(): void {
+    this.detailOpen.set(false);
+    this.detailCenterId.set(null);
   }
 }

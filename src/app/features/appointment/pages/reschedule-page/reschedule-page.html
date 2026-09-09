@@ -94,11 +94,11 @@
               (action)="selectedDate.set(null)"
             />
           } @else {
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="grid grid-cols-2 sm:grid-cols-1 gap-3 max-h-72 overflow-y-auto">
               @for (slot of slots(); track slot.id) {
                 <button
                   type="button"
-                  class="rounded-xl border p-4 text-center transition-all hover:border-primary-400 hover:shadow-sm"
+                  class="rounded-xl border p-1 text-center transition-all hover:border-primary-400 hover:shadow-sm"
                   [class.border-primary-500]="selectedSlot()?.id === slot.id"
                   [class.bg-primary-50]="selectedSlot()?.id === slot.id"
                   [class.border-gray-200]="selectedSlot()?.id !== slot.id"
@@ -124,16 +124,26 @@
           <h3 class="text-lg font-semibold text-gray-900">Confirm Reschedule</h3>
         </div>
         <div class="p-5">
-          <dl class="space-y-3 text-sm">
-            <div class="flex justify-between">
-              <dt class="text-gray-500">New Date</dt>
-              <dd class="font-medium text-gray-900">{{ selectedDate() ? formatDate(selectedDate()!.toString()) : '—' }}</dd>
+          <dl class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="flex items-center gap-3 rounded-xl bg-gray-50 border border-gray-100 p-3">
+              <div class="w-10 h-10 rounded-lg bg-white border border-gray-200 flex items-center justify-center shrink-0">
+                <i class="pi pi-calendar text-primary-500"></i>
+              </div>
+              <div class="min-w-0">
+                <dt class="text-xs text-gray-500 uppercase tracking-wide">New Date</dt>
+                <dd class="font-semibold text-gray-900 truncate">{{ selectedDate() ? formatDate(selectedDate()!.toString()) : '—' }}</dd>
+              </div>
             </div>
-            <div class="flex justify-between">
-              <dt class="text-gray-500">New Time</dt>
-              <dd class="font-medium text-gray-900">
-                {{ formatTime(selectedSlot()!.startTime) }} – {{ formatTime(selectedSlot()!.endTime) }}
-              </dd>
+            <div class="flex items-center gap-3 rounded-xl bg-gray-50 border border-gray-100 p-3">
+              <div class="w-10 h-10 rounded-lg bg-white border border-gray-200 flex items-center justify-center shrink-0">
+                <i class="pi pi-clock text-primary-500"></i>
+              </div>
+              <div class="min-w-0">
+                <dt class="text-xs text-gray-500 uppercase tracking-wide">New Time</dt>
+                <dd class="font-semibold text-gray-900 truncate">
+                  {{ formatTime(selectedSlot()!.startTime) }} – {{ formatTime(selectedSlot()!.endTime) }}
+                </dd>
+              </div>
             </div>
           </dl>
 

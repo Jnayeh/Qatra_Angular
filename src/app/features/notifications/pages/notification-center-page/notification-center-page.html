@@ -1,114 +1,113 @@
-<div class="max-w-4xl mx-auto space-y-6">
-  <div class="flex items-center justify-between">
-    <div>
-      <h1 class="text-2xl font-bold text-gray-900">Notifications</h1>
-      <p class="text-sm text-gray-500 mt-1">Stay updated on your donations and emergency responses.</p>
+<div class="min-h-screen">
+  <div class="bg-gradient-to-br from-primary-700 via-primary-600 to-primary-500 text-white px-4 pt-8 pb-16 sm:px-6 sm:pt-10 sm:pb-20">
+    <div class="max-w-4xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div>
+        <h1 class="text-2xl sm:text-3xl font-bold">Notifications</h1>
+        <p class="text-primary-100 text-sm mt-1">Stay updated on your donations and emergency responses.</p>
+      </div>
+      @if (store.notifications().length > 0) {
+        <p-button severity="secondary" styleClass="p-button-outlined !border-white !text-white hover:!bg-white/10" (click)="store.markAllAsRead()">
+          <i class="pi pi-check-circle mr-1"></i> Mark All Read
+        </p-button>
+      }
     </div>
-    @if (store.notifications().length > 0) {
-      <p-button severity="secondary" styleClass="p-button-outlined" (click)="store.markAllAsRead()">
-        <i class="pi pi-check-circle mr-1"></i> Mark All Read
-      </p-button>
-    }
   </div>
 
-  @if (store.isLoading()) {
-    <div class="flex justify-center py-12">
-      <p-progressSpinner strokeWidth="4" styleClass="w-10 h-10" />
-    </div>
-  } @else if (store.notifications().length === 0) {
-    <app-empty-state icon="bell" title="No notifications" message="You're all caught up!" />
-  } @else {
-    <div #scrollContainer class="space-y-2 max-h-[75vh] overflow-y-auto pr-1" style="scroll-behavior: smooth;">
-      @for (n of store.notifications(); track n.id) {
-        @if (isEmergency(n); as isEmerg) {
-
-          <div class="bg-white rounded-xl border border-gray-200 p-5 !shadow-sm" [class.border-l-4]="n.status !== 'READ'" [class.border-red-500]="n.status !== 'READ'">
-            <div class="flex items-start gap-3">
-              <div class="w-10 h-10 rounded-xl bg-red-50 flex items-center justify-center shrink-0">
-                <i class="pi pi-exclamation-triangle text-red-500 text-lg"></i>
-              </div>
-              <div class="flex-1 min-w-0">
-                <div class="flex items-center justify-between gap-2">
-                  <p class="text-gray-900 font-semibold" [class.font-bold]="n.status !== 'READ'">{{ n.title }}</p>
-                  @if (getResponseStatus(n) === 'ACCEPTED') {
-                    <p-tag value="Confirmed" severity="success" />
-                  } @else if (getResponseStatus(n) === 'DECLINED') {
-                    <p-tag value="Declined" severity="danger" />
-                  } @else if (isExpired(n)) {
-                    <p-tag value="Expired" severity="secondary" />
-                  } @else {
-                    <app-status-badge [status]="n.status" />
-                  }
+  <div class="max-w-4xl mx-auto -mt-10 p-4 sm:px-6">
+    @if (store.isLoading()) {
+      <div class="flex justify-center py-12">
+        <p-progressSpinner strokeWidth="4" styleClass="w-10 h-10" />
+      </div>
+    } @else if (store.notifications().length === 0) {
+      <app-empty-state icon="bell" title="No notifications" message="You're all caught up!" />
+    } @else {
+      <div class="bg-white rounded-2xl border border-gray-200 shadow-md">
+        <div #scrollContainer class="max-h-[75vh] overflow-y-auto rounded-2xl" style="scroll-behavior: smooth;">
+          @for (n of store.notifications(); track n.id) {
+            @if (isEmergency(n); as isEmerg) {
+              <div class="flex items-start gap-3 p-4 border-b border-gray-100 last:border-b-0" [class.bg-primary-50/50]="n.status !== 'READ'">
+                <div class="w-10 h-10 rounded-xl bg-red-50 flex items-center justify-center shrink-0">
+                  <i class="pi pi-exclamation-triangle text-red-500 text-lg"></i>
                 </div>
-                <p class="text-sm text-gray-500 mt-1">{{ n.body }}</p>
-
-                @if (getData(n); as data) {
-                  <div class="flex flex-wrap items-center gap-2 mt-2">
-                    <p-tag [value]="data.bloodType" severity="danger" />
-                    <p-tag [value]="data.urgency" [severity]="urgencySeverity(data.urgency)" />
-                    @if (data.centerName) {
-                      <span class="text-xs text-gray-500">{{ data.centerName }}</span>
-                    }
-                    @if (data.distanceKm != null) {
-                      <span class="text-xs text-gray-400">{{ data.distanceKm | number:'1.1-1' }} km away</span>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center justify-between gap-2">
+                    <p class="text-gray-900 font-semibold" [class.font-bold]="n.status !== 'READ'">{{ n.title }}</p>
+                    @if (getResponseStatus(n) === 'ACCEPTED') {
+                      <p-tag value="Confirmed" severity="success" />
+                    } @else if (getResponseStatus(n) === 'DECLINED') {
+                      <p-tag value="Declined" severity="danger" />
+                    } @else if (isExpired(n)) {
+                      <p-tag value="Expired" severity="secondary" />
+                    } @else {
+                      <app-status-badge [status]="n.status" />
                     }
                   </div>
-                }
+                  <p class="text-sm text-gray-500 mt-1">{{ n.body }}</p>
 
-                <div class="flex items-center gap-2 mt-3">
-                  @if (getResponseStatus(n) !== 'ACCEPTED' && getResponseStatus(n) !== 'DECLINED' && !isExpired(n)) {
-                    <p-button label="Confirm" severity="success" size="small" icon="pi pi-check" (click)="openConfirmModal(n); $event.stopPropagation()" />
-                    <p-button label="Reject" severity="danger" size="small" styleClass="p-button-outlined" icon="pi pi-times" (click)="openRejectDialog(n); $event.stopPropagation()" />
+                  @if (getData(n); as data) {
+                    <div class="flex flex-wrap items-center gap-2 mt-2">
+                      <p-tag [value]="data.bloodType" severity="danger" />
+                      <p-tag [value]="data.urgency" [severity]="urgencySeverity(data.urgency)" />
+                      @if (data.centerName) {
+                        <span class="text-xs text-gray-500">{{ data.centerName }}</span>
+                      }
+                      @if (data.distanceKm != null) {
+                        <span class="text-xs text-gray-400">{{ data.distanceKm | number:'1.1-1' }} km away</span>
+                      }
+                    </div>
                   }
-                  <p-button label="View Details" severity="secondary" size="small" styleClass="p-button-text" icon="pi pi-eye" (click)="openDetailsModal(n); $event.stopPropagation()" />
-                  <span class="text-xs text-gray-400 ml-auto">{{ formatTime(n.createdAt) }}</span>
+
+                  <div class="flex items-center gap-2 mt-3">
+                    @if (getResponseStatus(n) !== 'ACCEPTED' && getResponseStatus(n) !== 'DECLINED' && !isExpired(n)) {
+                      <p-button label="Confirm" severity="success" size="small" icon="pi pi-check" (click)="openConfirmModal(n); $event.stopPropagation()" />
+                      <p-button label="Reject" severity="danger" size="small" styleClass="p-button-outlined" icon="pi pi-times" (click)="openRejectDialog(n); $event.stopPropagation()" />
+                    }
+                    <p-button label="View Details" severity="secondary" size="small" styleClass="p-button-text" icon="pi pi-eye" (click)="openDetailsModal(n); $event.stopPropagation()" />
+                    <span class="text-xs text-gray-400 ml-auto" [pTooltip]="formatDateTime(n.createdAt)" tooltipPosition="top">{{ formatRelativeTime(n.createdAt) }}</span>
+                  </div>
                 </div>
               </div>
-            </div>
-          </div>
-        } @else {
-
-          <div
-            class="bg-white rounded-xl border border-gray-200 p-5 cursor-pointer hover:shadow-md transition-all"
-            [class.border-l-4]="n.status !== 'READ'"
-            [class.border-primary-500]="n.status !== 'READ'"
-            (click)="store.markAsRead(n.id)"
-          >
-            <div class="flex items-start gap-3">
-              <i class="pi {{ notificationIcon(n.type) }} mt-1 text-xl"
-                 [class.text-primary-500]="n.status !== 'READ'"
-                 [class.text-gray-400]="n.status === 'READ'"></i>
-              <div class="flex-1 min-w-0">
-                <div class="flex items-center justify-between gap-2">
-                  <p class="text-gray-900 font-medium truncate"
-                     [class.font-bold]="n.status !== 'READ'">{{ n.title }}</p>
-                  <app-status-badge [status]="n.status" />
+            } @else {
+              <div
+                class="flex items-start gap-3 p-4 border-b border-gray-100 last:border-b-0 cursor-pointer transition-colors hover:bg-gray-50"
+                [class.bg-primary-50/50]="n.status !== 'READ'"
+                (click)="store.markAsRead(n.id)"
+              >
+                <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" [class.bg-primary-50]="n.status !== 'READ'" [class.bg-gray-100]="n.status === 'READ'">
+                  <i class="pi {{ notificationIcon(n.type) }} text-lg" [class.text-primary-500]="n.status !== 'READ'" [class.text-gray-400]="n.status === 'READ'"></i>
                 </div>
-                <p class="text-sm text-gray-500 mt-1 line-clamp-2">{{ n.body }}</p>
-                <p class="text-xs text-gray-400 mt-1">{{ formatTime(n.createdAt) }}</p>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center justify-between gap-2">
+                    <p class="text-gray-900 font-medium truncate"
+                       [class.font-bold]="n.status !== 'READ'">{{ n.title }}</p>
+                    <app-status-badge [status]="n.status" />
+                  </div>
+                  <p class="text-sm text-gray-500 mt-1 line-clamp-2">{{ n.body }}</p>
+                  <p class="text-xs text-gray-400 mt-1" [pTooltip]="formatDateTime(n.createdAt)" tooltipPosition="top">{{ formatRelativeTime(n.createdAt) }}</p>
+                </div>
               </div>
+            }
+          }
+
+          <div id="scroll-sentinel" class="h-1"></div>
+
+          @if (store.isLoadingMore()) {
+            <div class="flex justify-center py-4">
+              <p-progressSpinner strokeWidth="4" styleClass="w-8 h-8" />
             </div>
-          </div>
-        }
-      }
+          }
 
-      <div id="scroll-sentinel" class="h-1"></div>
-
-      @if (store.isLoadingMore()) {
-        <div class="flex justify-center py-4">
-          <p-progressSpinner strokeWidth="4" styleClass="w-8 h-8" />
+          @if (store.currentPage() >= store.totalPages() - 1 && store.notifications().length > 0) {
+            <p class="text-center text-sm text-gray-400 py-4">You've reached the end</p>
+          }
         </div>
-      }
-
-      @if (store.currentPage() >= store.totalPages() - 1 && store.notifications().length > 0) {
-        <p class="text-center text-sm text-gray-400 py-4">You've reached the end</p>
-      }
-    </div>
-  }
+      </div>
+    }
+  </div>
 </div>
 
 
-<p-dialog header="Confirm Emergency Response" [(visible)]="showConfirmModal" [modal]="true" [style]="{ width: '560px' }" [closable]="!isConfirming()">
+<p-dialog header="Confirm Emergency Response" [(visible)]="showConfirmModal" [modal]="true" [style]="{ width: '560px' }" [closable]="!isConfirming()" [draggable]="false">
   @if (bookingResult(); as result) {
     <div class="text-center py-6 space-y-4">
       <div class="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mx-auto">
@@ -142,7 +141,7 @@
           <div class="text-center py-6">
             <i class="pi pi-calendar-times text-3xl text-gray-300 mb-2 block"></i>
             <p class="text-sm text-gray-500">No available slots before expiration.</p>
-            <p class="text-xs text-gray-400 mt-1">You can still confirm — staff will reach out to schedule.</p>
+            <p class="text-xs text-gray-400 mt-1">You cannot confirm until a slot becomes available.</p>
           </div>
         } @else {
           <div>
@@ -175,10 +174,10 @@
     <ng-template #footer>
       <p-button label="Cancel" severity="secondary" styleClass="p-button-text" (click)="closeConfirmModal()" [disabled]="isConfirming()" />
       <p-button
-        [label]="selectedSlotId() ? 'Confirm & Book' : 'Confirm Without Slot'"
+        label="Confirm & Book"
         severity="success"
         [loading]="isConfirming()"
-        [disabled]="isConfirming()"
+        [disabled]="!selectedSlotId() || isConfirming()"
         (click)="confirmSlot()"
       />
     </ng-template>
@@ -270,10 +269,10 @@
     @if (activeNotification() && getResponseStatus(activeNotification()!) !== 'ACCEPTED' && getResponseStatus(activeNotification()!) !== 'DECLINED' && !isExpired(activeNotification()!)) {
       <p-button label="Reject" severity="danger" styleClass="p-button-outlined" (click)="showDetailsModal.set(false); openRejectDialog(activeNotification()!)" />
       <p-button
-        [label]="selectedSlotId() ? 'Confirm & Book' : 'Confirm Without Slot'"
+        label="Confirm & Book"
         severity="success"
         [loading]="isConfirming()"
-        [disabled]="isConfirming()"
+        [disabled]="!selectedSlotId() || isConfirming()"
         (click)="confirmSlot()"
       />
     } @else {

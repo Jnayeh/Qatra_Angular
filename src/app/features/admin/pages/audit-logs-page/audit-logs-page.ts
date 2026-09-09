@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TableModule } from 'primeng/table';
 import { Button } from 'primeng/button';
@@ -10,7 +10,7 @@ import { AdminService } from '@/app/features/admin/admin.service';
 import { LoadingSpinnerComponent } from '@/app/shared/components/loading-spinner/loading-spinner';
 import { EmptyStateComponent } from '@/app/shared/components/empty-state/empty-state';
 import { createPaginationState } from '@/app/shared/utils/pagination-utils';
-import { formatTimestamp, instantFromJs, jsDateFromInstant } from '@/app/shared/utils/date-utils';
+import { formatTimestamp, instantFromJs } from '@/app/shared/utils/date-utils';
 
 const AUDIT_ACTIONS = [
   { value: null, label: 'All Actions' },
@@ -64,24 +64,12 @@ export class AuditLogsPageComponent implements OnInit {
   protected readonly pagination = createPaginationState(20);
 
   protected selectedAction: string | null = null;
-  protected dateFrom: TemporalType.Instant | null = null;
-  protected dateTo: TemporalType.Instant | null = null;
+  protected readonly dateFromJs = signal<Date | null>(null);
+  protected readonly dateToJs = signal<Date | null>(null);
+  protected readonly dateFrom = computed(() => (this.dateFromJs() ? instantFromJs(this.dateFromJs()!) : null));
+  protected readonly dateTo = computed(() => (this.dateToJs() ? instantFromJs(this.dateToJs()!) : null));
 
   protected readonly formatTimestamp = formatTimestamp;
-
-  protected get dateFromJs(): Date | null {
-    return this.dateFrom ? jsDateFromInstant(this.dateFrom) : null;
-  }
-  protected set dateFromJs(value: Date | null) {
-    this.dateFrom = value ? instantFromJs(value) : null;
-  }
-
-  protected get dateToJs(): Date | null {
-    return this.dateTo ? jsDateFromInstant(this.dateTo) : null;
-  }
-  protected set dateToJs(value: Date | null) {
-    this.dateTo = value ? instantFromJs(value) : null;
-  }
 
   ngOnInit(): void {
     this.loadLogs();
@@ -97,11 +85,13 @@ export class AuditLogsPageComponent implements OnInit {
     if (this.selectedAction) {
       params['action'] = this.selectedAction;
     }
-    if (this.dateFrom) {
-      params['fromDate'] = this.dateFrom.toString();
+    const from = this.dateFrom();
+    if (from) {
+      params['fromDate'] = from.toString();
     }
-    if (this.dateTo) {
-      params['toDate'] = this.dateTo.toString();
+    const to = this.dateTo();
+    if (to) {
+      params['toDate'] = to.toString();
     }
 
     this.adminService.getAuditLogs(params).subscribe({
@@ -132,8 +122,8 @@ export class AuditLogsPageComponent implements OnInit {
 
   protected clearFilters(): void {
     this.selectedAction = null;
-    this.dateFrom = null;
-    this.dateTo = null;
+    this.dateFromJs.set(null);
+    this.dateToJs.set(null);
     this.pagination.setPage(0);
     this.loadLogs();
   }

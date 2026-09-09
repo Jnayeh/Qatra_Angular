@@ -64,6 +64,8 @@ export interface DonorProfile {
 export interface ImpactSummary {
   totalDonations: number;
   milestones: string[];
+  donationsByType: Record<string, number>;
+  monthlyDonations: Record<string, number>;
 }
 
 export interface HealthQuestionnaire {

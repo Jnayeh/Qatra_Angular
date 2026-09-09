@@ -1,4 +1,4 @@
-import { AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, inject, OnInit, signal, viewChild } from '@angular/core';
+import { AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, computed, inject, OnInit, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Button } from 'primeng/button';
 import { Chart, registerables } from 'chart.js';
@@ -26,6 +26,13 @@ export class AdminCenterOverviewComponent implements OnInit, AfterViewInit {
   protected readonly loading = signal(true);
   protected readonly hasCenter = signal(false);
   protected readonly metrics = signal<CenterMetrics | null>(null);
+
+  protected readonly barEmpty = computed(() => {
+    const series = this.metrics()?.appointmentsByDay ?? [];
+    return !series.some((d) => d.count > 0);
+  });
+
+  protected readonly pieEmpty = computed(() => (this.metrics()?.todayAppointments ?? 0) === 0);
 
   readonly barCanvas = viewChild<ElementRef<HTMLCanvasElement>>('barChart');
   readonly pieCanvas = viewChild<ElementRef<HTMLCanvasElement>>('pieChart');
@@ -72,10 +79,11 @@ export class AdminCenterOverviewComponent implements OnInit, AfterViewInit {
     if (barCtx) {
       const series = data.appointmentsByDay ?? [];
       const values = series.map((d) => d.count);
+      const hasValues = values.some((v) => v > 0);
       const top = values.length ? Math.max(...values) : 0;
       const yScale = yAxisMax(top);
       this.barChart?.destroy();
-      if (series.length) {
+      if (hasValues) {
         this.barChart = new Chart(barCtx, {
           type: 'bar',
           data: {

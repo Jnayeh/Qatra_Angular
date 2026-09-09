@@ -44,6 +44,19 @@ export function formatTimestamp(iso: string): string {
   });
 }
 
+export function formatRelativeTime(iso: string, now: TemporalType.Instant = nowUTC()): string {
+  const duration = Temporal.Instant.from(iso)
+    .since(now)
+    .round({ largestUnit: 'year', relativeTo: Temporal.Now.zonedDateTimeISO() });
+  const unit =
+    (['years', 'months', 'weeks', 'days', 'hours', 'minutes', 'seconds'] as const).find(
+      (u) => duration[u] !== 0,
+    ) ?? 'seconds';
+  const value = duration[unit] as number;
+  const singular = unit.replace(/s$/, '') as Intl.RelativeTimeFormatUnit;
+  return new Intl.RelativeTimeFormat('en', { numeric: 'auto' }).format(value, singular);
+}
+
 export function formatTime(hhmm: string): string {
   const [h, m] = hhmm.split(':').map(Number);
   return Temporal.PlainTime.from({ hour: h, minute: m }).toLocaleString('en-US', {

@@ -5,7 +5,7 @@ import { DatePicker } from 'primeng/datepicker';
 import { Dialog } from 'primeng/dialog';
 import { InputText } from 'primeng/inputtext';
 import { Tooltip } from 'primeng/tooltip';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { AppointmentService } from '@/app/features/appointment/appointment.service';
 import { CenterStore } from '@/app/features/center/center.store';
 import { CenterDetailPageComponent } from '@/app/features/center/pages/center-detail-page/center-detail-page';
@@ -46,9 +46,11 @@ export class AppointmentBookingPageComponent implements OnInit {
   protected readonly centerStore = inject(CenterStore);
   private readonly appointmentService = inject(AppointmentService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
   private readonly donorStore = inject(DonorStore);
 
   protected readonly step = signal(1);
+  protected readonly lockedCenterId = signal(0);
   protected readonly searchControl = new FormControl('');
   protected readonly centersPage = signal(0);
   protected readonly selectedCenter = signal<CenterSummary | null>(null);
@@ -59,12 +61,20 @@ export class AppointmentBookingPageComponent implements OnInit {
   protected readonly isBooking = signal(false);
   protected readonly bookingError = signal('');
   protected readonly lastQrCode = signal('');
+  protected readonly slotsLoading = signal(false);
+
+  private readonly pendingRestore = signal<{ centerId: number; date: TemporalType.PlainDate | null; slotId: number | null } | null>(null);
+  private readonly restoreSlotId = signal<number | null>(null);
 
   protected readonly formatDate = formatDate;
   protected readonly formatTime = formatTime;
 
   protected readonly steps = ['Center', 'Date & Time', 'Confirm'];
   protected readonly minDate = jsDateFromPlainDate(todayUTC());
+
+  protected readonly selectedDateJs = computed(() =>
+    this.selectedDate() ? jsDateFromPlainDate(this.selectedDate()!) : null,
+  );
 
   protected readonly dayKeys = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'] as const;
 
@@ -74,6 +84,62 @@ export class AppointmentBookingPageComponent implements OnInit {
   constructor() {
     effect(() => {
       this.disabledDateList.set(this.buildDisabledDates(this.centerDetail()));
+    });
+
+    effect(() => {
+      if (this.slotsLoading() && !this.centerStore.isLoading()) {
+        this.slotsLoading.set(false);
+      }
+    });
+
+    effect(() => {
+      this.selectedCenter();
+      this.selectedDate();
+      this.selectedSlot();
+      this.step();
+      if (this.pendingRestore()) return;
+      this.syncQueryParams();
+    });
+
+    effect(() => {
+      const pending = this.pendingRestore();
+      const detail = this.centerStore.selectedCenter();
+      if (!pending || !detail || detail.id !== pending.centerId) return;
+
+      this.pendingRestore.set(null);
+      this.selectedCenter.set({
+        id: detail.id,
+        name: detail.name,
+        latitude: detail.latitude,
+        longitude: detail.longitude,
+        city: detail.city,
+        country: detail.country,
+        facilityType: detail.facilityType,
+        status: detail.status,
+      });
+      this.selectedDate.set(pending.date);
+      this.selectedSlot.set(null);
+
+      if (pending.date) {
+        this.centerStore.loadSlots({ centerId: detail.id, params: { date: pending.date.toString() } });
+        if (pending.slotId) this.restoreSlotId.set(pending.slotId);
+      }
+      this.syncQueryParams();
+    });
+
+    effect(() => {
+      const slotId = this.restoreSlotId();
+      if (slotId === null) return;
+      const match = this.centerStore.slots().find((s) => s.id === slotId);
+      if (match) {
+        this.selectedSlot.set(match);
+        this.step.set(3);
+      } else {
+        this.selectedSlot.set(null);
+        if (this.step() === 3) this.step.set(2);
+      }
+      this.restoreSlotId.set(null);
+      this.syncQueryParams();
     });
   }
 
@@ -93,7 +159,51 @@ export class AppointmentBookingPageComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.loadCentersPage(0);
+    const params = this.route.snapshot.queryParamMap;
+
+    let date: TemporalType.PlainDate | null = null;
+    const dateParam = params.get('date');
+    if (dateParam) {
+      try {
+        date = Temporal.PlainDate.from(dateParam);
+      } catch {
+        date = null;
+      }
+    }
+    const slotParam = Number(params.get('slot'));
+    const slotId = date && Number.isInteger(slotParam) && slotParam > 0 ? slotParam : null;
+
+    const centerId = Number(params.get('center'));
+    const isFixedCenter = params.get('fixedCenter') === 'true' && Number.isInteger(centerId) && centerId > 0;
+
+    if (isFixedCenter) {
+      this.lockedCenterId.set(centerId);
+      this.step.set(date ? (slotId ? 3 : 2) : 2);
+      this.pendingRestore.set({ centerId, date, slotId });
+      this.centerStore.loadCenter(centerId);
+      return;
+    }
+
+    const search = params.get('search');
+    if (search) this.searchControl.setValue(search);
+
+    let page = 0;
+    const pageParam = params.get('page');
+    if (pageParam && /^\d+$/.test(pageParam)) page = parseInt(pageParam, 10);
+    this.centersPage.set(page);
+
+    if (Number.isInteger(centerId) && centerId > 0) {
+      if (date) {
+        this.step.set(slotId ? 3 : 2);
+      } else {
+        this.step.set(2);
+      }
+
+      this.pendingRestore.set({ centerId, date, slotId });
+      this.centerStore.loadCenter(centerId);
+    }
+
+    this.loadCentersPage(page);
   }
 
   protected loadCentersPage(page: number): void {
@@ -136,6 +246,7 @@ export class AppointmentBookingPageComponent implements OnInit {
     this.selectedSlot.set(null);
     const center = this.selectedCenter();
     if (date && center) {
+      this.slotsLoading.set(true);
       this.centerStore.loadSlots({ centerId: center.id, params: { date: plainDateFromJs(date).toString() } });
     }
   }
@@ -162,7 +273,41 @@ export class AppointmentBookingPageComponent implements OnInit {
   }
 
   protected goToStep(target: number): void {
-    if (target < this.step()) this.step.set(target);
+    if (this.lockedCenterId() && target <= 1) {
+      const center = this.selectedCenter();
+      if (center) {
+        this.router.navigate([
+          this.router.url.startsWith('/center-management') ? `/center-management/${center.id}` : `/donor/centers/${center.id}`,
+        ]);
+      }
+      return;
+    }
+    if (target < this.step()) {
+      this.step.set(target);
+    }
+  }
+
+  protected goForward(target: number): void {
+    this.step.set(target);
+  }
+
+  private syncQueryParams(): void {
+    if (this.pendingRestore()) return;
+    const center = this.selectedCenter();
+    const date = this.selectedDate();
+    const slot = this.selectedSlot();
+    this.router.navigate([], {
+      queryParams: {
+        center: center ? String(center.id) : null,
+        date: date ? date.toString() : null,
+        slot: slot ? String(slot.id) : null,
+        step: String(this.step()),
+        search: this.searchControl.value?.trim() || null,
+        page: this.centersPage() > 0 ? String(this.centersPage()) : null,
+      },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
   }
 
   protected confirmBooking(): void {

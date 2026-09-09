@@ -1,80 +1,156 @@
-<div class="max-w-4xl mx-auto space-y-6">
+<div class="min-h-screen">
   @if (store.isLoading()) {
     <app-loading-spinner />
   } @else if (store.selectedCenter(); as c) {
-    <div class="flex items-center justify-between">
-      <div>
-        <h1 class="text-2xl font-bold text-gray-900">{{ c.name }}</h1>
-        <p class="text-sm text-gray-500 mt-1">{{ c.address }}, {{ c.city }}, {{ c.country }}</p>
+    @if (isPage()) {
+      <div class="bg-gradient-to-br from-primary-700 via-primary-600 to-primary-500 text-white px-4 pt-8 pb-16 sm:px-6 sm:pt-10 sm:pb-20">
+        <div class="max-w-4xl mx-auto">
+          <div class="flex items-center justify-between gap-4 flex-wrap">
+            <div>
+              <h1 class="text-2xl sm:text-3xl font-bold">{{ c.name }}</h1>
+              <p class="text-primary-100 text-sm mt-1">{{ c.address }}, {{ c.city }}, {{ c.country }}</p>
+            </div>
+            <div class="flex gap-2 shrink-0">
+              @if (showActions() && showBookButton()) {
+                <p-button label="Book Appointment" severity="primary" [routerLink]="'/donor/book'" [queryParams]="{ center: c.id, step: 2, fixedCenter: true }"></p-button>
+              }
+              @if (showActions() && isAdmin()) {
+                <p-button label="Manage Center" severity="secondary" styleClass="p-button-outlined" [routerLink]="centerPrefix() + '/' + c.id + '/manage'"></p-button>
+              }
+            </div>
+          </div>
+        </div>
       </div>
-      <app-status-badge [status]="c.status" />
-    </div>
+    }
 
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-      <div class="bg-white rounded-xl border border-gray-200 p-5">
-        <div class="text-center py-4">
-          <i class="pi pi-phone text-3xl text-primary-500 mb-2"></i>
-          <p class="text-sm text-gray-500">{{ c.phone }}</p>
+    <div class="max-w-4xl mx-auto p-4 sm:px-6 space-y-6" [class.-mt-10]="isPage()">
+      @if (!isPage()) {
+        <div class="flex items-center justify-between gap-4">
+          <div>
+            <h1 class="text-2xl font-bold text-gray-900">{{ c.name }}</h1>
+            <p class="text-sm text-gray-500 mt-1">{{ c.address }}, {{ c.city }}, {{ c.country }}</p>
+          </div>
+          <div class="flex gap-2 shrink-0">
+            @if (showActions() && showBookButton()) {
+              <p-button label="Book Appointment" severity="primary" [routerLink]="centerPrefix() + '/' + c.id + '/book'"></p-button>
+            }
+            @if (showActions() && isAdmin()) {
+              <p-button label="Manage Center" severity="secondary" styleClass="p-button-outlined" [routerLink]="centerPrefix() + '/' + c.id + '/manage'"></p-button>
+            }
+          </div>
         </div>
-      </div>
-      <div class="bg-white rounded-xl border border-gray-200 p-5">
-        <div class="text-center py-4">
-          <i class="pi pi-envelope text-3xl text-primary-500 mb-2"></i>
-          <p class="text-sm text-gray-500">{{ c.email }}</p>
-        </div>
-      </div>
-      <div class="bg-white rounded-xl border border-gray-200 p-5">
-        <div class="text-center py-4">
-          <i class="pi pi-clock text-3xl text-primary-500 mb-2"></i>
-          <p class="text-sm text-gray-500">{{ c.status === 'ACTIVE' ? 'Active' : c.status }}</p>
-        </div>
-      </div>
-    </div>
+      }
 
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-      <div class="bg-white rounded-xl border border-gray-200">
+      <div class="bg-white rounded-2xl border border-gray-200 shadow-md">
         <div class="px-5 py-4 border-b border-gray-100">
-          <h3 class="text-lg font-semibold text-gray-900">Operating Hours</h3>
+          <h3 class="text-lg font-semibold text-gray-900">Contact Information</h3>
         </div>
         <div class="p-5">
-          <div class="space-y-2">
-            @for (day of days; track day.key) {
-              <div class="flex items-center justify-between py-1">
-                <span class="text-gray-500 w-24">{{ day.label }}</span>
-                @if (c.operatingHours[day.key]; as schedule) {
-                  <span class="text-gray-900 font-medium">{{ schedule.opens }} – {{ schedule.closes }}</span>
-                } @else {
-                  <span class="text-gray-400">Closed</span>
-                }
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div class="flex items-center gap-3 rounded-xl bg-gray-50 border border-gray-100 p-3">
+              <div class="w-9 h-9 rounded-lg bg-white border border-gray-200 flex items-center justify-center shrink-0">
+                <i class="pi pi-phone text-primary-500"></i>
+              </div>
+              <div class="min-w-0">
+                <p class="text-xs text-gray-500">Phone</p>
+                <p class="text-sm font-medium text-gray-900 truncate">{{ c.phone }}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-3 rounded-xl bg-gray-50 border border-gray-100 p-3">
+              <div class="w-9 h-9 rounded-lg bg-white border border-gray-200 flex items-center justify-center shrink-0">
+                <i class="pi pi-envelope text-primary-500"></i>
+              </div>
+              <div class="min-w-0">
+                <p class="text-xs text-gray-500">Email</p>
+                <p class="text-sm font-medium text-gray-900 truncate">{{ c.email }}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-3 rounded-xl bg-gray-50 border border-gray-100 p-3">
+              <div class="w-9 h-9 rounded-lg bg-white border border-gray-200 flex items-center justify-center shrink-0">
+                <i class="pi pi-building text-primary-500"></i>
+              </div>
+              <div class="min-w-0">
+                <p class="text-xs text-gray-500">Facility Type</p>
+                <p class="text-sm font-medium text-gray-900 truncate">{{ facilityTypeLabel(c.facilityType) }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-gray-200 shadow-md">
+        <div class="px-5 py-4 border-b border-gray-100">
+          <h3 class="text-lg font-semibold text-gray-900">Capacity &amp; Scheduling</h3>
+        </div>
+        <div class="p-5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+            <div class="flex items-center gap-3 rounded-xl bg-gray-50 border border-gray-100 p-3">
+              <div class="w-9 h-9 rounded-lg bg-white border border-gray-200 flex items-center justify-center shrink-0">
+                <i class="pi pi-users text-primary-500"></i>
+              </div>
+              <div class="min-w-0">
+                <p class="text-xs text-gray-500">Total Capacity</p>
+                <p class="font-semibold text-gray-900">{{ c.totalCapacity }}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-3 rounded-xl bg-gray-50 border border-gray-100 p-3">
+              <div class="w-9 h-9 rounded-lg bg-white border border-gray-200 flex items-center justify-center shrink-0">
+                <i class="pi pi-user text-primary-500"></i>
+              </div>
+              <div class="min-w-0">
+                <p class="text-xs text-gray-500">Max Regular</p>
+                <p class="font-semibold text-gray-900">{{ c.maxRegular }}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-3 rounded-xl bg-gray-50 border border-gray-100 p-3">
+              <div class="w-9 h-9 rounded-lg bg-white border border-gray-200 flex items-center justify-center shrink-0">
+                <i class="pi pi-clock text-primary-500"></i>
+              </div>
+              <div class="min-w-0">
+                <p class="text-xs text-gray-500">Slot Period</p>
+                <p class="font-semibold text-gray-900">{{ c.slotPeriod }} min</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-white rounded-2xl border border-gray-200 shadow-md">
+          <div class="px-5 py-4 border-b border-gray-100">
+            <h3 class="text-lg font-semibold text-gray-900">Operating Hours</h3>
+          </div>
+          <div class="p-5">
+            <div class="space-y-2">
+              @for (day of days; track day.key) {
+                <div class="flex items-center justify-between py-1">
+                  <span class="text-gray-500 w-24">{{ day.label }}</span>
+                  @if (c.operatingHours[day.key]; as schedule) {
+                    <span class="text-gray-900 font-medium">{{ schedule.opens }} – {{ schedule.closes }}</span>
+                  } @else {
+                    <span class="text-gray-400">Closed</span>
+                  }
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-gray-200 shadow-md">
+          <div class="px-5 py-4 border-b border-gray-100">
+            <h3 class="text-lg font-semibold text-gray-900">Location</h3>
+          </div>
+          <div class="p-5">
+            @defer (on viewport) {
+              <div #mapDetail class="w-full h-64 rounded-md"></div>
+            } @placeholder {
+              <div class="flex items-center justify-center h-64 bg-gray-50 rounded-md">
+                <p class="text-sm text-gray-400">Loading map...</p>
               </div>
             }
           </div>
         </div>
       </div>
-
-      <div class="bg-white rounded-xl border border-gray-200">
-        <div class="px-5 py-4 border-b border-gray-100">
-          <h3 class="text-lg font-semibold text-gray-900">Location</h3>
-        </div>
-        <div class="p-5">
-          @defer (on viewport) {
-            <div #mapDetail class="w-full h-64 rounded-md"></div>
-          } @placeholder {
-            <div class="flex items-center justify-center h-64 bg-gray-50 rounded-md">
-              <p class="text-sm text-gray-400">Loading map...</p>
-            </div>
-          }
-        </div>
-      </div>
-    </div>
-
-    <div class="flex gap-2">
-      @if (showBookButton()) {
-        <p-button label="Book Appointment" severity="primary" [routerLink]="centerPrefix() + '/' + c.id + '/book'"></p-button>
-      }
-      @if (!isDonor()) {
-        <p-button label="Manage Center" severity="secondary" styleClass="p-button-outlined" [routerLink]="centerPrefix() + '/' + c.id + '/manage'"></p-button>
-      }
     </div>
   }
 </div>

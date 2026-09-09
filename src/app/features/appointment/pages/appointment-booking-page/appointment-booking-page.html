@@ -16,7 +16,7 @@
       <button
         type="button"
         class="flex items-center gap-2 shrink-0"
-        [disabled]="i + 1 > step()"
+        [disabled]="(lockedCenterId() && i === 0) || i + 1 > step()"
         (click)="goToStep(i + 1)"
       >
         <span
@@ -40,7 +40,7 @@
 
   <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
     <div class="lg:col-span-2 space-y-4">
-      @if (step() === 1) {
+      @if (step() === 1 && !lockedCenterId()) {
         <div class="bg-white rounded-2xl border border-gray-200 shadow-md">
           <div class="px-5 py-4 border-b border-gray-100">
             <h3 class="text-lg font-semibold text-gray-900">Select a Donation Center</h3>
@@ -124,11 +124,13 @@
               <div class="lg:col-span-2">
                 <label class="text-sm font-medium text-gray-700 mb-2 block">Date</label>
                 <p-datepicker
+                  [ngModel]="selectedDateJs()"
                   (onSelect)="onDateChange($event)"
                   [minDate]="minDate"
                   [disabledDates]="disabledDates()"
                   [showIcon]="true"
                   inline
+                  name="booking-date"
                   styleClass="w-full"
                 />
               </div>
@@ -137,7 +139,7 @@
                 <div class="grid grid-cols-2 md:grid-cols-1 overflow-y-auto max-h-72 space-y-2 pr-1 -mr-1">
                   @if (!selectedDate()) {
                     <app-empty-state icon="calendar-times" title="Choose a date" message="Pick a date to see available time slots." />
-                  } @else if (centerStore.isLoading()) {
+                  } @else if (centerStore.isLoading() || slotsLoading()) {
                     <app-loading-spinner />
                   } @else if (availableSlots().length === 0) {
                     <app-empty-state icon="calendar-times" title="No slots available" message="Try a different date." />
@@ -163,7 +165,7 @@
             @if (selectedSlot()) {
               <div class="flex flex-col sm:flex-row gap-2 justify-between mt-6">
                 <p-button label="Back" severity="secondary" [outlined]="true" icon="pi pi-arrow-left" (onClick)="goToStep(1)" />
-                <p-button label="Continue" icon="pi pi-arrow-right" iconPos="right" (onClick)="step.set(3)" />
+                <p-button label="Continue" icon="pi pi-arrow-right" iconPos="right" (onClick)="goForward(3)" />
               </div>
             }
           </div>
@@ -220,7 +222,7 @@
             }
 
             <div class="flex flex-col sm:flex-row gap-2 mt-6">
-              <p-button label="Back" severity="secondary" [outlined]="true" (onClick)="step.set(2)" />
+              <p-button label="Back" severity="secondary" [outlined]="true" (onClick)="goToStep(2)" />
               <p-button
                 label="Confirm Booking"
                 icon="pi pi-check"
