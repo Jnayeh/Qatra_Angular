@@ -29,8 +29,11 @@ export interface CenterMetrics {
   todayEmergencies: number;
   weekEmergencies: number;
   monthEmergencies: number;
+  totalAccepted: number;
+  totalDeclined: number;
   totalDonorResponses: number;
-  responseRate30d: number;
+  accepted30d: number;
+  declined30d: number;
   totalMlCollected: number;
   activeEmergencies: number;
   appointmentsByDay: DayCount[];

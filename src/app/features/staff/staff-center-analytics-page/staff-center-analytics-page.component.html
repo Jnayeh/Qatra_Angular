@@ -34,18 +34,6 @@
 
       <div class="rounded-2xl bg-white shadow-sm p-6 border border-gray-100">
         <div class="flex items-center gap-3">
-          <div class="w-12 h-12 rounded-xl bg-green-50 flex items-center justify-center shrink-0">
-            <i class="pi pi-chart-line text-green-500 text-xl"></i>
-          </div>
-          <div class="min-w-0">
-            <p class="text-2xl font-bold text-gray-900">{{ m.responseRate30d }}%</p>
-            <p class="text-sm text-gray-500">Response Rate</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="rounded-2xl bg-white shadow-sm p-6 border border-gray-100">
-        <div class="flex items-center gap-3">
           <div class="w-12 h-12 rounded-xl bg-purple-50 flex items-center justify-center shrink-0">
             <svg class="w-5 h-5 text-purple-500" viewBox="0 0 48 48" fill="none"><path d="M24 6C24 6 10 20.5 10 30a14 14 0 0 0 28 0C38 20.5 24 6 24 6Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M17 32a7 7 0 0 0 5 6.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
           </div>
@@ -73,6 +61,25 @@
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 text-center">
         <p class="text-lg font-bold text-gray-900">{{ m.fulfilledEmergencies }}</p>
         <p class="text-xs text-gray-500">Fulfilled Emergencies</p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 text-center">
+        <p class="text-lg font-bold text-green-600">{{ m.accepted30d }}</p>
+        <p class="text-xs text-gray-500">Accepted (30d)</p>
+      </div>
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 text-center">
+        <p class="text-lg font-bold text-red-600">{{ m.declined30d }}</p>
+        <p class="text-xs text-gray-500">Declined (30d)</p>
+      </div>
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 text-center">
+        <p class="text-lg font-bold text-gray-900">{{ m.totalAccepted }}</p>
+        <p class="text-xs text-gray-500">Total Accepted</p>
+      </div>
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 text-center">
+        <p class="text-lg font-bold text-gray-900">{{ m.totalDeclined }}</p>
+        <p class="text-xs text-gray-500">Total Declined</p>
       </div>
     </div>
 
