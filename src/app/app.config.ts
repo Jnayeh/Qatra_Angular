@@ -7,6 +7,7 @@ import Aura from '@primeng/themes/aura';
 import { definePreset } from '@primeng/themes';
 import { authInterceptor } from '@/app/core/auth/auth.interceptor';
 import { errorHandlerInterceptor } from '@/app/core/http/error-handler.interceptor';
+import { timezoneInterceptor } from '@/app/core/http/timezone.interceptor';
 
 import { routes } from '@/app/app.routes';
 
@@ -33,7 +34,7 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     provideZoneChangeDetection({ eventCoalescing: true }),
     provideRouter(routes),
-    provideHttpClient(withInterceptors([authInterceptor, errorHandlerInterceptor])),
+    provideHttpClient(withInterceptors([timezoneInterceptor, authInterceptor, errorHandlerInterceptor])),
     provideAnimationsAsync(),
     providePrimeNG({
       theme: {
