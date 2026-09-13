@@ -5,12 +5,13 @@ import { TableModule } from 'primeng/table';
 import { AdminService } from '@/app/features/admin/admin.service';
 import { LoadingSpinnerComponent } from '@/app/shared/components/loading-spinner/loading-spinner';
 import { EmptyStateComponent } from '@/app/shared/components/empty-state/empty-state';
+import { PaginatorComponent } from '@/app/shared/components/paginator/paginator';
 import type { AuditLogEntry } from '@/app/shared/models/analytics.model';
 
 @Component({
   selector: 'app-staff-activity-log-page',
   standalone: true,
-  imports: [Button, TableModule, LoadingSpinnerComponent, EmptyStateComponent],
+  imports: [Button, TableModule, LoadingSpinnerComponent, EmptyStateComponent, PaginatorComponent],
   templateUrl: './staff-activity-log-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -43,17 +44,8 @@ export class StaffActivityLogPageComponent implements OnInit {
     });
   }
 
-  protected nextPage(): void {
-    if (this.page() < this.totalPages() - 1) {
-      this.page.update((p) => p + 1);
-      this.loadLogs();
-    }
-  }
-
-  protected prevPage(): void {
-    if (this.page() > 0) {
-      this.page.update((p) => p - 1);
-      this.loadLogs();
-    }
+  protected onPage(page: number): void {
+    this.page.set(page);
+    this.loadLogs();
   }
 }

@@ -142,7 +142,7 @@
           <div class="flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between">
             <p class="text-sm text-gray-600">This blood type urgently matches your profile.</p>
             <div class="flex flex-col sm:flex-row gap-2">
-              <p-button label="I'm Willing" severity="primary" icon="pi pi-check" [loading]="isResponding()" [disabled]="isResponding()" (onClick)="accept()"></p-button>
+              <p-button label="I'm Willing" severity="primary" icon="pi pi-check" (onClick)="openAcceptDialog()"></p-button>
               <p-button label="Decline" severity="danger" styleClass="p-button-outlined" icon="pi pi-times" [loading]="isResponding()" [disabled]="isResponding()" (onClick)="openDeclineDialog()"></p-button>
             </div>
           </div>
@@ -163,5 +163,68 @@
   <ng-template #footer>
     <p-button label="Go Back" severity="secondary" styleClass="p-button-text" (click)="showDeclineDialog.set(false)" [disabled]="isResponding()" />
     <p-button label="Yes, Decline" severity="danger" [loading]="isResponding()" [disabled]="isResponding()" (click)="confirmDecline()" />
+  </ng-template>
+</p-dialog>
+
+<p-dialog header="Confirm Emergency Response" [(visible)]="showAcceptDialog" [modal]="true" [style]="{ width: '560px' }" [closable]="!isResponding()" [draggable]="false">
+  @if (store.selectedEmergency(); as e) {
+    <div class="space-y-4">
+      <div class="p-3 rounded-xl bg-red-50 border border-red-100">
+        <div class="flex items-center gap-2 mb-1">
+          <p-tag [value]="e.bloodType" severity="danger" />
+          <p-tag [value]="e.urgency" [severity]="urgencySeverity(e.urgency)" />
+        </div>
+        @if (e.centerName) {
+          <p class="text-sm text-gray-600">{{ e.centerName }}</p>
+        }
+        <p class="text-xs text-gray-400 mt-1">Expires: {{ formatDateTime(e.expiresAt) }}</p>
+      </div>
+
+      @if (isLoadingSlots()) {
+        <app-loading-spinner size="w-8 h-8" />
+      } @else if (availableSlots().length === 0) {
+        <div class="text-center py-6">
+          <i class="pi pi-calendar-times text-3xl text-gray-300 mb-2 block"></i>
+          <p class="text-sm text-gray-500">No available slots before expiration.</p>
+          <p class="text-xs text-gray-400 mt-1">You cannot confirm until a slot becomes available.</p>
+        </div>
+      } @else {
+        <div>
+          <p class="text-sm font-medium text-gray-700 mb-2">Available Slots</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-48 overflow-y-auto">
+            @for (slot of availableSlots(); track slot.id) {
+              <button
+                type="button"
+                class="flex items-center justify-between p-3 rounded-xl border text-left transition-all"
+                [class.border-green-500]="selectedSlotId() === slot.id"
+                [class.bg-green-50]="selectedSlotId() === slot.id"
+                [class.border-gray-200]="selectedSlotId() !== slot.id"
+                [class.hover:border-gray-300]="selectedSlotId() !== slot.id"
+                (click)="selectSlot(slot.id)"
+              >
+                <div>
+                  <p class="text-sm font-medium text-gray-900">{{ formatTime(slot.startTime) }} – {{ formatTime(slot.endTime) }}</p>
+                  <p class="text-xs text-gray-500">{{ slot.date }}</p>
+                </div>
+                @if (selectedSlotId() === slot.id) {
+                  <i class="pi pi-check-circle text-green-600"></i>
+                }
+              </button>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  <ng-template #footer>
+    <p-button label="Cancel" severity="secondary" styleClass="p-button-text" (click)="showAcceptDialog.set(false)" [disabled]="isResponding()" />
+    <p-button
+      label="Confirm & Book"
+      severity="success"
+      [loading]="isResponding()"
+      [disabled]="!selectedSlotId() || isResponding()"
+      (click)="accept()"
+    />
   </ng-template>
 </p-dialog>

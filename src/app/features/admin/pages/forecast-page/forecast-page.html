@@ -14,17 +14,47 @@
           placeholder="All"
           optionLabel="label"
           optionValue="value"
-          styleClass="w-48"
+          styleClass="w-44"
           [showClear]="true"
         />
       </div>
       <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Center</label>
+        <p-select
+          [options]="centers()"
+          [(ngModel)]="filterCenterId"
+          placeholder="All Centers"
+          optionLabel="name"
+          optionValue="id"
+          styleClass="w-52"
+          [showClear]="true"
+          filter
+          filterMode="contains"
+        />
+      </div>
+      <div>
         <label class="block text-sm font-medium text-gray-700 mb-1">Year</label>
-        <p-inputNumber [(ngModel)]="filterYear" [min]="2024" [max]="2030" placeholder="Year" styleClass="w-32" />
+        <p-select
+          [options]="years"
+          [(ngModel)]="filterYear"
+          placeholder="All Years"
+          optionLabel="label"
+          optionValue="value"
+          styleClass="w-32"
+          [showClear]="true"
+        />
       </div>
       <div>
         <label class="block text-sm font-medium text-gray-700 mb-1">Month</label>
-        <p-inputNumber [(ngModel)]="filterMonth" [min]="1" [max]="12" placeholder="Month" styleClass="w-32" />
+        <p-select
+          [options]="months"
+          [(ngModel)]="filterMonth"
+          placeholder="All Months"
+          optionLabel="label"
+          optionValue="value"
+          styleClass="w-44"
+          [showClear]="true"
+        />
       </div>
       <button class="px-4 py-2 bg-red-600 text-white rounded-lg text-sm font-medium hover:bg-red-700 transition-colors" (click)="loadForecasts()">
         Search
@@ -45,7 +75,7 @@
         </div>
         <div class="p-5">
           @if (forecasts().length) {
-            <canvas #demandChart></canvas>
+            <canvas #demandChart class="h-72 w-full"></canvas>
           } @else {
             <div class="text-center py-8 text-gray-400">
               <i class="pi pi-chart-bar text-3xl mb-2"></i>
@@ -55,7 +85,7 @@
         </div>
       </div>
 
-      <div class="bg-white rounded-xl border border-gray-200 shadow-sm">
+      <div class="bg-white rounded-xl border border-gray-200 shadow-sm max-h-72 overflow-y-auto">
         <div class="px-5 py-4 border-b border-gray-100">
           <h3 class="text-lg font-semibold text-gray-900">Forecast Summary</h3>
         </div>

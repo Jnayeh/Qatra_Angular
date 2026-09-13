@@ -12,8 +12,6 @@ import { StatusBadgeComponent } from '@/app/shared/components/status-badge/statu
 import { NotificationStore } from '@/app/features/notifications/notification.store';
 import { EmergencyService } from '@/app/features/emergency/emergency.service';
 import { CenterService } from '@/app/features/center/center.service';
-import { AppointmentService } from '@/app/features/appointment/appointment.service';
-import { DonorStore } from '@/app/features/donor/donor.store';
 import type { Notification } from '@/app/shared/models/notification.model';
 import type { EmergencyNotificationSummary, EmergencyDetail } from '@/app/shared/models/emergency.model';
 import type { Slot } from '@/app/shared/models/center.model';
@@ -30,8 +28,6 @@ export class NotificationCenterPageComponent implements OnInit, AfterViewInit, O
   protected readonly store = inject(NotificationStore);
   private readonly emergencyService = inject(EmergencyService);
   private readonly centerService = inject(CenterService);
-  private readonly appointmentService = inject(AppointmentService);
-  private readonly donorStore = inject(DonorStore);
   private readonly scrollContainer = viewChild<ElementRef<HTMLDivElement>>('scrollContainer');
   private observer: IntersectionObserver | null = null;
   private sentinelEl: HTMLElement | null = null;
@@ -47,7 +43,7 @@ export class NotificationCenterPageComponent implements OnInit, AfterViewInit, O
   protected readonly activeEmergency = signal<EmergencyDetail | null>(null);
   protected readonly activeNotification = signal<Notification | null>(null);
   protected readonly rejectReason = signal('');
-  protected readonly bookingResult = signal<{ appointmentId: number; qrCode: string } | null>(null);
+  protected readonly booked = signal(false);
   private readonly responseStatuses = new Map<number, 'ACCEPTED' | 'DECLINED'>();
 
   protected readonly emergencyData = computed(() => {
@@ -127,7 +123,7 @@ export class NotificationCenterPageComponent implements OnInit, AfterViewInit, O
 
     this.activeNotification.set(n);
     this.selectedSlotId.set(null);
-    this.bookingResult.set(null);
+    this.booked.set(false);
     this.showConfirmModal.set(true);
     this.loadEmergencyDetail(data.emergencyId);
     this.loadSlots(data.emergencyId);
@@ -160,8 +156,7 @@ export class NotificationCenterPageComponent implements OnInit, AfterViewInit, O
             const available = slotRes.data.filter((s) => {
               if (s.isBlocked || s.bookedCount >= s.maxBookings) return false;
               const start = Temporal.PlainDateTime.from(`${s.date}T${s.startTime}`);
-              const end = Temporal.PlainDateTime.from(`${s.date}T${s.endTime}`);
-              if (Temporal.PlainDateTime.compare(end, now.toPlainDateTime()) <= 0) return false;
+              if (Temporal.PlainDateTime.compare(start, now.toPlainDateTime()) <= 0) return false;
               if (Temporal.PlainDateTime.compare(start, created) < 0) return false;
               if (Temporal.PlainDateTime.compare(start, expires) >= 0) return false;
               return true;
@@ -187,22 +182,13 @@ export class NotificationCenterPageComponent implements OnInit, AfterViewInit, O
     if (!n || !data || !slotId) return;
 
     this.isConfirming.set(true);
+    this.booked.set(false);
 
-    this.emergencyService.accept(data.emergencyId).subscribe({
+    this.emergencyService.accept(data.emergencyId, slotId).subscribe({
       next: () => {
-        this.appointmentService.create({
-          donorId: this.donorStore.profile()?.id ?? 0,
-          slotId,
-          type: 'EMERGENCY',
-          emergencyId: data.emergencyId,
-        }).subscribe({
-          next: (apptRes) => {
-            this.bookingResult.set({ appointmentId: apptRes.data.id, qrCode: apptRes.data.qrCode });
-            this.isConfirming.set(false);
-            this.updateNotificationData(n, 'ACCEPTED');
-          },
-          error: () => this.isConfirming.set(false),
-        });
+        this.isConfirming.set(false);
+        this.updateNotificationData(n, 'ACCEPTED');
+        this.booked.set(true);
       },
       error: () => this.isConfirming.set(false),
     });
@@ -214,7 +200,7 @@ export class NotificationCenterPageComponent implements OnInit, AfterViewInit, O
     this.activeEmergency.set(null);
     this.availableSlots.set([]);
     this.selectedSlotId.set(null);
-    this.bookingResult.set(null);
+    this.booked.set(false);
   }
 
   protected openRejectDialog(n: Notification): void {
@@ -260,7 +246,7 @@ export class NotificationCenterPageComponent implements OnInit, AfterViewInit, O
     this.activeEmergency.set(null);
     this.availableSlots.set([]);
     this.selectedSlotId.set(null);
-    this.bookingResult.set(null);
+    this.booked.set(false);
   }
 
   private updateNotificationData(n: Notification, status: 'ACCEPTED' | 'DECLINED'): void {

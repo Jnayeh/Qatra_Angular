@@ -9,6 +9,8 @@ import { InputText } from 'primeng/inputtext';
 import { RouterLink } from '@angular/router';
 import { StatusBadgeComponent } from '@/app/shared/components/status-badge/status-badge';
 import { EmptyStateComponent } from '@/app/shared/components/empty-state/empty-state';
+import { PaginatorComponent } from '@/app/shared/components/paginator/paginator';
+import { createPaginationState } from '@/app/shared/utils/pagination-utils';
 import type { UserDetail, Role, UserStatus } from '@/app/shared/models/user.model';
 import { AdminService } from '@/app/features/admin/admin.service';
 
@@ -29,7 +31,7 @@ const STATUS_OPTIONS: { label: string; value: UserStatus }[] = [
 @Component({
   selector: 'app-user-management-page',
   standalone: true,
-  imports: [FormsModule, TableModule, Button, Dialog, Tag, Select, InputText, RouterLink, StatusBadgeComponent, EmptyStateComponent],
+  imports: [FormsModule, TableModule, Button, Dialog, Tag, Select, InputText, RouterLink, StatusBadgeComponent, EmptyStateComponent, PaginatorComponent],
   templateUrl: './user-management-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -55,6 +57,7 @@ export class UserManagementPageComponent implements OnInit {
 
   protected readonly sortField = signal<string>('id');
   protected readonly sortDirection = signal<string>('asc');
+  protected readonly pagination = createPaginationState(10);
 
   ngOnInit(): void {
     this.loadUsers();
@@ -62,11 +65,28 @@ export class UserManagementPageComponent implements OnInit {
 
   protected loadUsers(): void {
     this.adminService.getUsers({
-      page: 0,
-      size: 50,
+      page: this.pagination.page() + 1,
+      size: this.pagination.size(),
       sortBy: this.sortField(),
       sortDirection: this.sortDirection(),
-    }).subscribe((res) => this.users.set(res.data));
+    }).subscribe((res) => {
+      this.users.set(res.data);
+      if (res.page) {
+        this.pagination.setTotalPages(res.page.totalPages);
+        this.pagination.setTotalElements(res.page.totalElements);
+      }
+    });
+  }
+
+  protected onPage(page: number): void {
+    this.pagination.setPage(page);
+    this.loadUsers();
+  }
+
+  protected onPageSizeChange(size: number): void {
+    this.pagination.setSize(size);
+    this.pagination.setPage(0);
+    this.loadUsers();
   }
 
   onSort(field: string): void {

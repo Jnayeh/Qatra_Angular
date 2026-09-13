@@ -85,29 +85,14 @@
                 </div>
 
                 @if (centerStore.totalPages() > 1) {
-                  <div class="flex items-center justify-between mt-4 pt-3 border-t border-gray-100">
-                    <p-button
-                      icon="pi pi-chevron-left"
-                      [text]="true"
-                      severity="secondary"
-                      size="small"
-                      [disabled]="centersPage() === 0"
-                      pTooltip="Previous page"
-                      (onClick)="goToPage(centersPage() - 1)"
-                    />
-                    <span class="text-sm text-gray-500">
-                      Page {{ centersPage() + 1 }} of {{ centerStore.totalPages() }}
-                    </span>
-                    <p-button
-                      icon="pi pi-chevron-right"
-                      [text]="true"
-                      severity="secondary"
-                      size="small"
-                      [disabled]="centersPage() >= centerStore.totalPages() - 1"
-                      pTooltip="Next page"
-                      (onClick)="goToPage(centersPage() + 1)"
-                    />
-                  </div>
+                  <app-paginator
+                    [page]="centersPage()"
+                    [totalPages]="centerStore.totalPages()"
+                    [totalElements]="centerStore.totalElements()"
+                    [pageSize]="8"
+                    [showSizeSelector]="false"
+                    (goToPage)="goToPage($event)"
+                  />
                 }
               }
           </div>

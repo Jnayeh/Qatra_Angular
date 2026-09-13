@@ -9,6 +9,7 @@ import maplibregl from 'maplibre-gl';
 import { EmptyStateComponent } from '@/app/shared/components/empty-state/empty-state';
 import { LoadingSpinnerComponent } from '@/app/shared/components/loading-spinner/loading-spinner';
 import { StatusBadgeComponent } from '@/app/shared/components/status-badge/status-badge';
+import { PaginatorComponent } from '@/app/shared/components/paginator/paginator';
 import type { CenterSummary } from '@/app/shared/models/center.model';
 import { CenterService } from '@/app/features/center/center.service';
 import { initMapLibre } from '@/app/shared/utils/map-init';
@@ -27,6 +28,7 @@ import { initMapLibre } from '@/app/shared/utils/map-init';
     LoadingSpinnerComponent,
     EmptyStateComponent,
     StatusBadgeComponent,
+    PaginatorComponent,
   ],
   templateUrl: './center-list-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

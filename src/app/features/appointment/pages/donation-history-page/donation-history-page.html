@@ -19,18 +19,25 @@
           <p-table [value]="donations()" [paginator]="true" [rows]="10" [rowsPerPageOptions]="[5, 10, 25]" [showCurrentPageReport]="true">
             <ng-template pTemplate="header">
               <tr>
-                <th class="text-gray-500">Donor</th>
-                <th class="text-gray-500">Appointment</th>
+                <th class="text-gray-500">Center</th>
+                <th class="text-gray-500">Date</th>
                 <th class="text-gray-500">Certificate</th>
               </tr>
             </ng-template>
             <ng-template pTemplate="body" let-row>
               <tr>
-                <td class="font-medium text-gray-900">{{ row.donorName }}</td>
-                <td class="text-gray-600">#{{ row.appointmentId }}</td>
+                <td class="font-medium text-gray-900">{{ row.centerName }}</td>
+                <td class="text-gray-600">{{ row.donationDate }}</td>
                 <td>
                   @if (row.downloadUrl) {
-                    <p-button icon="pi pi-download" [rounded]="true" [text]="true" severity="primary" (click)="openUrl(row.downloadUrl)" />
+                    <p-button
+                      icon="pi pi-download"
+                      [rounded]="true"
+                      [text]="true"
+                      severity="primary"
+                      [loading]="downloadingId() === row.id"
+                      (click)="downloadCertificate(row)"
+                    />
                   } @else {
                     <span class="text-gray-300">—</span>
                   }

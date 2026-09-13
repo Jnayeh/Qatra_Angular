@@ -1,4 +1,5 @@
 import { inject, Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import { Observable, of, tap } from 'rxjs';
 import type { ApiResponse } from '@/app/shared/models/api-response.model';
 import type {
@@ -12,11 +13,13 @@ import type {
 import { ApiService } from '@/app/core/http/api.service';
 import { AuthStore } from '@/app/core/auth/auth.store';
 import { nowUTC } from '@/app/shared/utils/date-utils';
+import { environment } from '@/environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class DonorService {
   private readonly api = inject(ApiService);
   private readonly authStore = inject(AuthStore);
+  private readonly http = inject(HttpClient);
 
   // ponytail: in-memory cache of /donors/me, keyed by userId so it never crosses logout/login
   private cachedProfile: { userId?: number; profile: DonorProfile } | null = null;
@@ -79,6 +82,10 @@ export class DonorService {
 
   getCertificates(): Observable<ApiResponse<Certificate[]>> {
     return this.api.get('/api/v1/donors/me/certificates');
+  }
+
+  downloadCertificate(id: number): Observable<Blob> {
+    return this.http.get(`${environment.baseUrl}/api/v1/donors/me/certificates/${id}/download`, { responseType: 'blob' });
   }
 
   requestAccountDeletion(): Observable<ApiResponse<unknown>> {

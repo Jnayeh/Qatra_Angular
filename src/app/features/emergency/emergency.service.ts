@@ -16,6 +16,10 @@ export class EmergencyService {
     return this.api.getPage('/api/v1/emergencies', params);
   }
 
+  getMyEmergencies(): Observable<ApiResponse<EmergencyDetail[]>> {
+    return this.api.get('/api/v1/emergencies/mine');
+  }
+
   getDetail(id: number): Observable<ApiResponse<EmergencyDetail>> {
     return this.api.get(`/api/v1/emergencies/${id}`);
   }
@@ -37,8 +41,8 @@ export class EmergencyService {
     return this.api.get(`/api/v1/emergencies/${id}/responses`);
   }
 
-  accept(id: number, slotId?: number | null): Observable<ApiResponse<DonorResponseDTO>> {
-    return this.api.post(`/api/v1/emergencies/${id}/responses/accept`, { slotId: slotId ?? undefined });
+  accept(id: number, slotId: number): Observable<ApiResponse<DonorResponseDTO>> {
+    return this.api.post(`/api/v1/emergencies/${id}/responses/accept`, { slotId });
   }
 
   decline(id: number, reason: string): Observable<ApiResponse<DonorResponseDTO>> {

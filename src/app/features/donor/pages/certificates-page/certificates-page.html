@@ -21,9 +21,14 @@
             <p class="text-sm text-gray-500">{{ cert.donationDate }}</p>
             <p class="text-sm text-gray-500">{{ cert.mlCollected }} ml donated</p>
           </div>
-          <a [href]="cert.downloadUrl" target="_blank">
-            <p-button icon="pi pi-download" severity="primary" variant="outlined" />
-          </a>
+          <p-button
+            label="Certificate"
+            icon="pi pi-download"
+            severity="secondary"
+            styleClass="p-button-outlined"
+            [loading]="downloadingId() === cert.id"
+            (click)="downloadCertificate(cert)"
+          />
         </div>
       </div>
     }

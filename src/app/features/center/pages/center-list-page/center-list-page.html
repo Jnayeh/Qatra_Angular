@@ -117,23 +117,14 @@
 
 
       @if (listTotalPages() > 1) {
-        <div class="flex items-center justify-center gap-2 pt-4">
-          <p-button
-            icon="pi pi-chevron-left"
-            [rounded]="true"
-            [text]="true"
-            [disabled]="listPage() === 0"
-            (onClick)="loadListPage(listPage() - 1)"
-          />
-          <span class="text-sm text-gray-500">Page {{ listPage() + 1 }} of {{ listTotalPages() }}</span>
-          <p-button
-            icon="pi pi-chevron-right"
-            [rounded]="true"
-            [text]="true"
-            [disabled]="listPage() >= listTotalPages() - 1"
-            (onClick)="loadListPage(listPage() + 1)"
-          />
-        </div>
+        <app-paginator
+          [page]="listPage()"
+          [totalPages]="listTotalPages()"
+          [totalElements]="listTotalElements()"
+          [pageSize]="pageSize"
+          [showSizeSelector]="false"
+          (goToPage)="loadListPage($event)"
+        />
       }
     }
   }

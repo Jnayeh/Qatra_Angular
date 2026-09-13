@@ -55,6 +55,27 @@ export const EmergencyStore = signalStore(
       ),
     ),
 
+    loadMyEmergencies: rxMethod<void>(
+      pipe(
+        tap(() => patchState(store, { isLoading: true })),
+        switchMap(() =>
+          emergencyService.getMyEmergencies().pipe(
+            tap({
+              next: (res) =>
+                patchState(store, {
+                  emergencies: res.data,
+                  isLoading: false,
+                  currentPage: 1,
+                  totalPages: 1,
+                  totalElements: res.data.length,
+                }),
+              error: () => patchState(store, { isLoading: false, error: 'Failed to load emergencies' }),
+            }),
+          ),
+        ),
+      ),
+    ),
+
     loadEmergency: rxMethod<number>(
       pipe(
         tap(() => patchState(store, { isLoading: true })),
@@ -73,17 +94,12 @@ export const EmergencyStore = signalStore(
       return emergencyService.create(data);
     },
 
-    acceptEmergency(id: number, slotId?: number | null) {
+    acceptEmergency(id: number, slotId: number ) {
       return emergencyService.accept(id, slotId);
     },
 
     declineEmergency(id: number, reason: string) {
       return emergencyService.decline(id, reason);
-    },
-
-    goToPage(page: number) {
-      patchState(store, { currentPage: page });
-      this.loadEmergencies({ page, size: 20 });
     },
   })),
 );

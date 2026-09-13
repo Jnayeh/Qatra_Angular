@@ -8,7 +8,8 @@ import { AppointmentService } from '@/app/features/appointment/appointment.servi
 interface DonationRecord {
   id: number;
   appointmentId: number;
-  donorName: string;
+  centerName: string;
+  donationDate: string;
   downloadUrl: string;
 }
 
@@ -28,9 +29,29 @@ export class DonationHistoryPageComponent implements OnInit {
   private readonly appointmentService = inject(AppointmentService);
   protected readonly isLoading = signal(true);
   protected readonly donations = signal<DonationRecord[]>([]);
+  protected readonly downloadingId = signal<number | null>(null);
 
   ngOnInit(): void {
     this.loadHistory();
+  }
+
+  protected downloadCertificate(row: DonationRecord): void {
+    if (this.downloadingId() !== null) return;
+    this.downloadingId.set(row.id);
+    this.appointmentService.downloadCertificate(row.downloadUrl).subscribe({
+      next: (blob) => {
+        const match = row.downloadUrl.match(/certificates\/(\d+)\/download/);
+        const filename = match ? `certificate-${match[1]}.pdf` : 'certificate.pdf';
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = filename;
+        link.click();
+        URL.revokeObjectURL(link.href);
+        this.downloadingId.set(null);
+      },
+      error: () => this.downloadingId.set(null),
+    });
   }
 
   private loadHistory(): void {
@@ -41,9 +62,5 @@ export class DonationHistoryPageComponent implements OnInit {
       },
       error: () => this.isLoading.set(false),
     });
-  }
-
-  protected openUrl(url: string): void {
-    window.open(url, '_blank');
   }
 }

@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, effect, ElementRef, inject, OnDestroy, OnInit, signal, viewChild } from '@angular/core';
 import { DecimalPipe, CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { Button } from 'primeng/button';
+import { ButtonDirective } from 'primeng/button';
 import { Chart, registerables } from 'chart.js';
 import { AdminService } from '@/app/features/admin/admin.service';
 import type { MetricsResponse } from '@/app/shared/models/analytics.model';
@@ -15,7 +15,7 @@ type Period = 'today' | 'week' | 'month' | 'all';
 @Component({
   selector: 'app-dashboard-page',
   standalone: true,
-  imports: [Button, RouterLink, DecimalPipe, CommonModule],
+  imports: [ButtonDirective, RouterLink, DecimalPipe, CommonModule],
   templateUrl: './dashboard-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -114,7 +114,7 @@ export class DashboardPageComponent implements OnInit {
     this.pieChart = new Chart(pieCtx, {
       type: 'doughnut',
       data: {
-        labels: hasData ? ['Completed', 'Other'] : ['No data'],
+        labels: hasData ? ['Completed', 'Not Completed'] : ['No data'],
         datasets: [{
           data: hasData ? [rate, 100 - rate] : [100],
           backgroundColor: hasData ? ['rgba(34, 197, 94, 0.7)', 'rgba(107, 114, 128, 0.3)'] : ['rgba(107, 114, 128, 0.15)'],

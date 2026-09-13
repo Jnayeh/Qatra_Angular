@@ -1,8 +1,10 @@
 <div class="max-w-2xl mx-auto space-y-6">
-  <div>
-    <h1 class="text-2xl font-bold text-gray-900">Register a Center</h1>
-    <p class="text-sm text-gray-500 mt-1">Fill in the details below to register a new blood donation center.</p>
-  </div>
+  @if (!embedded) {
+    <div>
+      <h1 class="text-2xl font-bold text-gray-900">Register a Center</h1>
+      <p class="text-sm text-gray-500 mt-1">Fill in the details below to register a new blood donation center.</p>
+    </div>
+  }
 
   <form [formGroup]="form" (ngSubmit)="submit()" class="space-y-4">
     <div class="bg-white rounded-xl border border-gray-200 p-5">
@@ -181,7 +183,11 @@
     }
 
     <div class="flex justify-end gap-2">
-      <p-button label="Cancel" severity="secondary" styleClass="p-button-outlined" type="button" routerLink="/center-management/dashboard" />
+      @if (embedded) {
+        <p-button label="Cancel" severity="secondary" styleClass="p-button-outlined" type="button" (click)="cancelled.emit()" />
+      } @else {
+        <p-button label="Cancel" severity="secondary" styleClass="p-button-outlined" type="button" routerLink="/center-management/dashboard" />
+      }
       @if (submitting()) {
         <svg class="w-5 h-5" viewBox="0 0 48 48" fill="none" style="animation: qatra-drop 1.4s ease-in-out infinite, qatra-pulse 1.4s ease-in-out infinite">
           <path d="M24 6C24 6 10 20.5 10 30a14 14 0 0 0 28 0C38 20.5 24 6 24 6Z" stroke="#C0182A" stroke-width="3" stroke-linejoin="round"/>

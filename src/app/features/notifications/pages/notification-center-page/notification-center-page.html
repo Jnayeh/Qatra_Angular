@@ -22,7 +22,7 @@
       <app-empty-state icon="bell" title="No notifications" message="You're all caught up!" />
     } @else {
       <div class="bg-white rounded-2xl border border-gray-200 shadow-md">
-        <div #scrollContainer class="max-h-[75vh] overflow-y-auto rounded-2xl" style="scroll-behavior: smooth;">
+        <div #scrollContainer class="max-h-3/4 overflow-y-auto rounded-2xl" style="scroll-behavior: smooth;">
           @for (n of store.notifications(); track n.id) {
             @if (isEmergency(n); as isEmerg) {
               <div class="flex items-start gap-3 p-4 border-b border-gray-100 last:border-b-0" [class.bg-primary-50/50]="n.status !== 'READ'">
@@ -108,17 +108,13 @@
 
 
 <p-dialog header="Confirm Emergency Response" [(visible)]="showConfirmModal" [modal]="true" [style]="{ width: '560px' }" [closable]="!isConfirming()" [draggable]="false">
-  @if (bookingResult(); as result) {
+  @if (booked()) {
     <div class="text-center py-6 space-y-4">
       <div class="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mx-auto">
         <i class="pi pi-check-circle text-green-600 text-3xl"></i>
       </div>
-      <h3 class="text-lg font-semibold text-gray-900">Appointment Confirmed!</h3>
-      <p class="text-sm text-gray-500">Your emergency donation appointment has been booked.</p>
-      <div class="bg-gray-50 rounded-xl p-4 inline-block">
-        <p class="text-xs text-gray-500 mb-1">QR Code</p>
-        <p class="font-mono text-sm text-gray-900">{{ result.qrCode }}</p>
-      </div>
+      <h3 class="text-lg font-semibold text-gray-900">Response Confirmed!</h3>
+      <p class="text-sm text-gray-500">Your emergency donation has been booked. You can view it in your appointments.</p>
       <p-button label="Done" (click)="closeConfirmModal()" styleClass="mt-2" />
     </div>
   } @else {

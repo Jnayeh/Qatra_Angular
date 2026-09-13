@@ -21,15 +21,15 @@
   @let emerg = getMetric('EMERGENCY_CREATED');
   @let emergDone = getMetric('EMERGENCY_FULFILLED');
 
-  <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+  <div class="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
     <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-gray-100">
       <div class="flex items-center gap-3">
         <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-blue-50 flex items-center justify-center shrink-0">
           <i class="pi pi-calendar text-blue-500 text-lg sm:text-xl"></i>
         </div>
         <div class="min-w-0">
-          <p class="text-xl sm:text-2xl font-bold text-gray-900">{{ periodValue(appt) }}</p>
           <p class="text-xs sm:text-sm text-gray-500">Appointments</p>
+          <p class="text-xl sm:text-2xl font-bold text-gray-900">{{ periodValue(appt) }}</p>
         </div>
       </div>
     </div>
@@ -40,8 +40,8 @@
           <i class="pi pi-check-circle text-green-500 text-lg sm:text-xl"></i>
         </div>
         <div class="min-w-0">
-          <p class="text-xl sm:text-2xl font-bold text-gray-900">{{ periodValue(apptDone) }}</p>
           <p class="text-xs sm:text-sm text-gray-500">Completed Appointments</p>
+          <p class="text-xl sm:text-2xl font-bold text-gray-900">{{ periodValue(apptDone) }}</p>
         </div>
       </div>
     </div>
@@ -52,8 +52,8 @@
           <i class="pi pi-exclamation-triangle text-red-500 text-lg sm:text-xl"></i>
         </div>
         <div class="min-w-0">
-          <p class="text-xl sm:text-2xl font-bold text-gray-900">{{ periodValue(emerg) }}</p>
           <p class="text-xs sm:text-sm text-gray-500">Emergencies</p>
+          <p class="text-xl sm:text-2xl font-bold text-gray-900">{{ periodValue(emerg) }}</p>
         </div>
       </div>
     </div>
@@ -64,19 +64,58 @@
           <i class="pi pi-verified text-yellow-500 text-lg sm:text-xl"></i>
         </div>
         <div class="min-w-0">
-          <p class="text-xl sm:text-2xl font-bold text-gray-900">{{ periodValue(emergDone) }}</p>
           <p class="text-xs sm:text-sm text-gray-500">Emergencies Fulfilled</p>
+          <p class="text-xl sm:text-2xl font-bold text-gray-900">{{ periodValue(emergDone) }}</p>
         </div>
       </div>
     </div>
   </div>
 
-  <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-    <a pButton label="Users" icon="pi pi-users" styleClass="p-button-outlined w-full" routerLink="/admin/users"></a>
-    <a pButton label="Centers" icon="pi pi-building" styleClass="p-button-outlined w-full" routerLink="/admin/centers"></a>
-    <a pButton label="Audit Logs" icon="pi pi-history" styleClass="p-button-outlined w-full" routerLink="/admin/audit-logs"></a>
-    <a pButton label="Deletions" icon="pi pi-trash" styleClass="p-button-outlined w-full" routerLink="/admin/deletion-requests"></a>
-    <a pButton label="Forecasts" icon="pi pi-chart-bar" styleClass="p-button-outlined w-full" routerLink="/admin/forecasts"></a>
+  <div class="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
+    <a routerLink="/admin/users" class="block bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-gray-100 hover:border-primary-300 transition-colors no-underline">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center shrink-0">
+          <i class="pi pi-users text-blue-500"></i>
+        </div>
+        <div class="min-w-0">
+          <p class="text-sm font-semibold text-gray-900">Users</p>
+          <p class="text-xs text-gray-500 truncate">Manage accounts</p>
+        </div>
+      </div>
+    </a>
+    <a routerLink="/admin/centers" class="block bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-gray-100 hover:border-primary-300 transition-colors no-underline">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-purple-50 flex items-center justify-center shrink-0">
+          <i class="pi pi-building text-purple-500"></i>
+        </div>
+        <div class="min-w-0">
+          <p class="text-sm font-semibold text-gray-900">Centers</p>
+          <p class="text-xs text-gray-500 truncate">Approve & verify</p>
+        </div>
+      </div>
+    </a>
+    <a routerLink="/admin/deletion-requests" class="block bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-gray-100 hover:border-primary-300 transition-colors no-underline">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-red-50 flex items-center justify-center shrink-0">
+          <i class="pi pi-trash text-red-500"></i>
+        </div>
+        <div class="min-w-0">
+          <p class="text-sm font-semibold text-gray-900">Deletions</p>
+          <p class="text-xs text-gray-500 truncate">Data requests</p>
+        </div>
+      </div>
+    </a>
+    <a routerLink="/admin/forecasts" class="block bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-gray-100 hover:border-primary-300 transition-colors no-underline">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-green-50 flex items-center justify-center shrink-0">
+          <i class="pi pi-chart-bar text-green-500"></i>
+        </div>
+        <div class="min-w-0">
+          <p class="text-sm font-semibold text-gray-900">Forecasts</p>
+          <p class="text-xs text-gray-500 truncate">Demand trends</p>
+        </div>
+      </div>
+    </a>
   </div>
 
   <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">

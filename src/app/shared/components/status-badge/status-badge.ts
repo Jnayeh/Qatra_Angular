@@ -19,7 +19,7 @@ export class StatusBadgeComponent {
     if (s.includes('PENDING') || s.includes('SCHEDULED') || s.includes('SENT') || s.includes('ACCEPTED')) {
       return 'bg-yellow-900 text-yellow-200';
     }
-    if (s.includes('CANCELLED') || s.includes('DECLINED') || s.includes('FAILED') || s.includes('SUSPENDED') || s.includes('CLOSED') || s.includes('EXPIRED') || s.includes('NO_SHOW')) {
+    if (s.includes('CANCELLED') || s.includes('CANCELED') || s.includes('DECLINED') || s.includes('FAILED') || s.includes('SUSPENDED') || s.includes('CLOSED') || s.includes('EXPIRED') || s.includes('NO_SHOW')) {
       return 'bg-red-900 text-red-200';
     }
     if (s.includes('CHECKED_IN') || s.includes('IN_SCREENING') || s.includes('IN_PROGRESS')) {

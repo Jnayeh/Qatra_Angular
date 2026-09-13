@@ -1,14 +1,17 @@
 import { inject, Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import type { Observable } from 'rxjs';
 import type { ApiResponse } from '@/app/shared/models/api-response.model';
 import type { Appointment, AppointmentRequest, HealthScreening, CompletionRequest, ScreeningRequest } from '@/app/shared/models/appointment.model';
 import { ApiService } from '@/app/core/http/api.service';
 import { DonorStore } from '@/app/features/donor/donor.store';
+import { environment } from '@/environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class AppointmentService {
   private readonly api = inject(ApiService);
   private readonly donorStore = inject(DonorStore);
+  private readonly http = inject(HttpClient);
 
   create(data: AppointmentRequest): Observable<ApiResponse<Appointment>> {
     return this.api.post('/api/v1/appointments', data);
@@ -58,6 +61,10 @@ export class AppointmentService {
   getMyDonations(params?: Record<string, string | number | boolean | undefined>): Observable<ApiResponse<unknown[]>> {
 
     return this.api.getPage('/api/v1/donors/me/certificates', params);
+  }
+
+  downloadCertificate(downloadUrl: string): Observable<Blob> {
+    return this.http.get(`${environment.baseUrl}${downloadUrl}`, { responseType: 'blob' });
   }
 
   getQueue(params: { centerId: number; fromDate?: string; toDate?: string; page?: number; size?: number }): Observable<ApiResponse<Appointment[]>> {

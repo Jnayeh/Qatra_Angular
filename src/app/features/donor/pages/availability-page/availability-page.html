@@ -1,29 +1,71 @@
-<div class="max-w-2xl mx-auto space-y-6">
-  <div>
-    <h1 class="text-2xl font-bold text-gray-900">Availability Status</h1>
-    <p class="text-sm text-gray-500 mt-1">Control your donation availability to receive or pause appointment requests.</p>
+<div class="min-h-screen">
+
+  <div class="bg-gradient-to-br from-primary-700 via-primary-600 to-primary-500 text-white px-4 pt-8 pb-16 sm:px-6 sm:pt-10 sm:pb-20">
+    <div class="max-w-2xl mx-auto">
+      <h1 class="text-2xl sm:text-3xl font-bold">Availability Status</h1>
+      <p class="text-primary-100 text-sm mt-1">Control your donation availability to receive or pause appointment requests.</p>
+    </div>
   </div>
 
-  <div class="bg-white rounded-xl border border-gray-200 p-5">
-    <div class="flex flex-col gap-4">
-      <p class="text-sm text-gray-600 mb-2">Current status: <span class="font-semibold text-gray-900">{{ currentStatus() }}</span></p>
+  <div class="max-w-2xl mx-auto -mt-10 p-4 sm:px-6 space-y-6">
 
-      @for (opt of availabilityOptions; track opt.value) {
-        <p-button
-          [variant]="currentStatus() === opt.label ? undefined : 'outlined'"
-          [severity]="currentStatus() === opt.label ? 'primary' : 'secondary'"
-          styleClass="justify-start p-4 w-full text-left"
-          (click)="setStatus(opt.value)"
-        >
-          <div class="flex items-center gap-3">
-            <i class="pi {{ opt.icon === 'check_circle' ? 'pi-check-circle' : opt.icon === 'pause_circle' ? 'pi-pause-circle' : 'pi-sun' }}"></i>
-            <div class="text-left">
-              <div class="font-medium">{{ opt.label }}</div>
-              <div class="text-xs text-gray-500">{{ opt.description }}</div>
+    <div class="bg-white rounded-2xl border border-gray-200 shadow-md overflow-hidden">
+      <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between gap-4">
+        <div>
+          <h3 class="text-lg font-semibold text-gray-900">Current Status</h3>
+          <p class="text-xs text-gray-500 mt-0.5">Choose how you receive appointment and emergency requests.</p>
+        </div>
+        <span class="shrink-0 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold"
+              [class.bg-green-50]="currentStatus() === 'AVAILABLE'"
+              [class.text-green-700]="currentStatus() === 'AVAILABLE'"
+              [class.bg-amber-50]="currentStatus() === 'TEMPORARILY_UNAVAILABLE' || currentStatus() === 'VACATION_MODE'"
+              [class.text-amber-700]="currentStatus() === 'TEMPORARILY_UNAVAILABLE' || currentStatus() === 'VACATION_MODE'"
+              [class.bg-red-50]="currentStatus() === 'PERMANENTLY_RESTRICTED'"
+              [class.text-red-700]="currentStatus() === 'PERMANENTLY_RESTRICTED'">
+          <i class="pi text-xs" [class]="statusIcon()"></i>
+          {{ statusLabel() }}
+        </span>
+      </div>
+
+      <div class="p-5">
+        @if (currentStatus() === 'PERMANENTLY_RESTRICTED') {
+          <div class="bg-red-50 border border-red-200 rounded-xl p-4 flex items-start gap-3">
+            <i class="pi pi-ban text-red-500 text-xl"></i>
+            <div>
+              <p class="text-sm font-semibold text-red-800">Permanently restricted</p>
+              <p class="text-sm text-red-600 mt-0.5">Your account is permanently restricted and can't receive appointment requests.</p>
             </div>
           </div>
-        </p-button>
-      }
+        } @else {
+          <div class="flex flex-col gap-3">
+            @for (opt of availabilityOptions; track opt.value) {
+              <button
+                type="button"
+                (click)="setStatus(opt.value)"
+                class="w-full flex items-center gap-4 rounded-xl border p-4 text-left transition-colors cursor-pointer"
+                [class.border-primary-500]="currentStatus() === opt.value"
+                [class.bg-primary-50]="currentStatus() === opt.value"
+                [class.border-gray-200]="currentStatus() !== opt.value"
+                [class.hover:bg-gray-50]="currentStatus() !== opt.value"
+              >
+                <span class="w-11 h-11 rounded-full flex items-center justify-center shrink-0"
+                      [class.bg-primary-100]="currentStatus() === opt.value"
+                      [class.text-primary-700]="currentStatus() === opt.value"
+                      [class.bg-gray-100]="currentStatus() !== opt.value"
+                      [class.text-gray-500]="currentStatus() !== opt.value">
+                  <i class="pi {{ opt.icon }} text-xl"></i>
+                </span>
+                <span class="flex-1 min-w-0">
+                  <span class="block font-medium text-gray-900">{{ opt.label }}</span>
+                  <span class="block text-xs text-gray-500 mt-0.5">{{ opt.description }}</span>
+                </span>
+                <i class="pi pi-check text-primary-600 shrink-0" [class.invisible]="currentStatus() !== opt.value"></i>
+              </button>
+            }
+          </div>
+        }
+      </div>
     </div>
+
   </div>
 </div>

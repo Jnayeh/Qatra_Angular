@@ -1,6 +1,7 @@
 import { AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, effect, inject, OnDestroy, OnInit, afterNextRender, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import maplibregl from 'maplibre-gl';
+import { ButtonDirective } from 'primeng/button';
 import { Dialog } from 'primeng/dialog';
 import { CenterService } from '@/app/features/center/center.service';
 import { CenterDetailPageComponent } from '@/app/features/center/pages/center-detail-page/center-detail-page';
@@ -51,7 +52,7 @@ interface CampaignItem {
 @Component({
   selector: 'app-landing-page',
   standalone: true,
-  imports: [RouterLink, PublicNavbarComponent, Dialog, CenterDetailPageComponent],
+  imports: [RouterLink, PublicNavbarComponent, Dialog, CenterDetailPageComponent, ButtonDirective],
   templateUrl: 'landing-page.html',
   styleUrl: 'landing-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

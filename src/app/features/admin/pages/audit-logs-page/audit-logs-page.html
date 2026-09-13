@@ -40,49 +40,15 @@
         message="No audit log entries match your filters."
       />
     } @else {
-      <p-table [value]="logs()" [tableStyle]="{ 'min-width': '50rem' }">
-        <ng-template pTemplate="header">
-          <tr>
-            <th class="text-gray-500">Timestamp</th>
-            <th class="text-gray-500">Action</th>
-            <th class="text-gray-500">Entity</th>
-            <th class="text-gray-500">User</th>
-          </tr>
-        </ng-template>
-        <ng-template pTemplate="body" let-l>
-          <tr class="hover:bg-gray-50 transition-colors">
-            <td class="text-gray-900 text-sm whitespace-nowrap">{{ formatTimestamp(l.timestamp) }}</td>
-            <td>
-              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
-                {{ l.action }}
-              </span>
-            </td>
-            <td class="text-gray-900">{{ l.entityType }}</td>
-            <td class="text-gray-900 text-sm">#{{ l.userId }}</td>
-          </tr>
-        </ng-template>
-      </p-table>
+      <app-audit-logs-table [logs]="logs()" />
 
-      <div class="flex items-center justify-between mt-4 pt-4 border-t border-gray-100">
-        <p-button
-          icon="pi pi-chevron-left"
-          severity="secondary"
-          styleClass="p-button-text p-button-sm"
-          [disabled]="pagination.page() === 0"
-          (click)="prevPage()"
-        />
-        <span class="text-sm text-gray-500">
-          Page {{ pagination.page() + 1 }} of {{ pagination.totalPages() }}
-          <span class="text-gray-400 ml-2">({{ pagination.totalElements() }} total)</span>
-        </span>
-        <p-button
-          icon="pi pi-chevron-right"
-          severity="secondary"
-          styleClass="p-button-text p-button-sm"
-          [disabled]="pagination.page() >= pagination.totalPages() - 1"
-          (click)="nextPage()"
-        />
-      </div>
+      <app-paginator
+        [page]="pagination.page()"
+        [totalPages]="pagination.totalPages()"
+        [totalElements]="pagination.totalElements()"
+        [pageSize]="pagination.size()"
+        (goToPage)="onPage($event)"
+      />
     }
   </div>
 </div>

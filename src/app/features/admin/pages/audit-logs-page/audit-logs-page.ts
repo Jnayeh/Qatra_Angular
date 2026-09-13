@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { TableModule } from 'primeng/table';
 import { Button } from 'primeng/button';
 import { Select } from 'primeng/select';
 import { DatePicker } from 'primeng/datepicker';
@@ -9,8 +8,10 @@ import type { AuditLogEntry } from '@/app/shared/models/analytics.model';
 import { AdminService } from '@/app/features/admin/admin.service';
 import { LoadingSpinnerComponent } from '@/app/shared/components/loading-spinner/loading-spinner';
 import { EmptyStateComponent } from '@/app/shared/components/empty-state/empty-state';
+import { AuditLogsTableComponent } from '@/app/shared/components/audit-logs-table/audit-logs-table';
+import { PaginatorComponent } from '@/app/shared/components/paginator/paginator';
 import { createPaginationState } from '@/app/shared/utils/pagination-utils';
-import { formatTimestamp, instantFromJs } from '@/app/shared/utils/date-utils';
+import { instantFromJs } from '@/app/shared/utils/date-utils';
 
 const AUDIT_ACTIONS = [
   { value: null, label: 'All Actions' },
@@ -69,7 +70,7 @@ const AUDIT_ACTIONS = [
 @Component({
   selector: 'app-audit-logs-page',
   standalone: true,
-  imports: [FormsModule, TableModule, Button, Select, DatePicker, LoadingSpinnerComponent, EmptyStateComponent],
+  imports: [FormsModule, Button, Select, DatePicker, LoadingSpinnerComponent, EmptyStateComponent, AuditLogsTableComponent, PaginatorComponent],
   templateUrl: './audit-logs-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -79,15 +80,13 @@ export class AuditLogsPageComponent implements OnInit {
   protected readonly isLoading = signal(true);
   protected readonly actionOptions = AUDIT_ACTIONS;
 
-  protected readonly pagination = createPaginationState(20);
+  protected readonly pagination = createPaginationState(10);
 
   protected selectedAction: string | null = null;
   protected readonly dateFromJs = signal<Date | null>(null);
   protected readonly dateToJs = signal<Date | null>(null);
   protected readonly dateFrom = computed(() => (this.dateFromJs() ? instantFromJs(this.dateFromJs()!) : null));
   protected readonly dateTo = computed(() => (this.dateToJs() ? instantFromJs(this.dateToJs()!) : null));
-
-  protected readonly formatTimestamp = formatTimestamp;
 
   ngOnInit(): void {
     this.loadLogs();
@@ -146,13 +145,8 @@ export class AuditLogsPageComponent implements OnInit {
     this.loadLogs();
   }
 
-  protected prevPage(): void {
-    this.pagination.prevPage();
-    this.loadLogs();
-  }
-
-  protected nextPage(): void {
-    this.pagination.nextPage();
+  protected onPage(page: number): void {
+    this.pagination.setPage(page);
     this.loadLogs();
   }
 }

@@ -7,7 +7,7 @@ export interface PaginationState {
   totalPages: number;
 }
 
-export function createPaginationState(initialSize = 20) {
+export function createPaginationState(initialSize = 10) {
   const page = signal(0);
   const size = signal(initialSize);
   const totalElements = signal(0);

@@ -14,6 +14,7 @@ import { AuthStore } from '@/app/core/auth/auth.store';
 import { LoadingSpinnerComponent } from '@/app/shared/components/loading-spinner/loading-spinner';
 import { EmptyStateComponent } from '@/app/shared/components/empty-state/empty-state';
 import { StatusBadgeComponent } from '@/app/shared/components/status-badge/status-badge';
+import { PaginatorComponent } from '@/app/shared/components/paginator/paginator';
 import type { Emergency, EmergencyStatus } from '@/app/shared/models/emergency.model';
 import { formatDateTime } from '@/app/shared/utils/date-utils';
 
@@ -22,8 +23,8 @@ type EmergencyAction = 'cancel' | 'resolve' | 'escalate';
 @Component({
   selector: 'app-center-emergency-list-page',
   standalone: true,
-  imports: [CommonModule, FormsModule, Button, Dialog, RouterLink, TableModule, Textarea, Tooltip,
-    EmergencyDetailsDialogComponent, LoadingSpinnerComponent, EmptyStateComponent, StatusBadgeComponent],
+  imports: [CommonModule, FormsModule, Button, Dialog, RouterLink, TableModule, Tooltip,
+    EmergencyDetailsDialogComponent, LoadingSpinnerComponent, EmptyStateComponent, StatusBadgeComponent, PaginatorComponent],
   templateUrl: './center-emergency-list-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -38,7 +39,7 @@ export class CenterEmergencyListPageComponent implements OnInit {
   protected readonly page = signal(0);
   protected readonly totalPages = signal(1);
   protected readonly totalElements = signal(0);
-  protected readonly statusFilter = signal<EmergencyStatus | ''>('');
+  protected readonly statusFilter = signal<EmergencyStatus | ''>('OPEN');
   protected readonly pageSize = 20;
 
   protected readonly selectedForDetails = signal<Emergency | null>(null);
@@ -85,18 +86,9 @@ export class CenterEmergencyListPageComponent implements OnInit {
     this.load();
   }
 
-  protected nextPage(): void {
-    if (this.page() < this.totalPages() - 1) {
-      this.page.update((p) => p + 1);
-      this.load();
-    }
-  }
-
-  protected prevPage(): void {
-    if (this.page() > 0) {
-      this.page.update((p) => p - 1);
-      this.load();
-    }
+  protected onPage(page: number): void {
+    this.page.set(page);
+    this.load();
   }
 
   private load(): void {

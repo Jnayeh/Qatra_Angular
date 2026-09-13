@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, inject, signal } from '@angular/core';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators, ValidatorFn } from '@angular/forms';
 import { Button } from 'primeng/button';
 import { InputText } from 'primeng/inputtext';
@@ -32,6 +32,10 @@ export class CenterCreatePageComponent {
   private readonly fb = inject(FormBuilder);
   private readonly router = inject(Router);
   private readonly centerService = inject(CenterService);
+
+  @Input() embedded = false;
+  @Output() created = new EventEmitter<void>();
+  @Output() cancelled = new EventEmitter<void>();
 
   protected readonly submitting = signal(false);
   protected readonly errorMessage = signal<string | null>(null);
@@ -173,7 +177,11 @@ export class CenterCreatePageComponent {
     this.centerService.createCenter(payload).subscribe({
       next: () => {
         this.submitting.set(false);
-        this.router.navigate(['/center-management/dashboard']);
+        if (this.embedded) {
+          this.created.emit();
+        } else {
+          this.router.navigate(['/center-management/dashboard']);
+        }
       },
       error: (err) => {
         this.submitting.set(false);

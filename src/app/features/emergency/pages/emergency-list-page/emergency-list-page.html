@@ -1,15 +1,11 @@
 <div class="min-h-screen">
 
   <div class="bg-gradient-to-br from-red-700 via-red-600 to-amber-500 text-white px-4 pt-8 pb-16 sm:px-6 sm:pt-10 sm:pb-20">
-    <div class="max-w-4xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div class="max-w-4xl mx-auto">
       <div>
         <h1 class="text-2xl sm:text-3xl font-bold">Emergencies</h1>
         <p class="text-red-100 text-sm mt-1">{{ store.totalElements() }} emergency request{{ store.totalElements() !== 1 ? 's' : '' }}</p>
       </div>
-      @if (!emergencyPrefix().startsWith('/donor')) {
-        <a pButton label="New Emergency" [routerLink]="emergencyPrefix() + '/create'" icon="pi pi-plus"
-           styleClass="p-button-secondary p-button-outlined !border-white !text-white hover:!bg-white/10"></a>
-      }
     </div>
   </div>
 
@@ -18,13 +14,13 @@
     @if (store.isLoading()) {
       <app-loading-spinner />
     } @else if (store.emergencies().length === 0) {
-      <app-empty-state icon="exclamation-triangle" title="No emergencies" message="There are no active emergencies at this time." />
+      <app-empty-state icon="exclamation-triangle" title="No emergencies" message="There are no active emergencies matching you at this time." />
     } @else {
       <div class="grid gap-4 grid-cols-1 md:grid-cols-2 xl:grid-cols-3">
         @for (e of store.emergencies(); track e.id) {
           <div
             class="bg-white rounded-2xl p-5 shadow-md cursor-pointer hover:shadow-lg transition-all border border-gray-100"
-            [routerLink]="[emergencyPrefix(), e.id]"
+            [routerLink]="[emergencyPrefix, e.id]"
           >
             <div class="flex items-start justify-between mb-3">
               <div class="w-11 h-11 rounded-xl bg-red-50 flex items-center justify-center shrink-0">
@@ -41,26 +37,6 @@
           </div>
         }
       </div>
-
-      @if (store.totalPages() > 1) {
-        <div class="flex items-center justify-center gap-2 pt-4">
-          <p-button
-            icon="pi pi-chevron-left"
-            [rounded]="true"
-            [text]="true"
-            [disabled]="store.currentPage() <= 1"
-            (onClick)="store.goToPage(store.currentPage() - 1)"
-          />
-          <span class="text-sm text-gray-500">Page {{ store.currentPage() }} of {{ store.totalPages() }}</span>
-          <p-button
-            icon="pi pi-chevron-right"
-            [rounded]="true"
-            [text]="true"
-            [disabled]="!store.hasMorePages()"
-            (onClick)="store.goToPage(store.currentPage() + 1)"
-          />
-        </div>
-      }
     }
   </div>
 </div>

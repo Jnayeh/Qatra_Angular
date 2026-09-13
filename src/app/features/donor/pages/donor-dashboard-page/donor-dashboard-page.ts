@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { Button } from 'primeng/button';
+import { ButtonDirective } from 'primeng/button';
 import { AuthStore } from '@/app/core/auth/auth.store';
 import { DonorStore } from '@/app/features/donor/donor.store';
 import { BLOOD_TYPE_NAMES } from '@/app/shared/utils/blood-type-utils';
@@ -9,7 +9,7 @@ import { formatDate } from '@/app/shared/utils/date-utils';
 @Component({
   selector: 'app-donor-dashboard-page',
   standalone: true,
-  imports: [Button, RouterLink],
+  imports: [ButtonDirective, RouterLink],
   templateUrl: './donor-dashboard-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

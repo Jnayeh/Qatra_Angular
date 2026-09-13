@@ -69,6 +69,15 @@
         </tr>
       </ng-template>
     </p-table>
+
+    <app-paginator
+      [page]="pagination.page()"
+      [totalPages]="pagination.totalPages()"
+      [totalElements]="pagination.totalElements()"
+      [pageSize]="pagination.size()"
+      (goToPage)="onPage($event)"
+      (pageSizeChange)="onPageSizeChange($event)"
+    />
     }
   </div>
 

@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
-import { Button } from 'primeng/button';
+import { ButtonDirective } from 'primeng/button';
 import { RouterLink } from '@angular/router';
 import { StaffStore } from '@/app/features/appointment/staff.store';
 import { EmergencyService } from '@/app/features/emergency/emergency.service';
@@ -8,7 +8,7 @@ import { LoadingSpinnerComponent } from '@/app/shared/components/loading-spinner
 @Component({
   selector: 'app-staff-dashboard-page',
   standalone: true,
-  imports: [Button, RouterLink, LoadingSpinnerComponent],
+  imports: [ButtonDirective, RouterLink, LoadingSpinnerComponent],
   templateUrl: './staff-dashboard-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

@@ -39,6 +39,10 @@ export class CenterService {
     return this.api.patch(`/api/v1/centers/${id}/status`, { status });
   }
 
+  deleteCenter(id: number): Observable<ApiResponse<string>> {
+    return this.api.delete(`/api/v1/centers/${id}`);
+  }
+
   getSlots(centerId: number, params?: Record<string, string | number | boolean | undefined>): Observable<ApiResponse<Slot[]>> {
     return this.api.get(`/api/v1/centers/${centerId}/slots`, params);
   }
@@ -69,6 +73,18 @@ export class CenterService {
 
   removeStaff(centerId: number, userId: number): Observable<ApiResponse<string>> {
     return this.api.delete(`/api/v1/centers/${centerId}/staff/${userId}`);
+  }
+
+  getAdmins(centerId: number): Observable<ApiResponse<CenterAdminProfile[]>> {
+    return this.api.get(`/api/v1/centers/${centerId}/admins`);
+  }
+
+  assignAdmin(centerId: number, userId: number): Observable<ApiResponse<CenterAdminProfile>> {
+    return this.api.post(`/api/v1/centers/${centerId}/admins`, { userId });
+  }
+
+  removeAdmin(centerId: number, userId: number): Observable<ApiResponse<string>> {
+    return this.api.delete(`/api/v1/centers/${centerId}/admins/${userId}`);
   }
 
   getMyStaffProfile(): Observable<ApiResponse<StaffProfile>> {

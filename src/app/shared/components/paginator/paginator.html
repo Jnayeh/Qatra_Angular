@@ -1,0 +1,76 @@
+@if (totalElements() > 5) {
+  <div class="flex items-center justify-between pt-4 border-t border-gray-100">
+    <div class="flex items-center gap-1">
+      <p-button
+        icon="pi pi-angle-double-left"
+        severity="secondary"
+        styleClass="p-button-text p-button-sm"
+        [disabled]="page() === 0"
+        pTooltip="First page"
+        tooltipPosition="top"
+        (onClick)="goToPage.emit(0)"
+      />
+      <p-button
+        icon="pi pi-chevron-left"
+        severity="secondary"
+        styleClass="p-button-text p-button-sm"
+        [disabled]="page() === 0"
+        pTooltip="Previous page"
+        tooltipPosition="top"
+        (onClick)="goToPage.emit(page() - 1)"
+      />
+
+      @for (p of pageNumbers(); track $index) {
+        @if (p === '...') {
+          <span class="px-1 text-gray-400">…</span>
+        } @else {
+          <p-button
+            [label]="stringify(p + 1)"
+            severity="secondary"
+            styleClass="p-button-text p-button-sm"
+            [class.!bg-primary-50]="p === page()"
+            [class.!text-primary-700]="p === page()"
+            [class.!font-bold]="p === page()"
+            (onClick)="goToPage.emit(p)"
+          />
+        }
+      }
+
+      <p-button
+        icon="pi pi-chevron-right"
+        severity="secondary"
+        styleClass="p-button-text p-button-sm"
+        [disabled]="page() >= totalPages() - 1"
+        pTooltip="Next page"
+        tooltipPosition="top"
+        (onClick)="goToPage.emit(page() + 1)"
+      />
+      <p-button
+        icon="pi pi-angle-double-right"
+        severity="secondary"
+        styleClass="p-button-text p-button-sm"
+        [disabled]="page() >= totalPages() - 1"
+        pTooltip="Last page"
+        tooltipPosition="top"
+        (onClick)="goToPage.emit(totalPages() - 1)"
+      />
+    </div>
+
+    <div class="flex items-center gap-3 text-sm text-gray-500">
+      @if (showSizeSelector()) {
+        <p-select
+          [options]="pageSizeOptionsList()"
+          [ngModel]="pageSize()"
+          (ngModelChange)="onPageChange($event)"
+          optionLabel="label"
+          optionValue="value"
+          styleClass="w-20"
+        />
+      }
+      <span>
+        {{ displayPage() }} / {{ totalPages() }}
+        <span class="text-gray-400 ml-1">({{ totalElements() }})</span>
+      </span>
+    </div>
+  </div>
+}

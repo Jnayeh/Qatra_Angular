@@ -14,6 +14,10 @@ const TYPE_COLORS: Record<string, string> = {
   EMERGENCY: 'rgba(239, 68, 68, 0.7)',
 };
 
+const TYPE_COLOR_BY_LABEL: Record<string, string> = Object.fromEntries(
+  Object.entries(TYPE_COLORS).map(([key, color]) => [TYPE_LABELS[key] ?? key, color]),
+);
+
 interface ChartData {
   labels: string[];
   values: number[];
@@ -84,7 +88,7 @@ export class ImpactPageComponent implements OnInit {
         labels: this.donutData().labels,
         datasets: [{
           data: this.donutData().values,
-          backgroundColor: this.donutData().labels.map((l) => TYPE_COLORS[l] ?? 'rgba(148, 163, 184, 0.7)'),
+          backgroundColor: this.donutData().labels.map((l) => TYPE_COLOR_BY_LABEL[l] ?? 'rgba(148, 163, 184, 0.7)'),
         }],
       },
       options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } },

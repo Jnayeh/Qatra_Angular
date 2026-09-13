@@ -1,0 +1,163 @@
+<div class="space-y-6">
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-bold text-gray-900">Center Management</h1>
+      <p class="text-sm text-gray-500 mt-1">Create, approve, manage and suspend all centers, or assign center admins.</p>
+    </div>
+    <p-button label="Create Center" icon="pi pi-plus" (click)="openCreate()" />
+  </div>
+
+  <div class="bg-white rounded-xl border border-gray-200 p-5">
+    @if (isLoading()) {
+      <app-loading-spinner />
+    } @else if (centers().length === 0) {
+      <app-empty-state
+        icon="building"
+        title="No centers found"
+        message="There are no centers registered in the system yet."
+      />
+    } @else {
+      <p-table [value]="centers()" [tableStyle]="{ 'min-width': '70rem' }">
+        <ng-template pTemplate="header">
+          <tr>
+            <th class="text-gray-500 cursor-pointer select-none" (click)="onSort('name')">
+              <div class="flex items-center gap-1">
+                Name
+                <i [class]="sortIcon('name') + ' text-xs'"></i>
+              </div>
+            </th>
+            <th class="text-gray-500 cursor-pointer select-none" (click)="onSort('city')">
+              <div class="flex items-center gap-1">
+                City
+                <i [class]="sortIcon('city') + ' text-xs'"></i>
+              </div>
+            </th>
+            <th class="text-gray-500">Facility Type</th>
+            <th class="text-gray-500 cursor-pointer select-none" (click)="onSort('status')">
+              <div class="flex items-center gap-1">
+                Status
+                <i [class]="sortIcon('status') + ' text-xs'"></i>
+              </div>
+            </th>
+            <th class="text-gray-500">Actions</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-c>
+          <tr class="hover:bg-gray-50 transition-colors">
+            <td class="text-gray-900 font-medium">{{ c.name }}</td>
+            <td class="text-gray-900">{{ c.city }}, {{ c.country }}</td>
+            <td class="text-gray-900">{{ facilityTypeLabel(c.facilityType) }}</td>
+            <td><app-status-badge [status]="c.status" /></td>
+            <td>
+              @if (c.status === 'PENDING_APPROVAL') {
+                <div class="flex gap-1">
+                  <p-button icon="pi pi-check" label="Approve" severity="success" size="small" (click)="approve(c.id, true)" />
+                  <p-button icon="pi pi-times" label="Reject" severity="danger" styleClass="p-button-outlined" size="small" (click)="approve(c.id, false)" />
+                </div>
+              } @else {
+                <div class="flex gap-1">
+                  <p-button icon="pi pi-pencil" [rounded]="true" [text]="true" severity="primary" [title]="'Manage ' + c.name" (click)="goToManage(c)" />
+                  <p-button icon="pi pi-user" [rounded]="true" [text]="true" severity="secondary" [title]="'Assign admins to ' + c.name" (click)="openAdmins(c)" />
+                  @if (c.status === 'ACTIVE') {
+                    <p-button icon="pi pi-pause" [rounded]="true" [text]="true" severity="warn" [title]="'Suspend ' + c.name" (click)="updateStatus(c.id, 'SUSPENDED')" />
+                  } @else {
+                    <p-button icon="pi pi-play" [rounded]="true" [text]="true" severity="success" [title]="'Re-activate ' + c.name" (click)="updateStatus(c.id, 'ACTIVE')" />
+                  }
+                  <p-button icon="pi pi-trash" [rounded]="true" [text]="true" severity="danger" [title]="'Delete ' + c.name" (click)="openDelete(c)" />
+                </div>
+              }
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+
+      <app-paginator
+        [page]="pagination.page()"
+        [totalPages]="pagination.totalPages()"
+        [totalElements]="pagination.totalElements()"
+        [pageSize]="pagination.size()"
+        (goToPage)="onPage($event)"
+        (pageSizeChange)="onPageSizeChange($event)"
+      />
+    }
+  </div>
+
+  <p-toast position="top-right" />
+
+  <!-- Create Center -->
+  <p-dialog
+    header="Create Center"
+    [visible]="showCreateDialog()"
+    (visibleChange)="showCreateDialog.set($event)"
+    [modal]="true"
+    [style]="{ width: 'min(46rem, 94vw)' }"
+    [contentStyle]="{ 'max-height': '85vh', overflow: 'auto' }"
+  >
+    <app-center-create-page [embedded]="true" (created)="onCreated()" (cancelled)="onCancelCreate()" />
+  </p-dialog>
+
+  <!-- Delete Confirmation -->
+  <p-dialog header="Delete Center" [visible]="showDeleteDialog()" (visibleChange)="showDeleteDialog.set($event)" [modal]="true" [style]="{ width: '400px' }">
+    @if (deleteCenter(); as c) {
+      <p class="text-sm text-gray-600">
+        Are you sure you want to delete <span class="font-medium text-gray-900">{{ c.name }}</span> ({{ c.city }})?
+        This action cannot be undone.
+      </p>
+    }
+    <ng-template pTemplate="footer">
+      <div class="flex justify-end gap-2">
+        <p-button label="Cancel" severity="secondary" [text]="true" (click)="showDeleteDialog.set(false)" />
+        <p-button label="Delete" severity="danger" [loading]="isDeleting()" (click)="confirmDelete()" />
+      </div>
+    </ng-template>
+  </p-dialog>
+
+  <!-- Assign Center Admins -->
+  <p-dialog
+    header="Assign Center Admins"
+    [visible]="showAdminsDialog()"
+    (visibleChange)="showAdminsDialog.set($event)"
+    [modal]="true"
+    [draggable]="false"
+    [style]="{ width: 'min(40rem, 94vw)'}"
+  >
+    <div class="space-y-5">
+      <p class="text-sm text-gray-500">Manage which users are administrators of <span class="font-medium text-gray-900">{{ adminsCenterName() }}</span>.</p>
+
+      <div class="flex flex-col gap-2">
+        <label class="text-sm font-medium text-gray-700">Current Admins</label>
+        @if (assignedAdmins().length === 0) {
+          <p class="text-sm text-gray-400 italic">No admins assigned to this center yet.</p>
+        } @else {
+          <div class="divide-y divide-gray-100">
+            @for (admin of assignedAdmins(); track admin.id) {
+              <div class="flex items-center justify-between py-2">
+                <span class="text-sm text-gray-900">{{ userDisplayName(admin.userId) }}</span>
+                <p-button icon="pi pi-times" label="Remove" severity="danger" [text]="true" size="small" (click)="removeAdmin(admin)" />
+              </div>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <label class="text-sm font-medium text-gray-700">Assign Admins</label>
+        @if (adminUserOptions().length === 0) {
+          <p class="text-sm text-gray-400 italic">All center admin users are already assigned to a center. Create them under Users first.</p>
+        } @else {
+          <div class="flex flex-col gap-1 max-h-60 overflow-y-auto border border-gray-200 rounded-lg p-3">
+            @for (user of adminUserOptions(); track user.value) {
+              <label class="flex items-center gap-2 cursor-pointer py-1 px-1 rounded hover:bg-gray-50">
+                <p-checkbox [binary]="true" [ngModel]="selectedUserIds().includes(user.value)" (ngModelChange)="toggleUser(user.value, $event)" />
+                <span class="text-sm text-gray-900">{{ user.label }}</span>
+              </label>
+            }
+          </div>
+          <div class="flex justify-end mt-2">
+            <p-button label="Assign" icon="pi pi-plus" [disabled]="selectedUserIds().length === 0" [loading]="assigning()" (click)="assignSelectedUsers()" />
+          </div>
+        }
+      </div>
+    </div>
+  </p-dialog>
+</div>

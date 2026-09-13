@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ElementRef, effect, inject, OnInit, OnDestroy, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, effect, inject, Input, OnInit, OnDestroy, signal, viewChild } from '@angular/core';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators, ValidatorFn } from '@angular/forms';
 import { Button } from 'primeng/button';
 import { Dialog } from 'primeng/dialog';
@@ -48,7 +48,9 @@ export class CenterManagePageComponent implements OnInit, OnDestroy {
   private map: maplibregl.Map | null = null;
   private marker: maplibregl.Marker | null = null;
 
-  private centerId = 0;
+  @Input() inputCenterId?: number;
+
+  private _centerId = 0;
 
   protected readonly facilityTypeOptions: { value: FacilityType; label: string }[] = [
     { value: 'HOSPITAL', label: 'Hospital' },
@@ -168,9 +170,9 @@ export class CenterManagePageComponent implements OnInit, OnDestroy {
   );
 
   ngOnInit(): void {
-    const id = Number(this.route.snapshot.params['id']);
+    const id = this.inputCenterId ?? Number(this.route.snapshot.params['id']);
     if (id) {
-      this.centerId = id;
+      this._centerId = id;
       this.store.loadCenter(id);
       return;
     }
@@ -178,7 +180,7 @@ export class CenterManagePageComponent implements OnInit, OnDestroy {
       next: (res) => {
         const cid = res.data?.centerId;
         if (cid) {
-          this.centerId = cid;
+          this._centerId = cid;
           this.store.loadCenter(cid);
         }
       },
@@ -292,11 +294,11 @@ this.errorMessage.set(null);
       operatingHours,
     };
 
-    this.centerService.updateCenter(this.centerId, payload).subscribe({
+    this.centerService.updateCenter(this._centerId, payload).subscribe({
       next: () => {
         this.submitting.set(false);
         this.editDialogOpen.set(false);
-        this.store.loadCenter(this.centerId);
+        this.store.loadCenter(this._centerId);
       },
       error: (err) => {
         this.submitting.set(false);

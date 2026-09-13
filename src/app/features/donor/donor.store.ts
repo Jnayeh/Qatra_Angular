@@ -130,6 +130,15 @@ export const DonorStore = signalStore(
       );
     },
 
+    updateAvailability(status: string) {
+      return donorService.updateAvailability(status).pipe(
+        tap({
+          next: (res) => patchState(store, { profile: res.data }),
+          error: (err) => patchState(store, { error: err.friendlyMessage }),
+        }),
+      );
+    },
+
     updateLocation(data: { latitude: number; longitude: number; city?: string; country?: string }) {
       return donorService.updateLocation(data).pipe(
         tap({

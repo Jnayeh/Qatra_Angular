@@ -34,24 +34,13 @@
           </ng-template>
         </p-table>
       </div>
-      <div class="px-5 py-3 border-t border-gray-100">
-        <div class="flex items-center justify-between">
-          <p-button
-            icon="pi pi-chevron-left"
-            severity="secondary"
-            styleClass="p-button-text p-button-sm"
-            [disabled]="page() === 0"
-            (click)="prevPage()"
-          />
-          <span class="text-sm text-gray-500">Page {{ page() + 1 }} of {{ totalPages() }}</span>
-          <p-button
-            icon="pi pi-chevron-right"
-            severity="secondary"
-            styleClass="p-button-text p-button-sm"
-            [disabled]="page() >= totalPages() - 1"
-            (click)="nextPage()"
-          />
-        </div>
+      <div class="px-5 py-3">
+        <app-paginator
+          [page]="page()"
+          [totalPages]="totalPages()"
+          [showSizeSelector]="false"
+          (goToPage)="onPage($event)"
+        />
       </div>
     </div>
   }

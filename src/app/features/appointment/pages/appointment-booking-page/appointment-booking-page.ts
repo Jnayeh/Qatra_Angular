@@ -13,6 +13,7 @@ import type { CenterDetail } from '@/app/shared/models/center.model';
 import { DonorStore } from '@/app/features/donor/donor.store';
 import { LoadingSpinnerComponent } from '@/app/shared/components/loading-spinner/loading-spinner';
 import { EmptyStateComponent } from '@/app/shared/components/empty-state/empty-state';
+import { PaginatorComponent } from '@/app/shared/components/paginator/paginator';
 import type { CenterSummary } from '@/app/shared/models/center.model';
 import type { Slot } from '@/app/shared/models/center.model';
 import type { Temporal as TemporalType } from '@js-temporal/polyfill';
@@ -38,6 +39,7 @@ import {
     LoadingSpinnerComponent,
     EmptyStateComponent,
     CenterDetailPageComponent,
+    PaginatorComponent,
   ],
   templateUrl: './appointment-booking-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

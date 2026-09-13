@@ -16,7 +16,11 @@ export default [
   },
   {
     path: 'centers',
-    loadComponent: () => import('@/app/features/admin/pages/center-approval-page/center-approval-page').then((m) => m.CenterApprovalPageComponent),
+    loadComponent: () => import('@/app/features/admin/pages/center-management-page/center-management-page').then((m) => m.CenterManagementPageComponent),
+  },
+  {
+    path: 'centers/:id/manage',
+    loadComponent: () => import('@/app/features/center/pages/center-manage-page/center-manage-page').then((m) => m.CenterManagePageComponent),
   },
   {
     path: 'audit-logs',
@@ -37,10 +41,6 @@ export default [
   {
     path: 'forecasts',
     loadComponent: () => import('@/app/features/admin/pages/forecast-page/forecast-page').then((m) => m.ForecastPageComponent),
-  },
-  {
-    path: 'system-health',
-    loadComponent: () => import('@/app/features/admin/pages/system-health-page/system-health-page').then((m) => m.SystemHealthPageComponent),
   },
   {
     path: 'reports',

@@ -54,10 +54,3 @@ export interface RestrictedUser {
   permanentlyRestricted: boolean;
   restrictionReason: string | null;
 }
-
-export interface SystemHealth {
-  services: { name: string; status: string; details?: string }[];
-  errorRates: { total: number; byEndpoint: Record<string, number> };
-  apiUsage: { requestsPerMinute: number; topEndpoints: string[] };
-  dbPoolStats: { active: number; idle: number; max: number };
-}

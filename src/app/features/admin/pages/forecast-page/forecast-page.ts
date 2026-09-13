@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ElementRef, inject, OnInit, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, ElementRef, inject, OnInit, signal, viewChild } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Chart, registerables } from 'chart.js';
@@ -8,26 +8,45 @@ import { BLOOD_TYPE_NAMES, formatBloodType } from '@/app/shared/utils/blood-type
 import { yAxisMax } from '@/app/shared/utils/chart-scale';
 import type { DemandForecast } from '@/app/shared/models/forecast.model';
 import type { BloodType } from '@/app/shared/models/donor.model';
+import type { CenterSummary } from '@/app/shared/models/center.model';
+import { CenterService } from '@/app/features/center/center.service';
 import { Select } from 'primeng/select';
-import { InputNumber } from 'primeng/inputnumber';
+
+const MONTH_NAMES = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+].map((label, i) => ({ label, value: i + 1 }));
 
 Chart.register(...registerables);
 
 @Component({
   selector: 'app-forecast-page',
   standalone: true,
-  imports: [FormsModule, DecimalPipe, LoadingSpinnerComponent, Select, InputNumber],
+  imports: [FormsModule, DecimalPipe, LoadingSpinnerComponent, Select],
   templateUrl: './forecast-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ForecastPageComponent implements OnInit {
   private readonly adminService = inject(AdminService);
+  private readonly centerService = inject(CenterService);
 
   protected readonly forecasts = signal<DemandForecast[]>([]);
   protected readonly loading = signal(true);
-  protected readonly bloodTypes = Object.keys(BLOOD_TYPE_NAMES).filter(k => k !== 'UNKNOWN') as BloodType[];
+  protected readonly centers = signal<CenterSummary[]>([]);
+  protected readonly bloodTypes = (Object.keys(BLOOD_TYPE_NAMES).filter(k => k !== 'UNKNOWN') as BloodType[])
+    .map((bt) => ({ label: formatBloodType(bt), value: bt }));
+  protected readonly months = MONTH_NAMES;
+  protected readonly years = (() => {
+    const current = Temporal.Now.plainDateISO().year;
+    return [
+      ...Array.from({ length: 3 }, (_, i) => current - 3 + i),
+      current,
+      current + 1,
+    ].map((y) => ({ label: String(y), value: y }));
+  })();
 
   protected filterBloodType: BloodType | null = null;
+  protected filterCenterId: number | null = null;
   protected filterYear: number | null = null;
   protected filterMonth: number | null = null;
 
@@ -36,12 +55,26 @@ export class ForecastPageComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadForecasts();
+    this.centerService.getCenters({ size: 200, sortBy: 'name', sortDirection: 'asc' }).subscribe({
+      next: (res) => this.centers.set(res.data),
+      error: () => this.centers.set([]),
+    });
+  }
+
+  constructor() {
+    effect(() => {
+      const data = this.forecasts();
+      if (data.length && this.chartCanvas()) {
+        this.initChart(data);
+      }
+    });
   }
 
   protected loadForecasts(): void {
     this.loading.set(true);
     const params: Record<string, string | number | boolean | undefined> = {};
     if (this.filterBloodType) params['bloodType'] = this.filterBloodType;
+    if (this.filterCenterId) params['centerId'] = this.filterCenterId;
     if (this.filterYear) params['year'] = this.filterYear;
     if (this.filterMonth) params['month'] = this.filterMonth;
 
@@ -49,7 +82,6 @@ export class ForecastPageComponent implements OnInit {
       next: (res) => {
         this.forecasts.set(res.data ?? []);
         this.loading.set(false);
-        setTimeout(() => this.initChart(res.data ?? []));
       },
       error: () => this.loading.set(false),
     });
@@ -57,6 +89,7 @@ export class ForecastPageComponent implements OnInit {
 
   protected clearFilters(): void {
     this.filterBloodType = null;
+    this.filterCenterId = null;
     this.filterYear = null;
     this.filterMonth = null;
     this.loadForecasts();
@@ -68,8 +101,8 @@ export class ForecastPageComponent implements OnInit {
 
   protected formatPeriod(f: DemandForecast): string {
     if (f.forecastPeriodType === 'MONTH') return 'Monthly';
-    const weekNames = ['', 'Week 1 (1-7)', 'Week 2 (8-15)', 'Week 3 (16-21)', 'Week 4 (22-end)'];
-    return weekNames[f.weekNumber ?? 0] ?? 'Week ?';
+    const weekNames = ['', '1st week', '2nd week', '3rd week', '4th week'];
+    return weekNames[f.weekNumber ?? 0] ?? `Week ${f.weekNumber ?? '?'}`;
   }
 
   private initChart(data: DemandForecast[]): void {
@@ -103,6 +136,7 @@ export class ForecastPageComponent implements OnInit {
       },
       options: {
         responsive: true,
+        maintainAspectRatio: false,
         plugins: { legend: { display: false } },
         scales: { y: { beginAtZero: true, suggestedMax: yScale } },
       },
