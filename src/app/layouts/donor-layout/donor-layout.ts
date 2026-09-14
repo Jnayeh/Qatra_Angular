@@ -45,10 +45,9 @@ export class DonorLayoutComponent implements OnInit {
   protected readonly navLinks = [
     { path: '/donor/home', label: 'Home', icon: 'pi pi-home' },
     { path: '/donor/my-appointments', label: 'Appointments', icon: 'pi pi-calendar' },
-    { path: '/donor/donation-history', label: 'History', icon: 'pi pi-history' },
+    { path: '/donor/centers', label: 'Centers', icon: 'pi pi-map-marker' },
     { path: '/donor/emergencies', label: 'Emergencies', icon: 'pi pi-bolt' },
     { path: '/donor/impact', label: 'Impact', icon: 'pi pi-star' },
-    { path: '/donor/centers', label: 'Centers', icon: 'pi pi-map-marker' },
   ];
 
   protected readonly menuItems = computed(() => [

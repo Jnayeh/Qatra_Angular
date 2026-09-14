@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import type { Observable } from 'rxjs';
+import {Observable, timeout} from 'rxjs';
 import type { ApiResponse } from '@/app/shared/models/api-response.model';
 import type { Appointment, AppointmentRequest, HealthScreening, CompletionRequest, ScreeningRequest } from '@/app/shared/models/appointment.model';
 import { ApiService } from '@/app/core/http/api.service';
@@ -56,15 +56,6 @@ export class AppointmentService {
       throw new Error('Donor profile not loaded. Please ensure you are logged in and your profile is loaded.');
     }
     return this.api.getPage(`/api/v1/appointments/by-donor/${donorId}`, params);
-  }
-
-  getMyDonations(params?: Record<string, string | number | boolean | undefined>): Observable<ApiResponse<unknown[]>> {
-
-    return this.api.getPage('/api/v1/donors/me/certificates', params);
-  }
-
-  downloadCertificate(downloadUrl: string): Observable<Blob> {
-    return this.http.get(`${environment.baseUrl}${downloadUrl}`, { responseType: 'blob' });
   }
 
   getQueue(params: { centerId: number; fromDate?: string; toDate?: string; page?: number; size?: number }): Observable<ApiResponse<Appointment[]>> {

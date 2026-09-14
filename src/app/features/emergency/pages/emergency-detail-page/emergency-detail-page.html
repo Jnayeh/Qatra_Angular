@@ -3,7 +3,7 @@
     <app-loading-spinner />
   } @else if (store.selectedEmergency(); as e) {
     <div class="bg-gradient-to-br from-red-700 via-red-600 to-amber-500 text-white px-4 pt-8 pb-16 sm:px-6 sm:pt-10 sm:pb-20">
-      <div class="max-w-4xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div class="max-w-5xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 class="text-2xl sm:text-3xl font-bold">Emergency #{{ e.id }}</h1>
           <p class="text-red-100 text-sm mt-1">Blood {{ e.bloodType }} · {{ e.unitsNeeded }} unit{{ e.unitsNeeded !== 1 ? 's' : '' }} needed</p>
@@ -14,7 +14,7 @@
       </div>
     </div>
 
-    <div class="max-w-4xl mx-auto -mt-10 p-4 sm:px-6 space-y-6">
+    <div class="max-w-5xl mx-auto -mt-10 p-4 sm:px-6 space-y-6">
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div class="bg-white rounded-2xl border border-gray-200 shadow-md">
           <div class="px-5 py-4 border-b border-gray-100">

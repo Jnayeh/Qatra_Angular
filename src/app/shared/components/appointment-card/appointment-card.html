@@ -20,7 +20,7 @@
     </div>
   </div>
 
-  <div class="flex flex-wrap gap-3 text-sm text-gray-600">
+  <div class="flex flex-wrap items-center gap-3 text-sm text-gray-600">
     <span class="inline-flex items-center gap-1">
       <i class="pi pi-tag text-primary-500"></i>
       {{ appointment().appointmentType }}
@@ -31,15 +31,15 @@
         Booked {{ formatDate(appointment().createdAt) }}
       </span>
     }
+    @if (showActions() && isUpcoming(appointment().status)) {
+      <div class="flex gap-1 ml-auto">
+        <p-button icon="pi pi-qrcode" [rounded]="true" [text]="true" severity="secondary" ariaLabel="View QR code"
+                  pTooltip="View QR" tooltipPosition="top" (click)="viewQr.emit(appointment())" />
+        <p-button icon="pi pi-refresh" [rounded]="true" [text]="true" severity="secondary" ariaLabel="Reschedule appointment"
+                  pTooltip="Reschedule" tooltipPosition="top" (click)="reschedule.emit(appointment())" />
+        <p-button icon="pi pi-times" [rounded]="true" [text]="true" severity="danger" ariaLabel="Cancel appointment"
+                  pTooltip="Cancel" tooltipPosition="top" (click)="cancel.emit(appointment())" />
+      </div>
+    }
   </div>
-
-  @if (showActions()) {
-    <div class="flex flex-wrap gap-2 pt-1 mt-auto">
-      @if (isUpcoming(appointment().status)) {
-        <p-button label="View QR" icon="pi pi-qrcode" size="small" severity="secondary" [outlined]="true" (onClick)="viewQr.emit(appointment())" />
-        <p-button label="Reschedule" icon="pi pi-refresh" size="small" severity="secondary" [outlined]="true" (onClick)="reschedule.emit(appointment())" />
-        <p-button label="Cancel" icon="pi pi-times" size="small" severity="danger" [outlined]="true" (onClick)="cancel.emit(appointment())" />
-      }
-    </div>
-  }
 </div>

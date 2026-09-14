@@ -51,10 +51,6 @@ export default [
     loadComponent: () => import('@/app/features/appointment/pages/appointment-booking-page/appointment-booking-page').then((m) => m.AppointmentBookingPageComponent),
   },
   {
-    path: 'donation-history',
-    loadComponent: () => import('@/app/features/appointment/pages/donation-history-page/donation-history-page').then((m) => m.DonationHistoryPageComponent),
-  },
-  {
     path: ':id/reschedule',
     loadComponent: () => import('@/app/features/appointment/pages/reschedule-page/reschedule-page').then((m) => m.ReschedulePageComponent),
   },

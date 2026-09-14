@@ -40,8 +40,4 @@ export default [
     path: ':id/reschedule',
     loadComponent: () => import('@/app/features/appointment/pages/reschedule-page/reschedule-page').then((m) => m.ReschedulePageComponent),
   },
-  {
-    path: 'donation-history',
-    loadComponent: () => import('@/app/features/appointment/pages/donation-history-page/donation-history-page').then((m) => m.DonationHistoryPageComponent),
-  },
 ] as Routes;

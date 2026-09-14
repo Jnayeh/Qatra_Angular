@@ -8,7 +8,7 @@
     </div>
   </div>
 
-  <div class="max-w-4xl mx-auto -mt-10 p-4 sm:px-6 grid gap-6 md:grid-cols-2">
+  <div class="max-w-5xl mx-auto -mt-10 p-4 sm:px-6 grid gap-6 md:grid-cols-2">
 
     <div class="grid grid-cols-3 gap-3">
       <div class="bg-white rounded-2xl p-4 shadow-md text-center ">
@@ -22,9 +22,9 @@
         <p class="text-xs text-gray-500 font-medium">Reliability</p>
       </div>
       <div class="bg-white rounded-2xl p-4 shadow-md text-center">
-        <i class="pi pi-user text-blue-500 text-2xl"></i>
-        <p class="text-2xl font-bold text-gray-900">{{ store.profile()?.totalDonations ?? 0 }}</p>
-        <p class="text-xs text-gray-500 font-medium">Profile Score</p>
+        <i class="pi pi-heart-fill text-red-500 text-2xl"></i>
+        <p class="text-2xl font-bold text-gray-900">{{ (store.impact()?.totalDonations ?? 0) * 3 }}</p>
+        <p class="text-xs text-gray-500 font-medium">Lives Saved</p>
       </div>
         @if (store.eligibility()?.eligible) {
             <div class="bg-green-50 col-span-3 border border-green-200 rounded-2xl p-4 flex items-start gap-3">
@@ -33,7 +33,7 @@
                     <p class="text-sm font-semibold text-green-800">You're eligible to donate!</p>
                     <p class="text-sm text-green-600 mt-0.5">Your next donation could save up to 3 lives</p>
                 </div>
-                <a pButton icon="pi pi-arrow-right" styleClass="p-button-success p-button-rounded p-button-text ml-auto" routerLink="/donor/book" ariaLabel="Book now"></a>
+                <a pButton icon="pi pi-arrow-right" class="p-button-success p-button-rounded p-button-text ml-auto" routerLink="/donor/book" ariaLabel="Book now"></a>
             </div>
         } @else {
             <div class="bg-amber-50 col-span-3 border border-amber-200 rounded-2xl p-4 flex items-start gap-3">
@@ -138,7 +138,7 @@
       </ul>
     </div>
 
-    <div class="grid grid-cols-2 md:grid-cols-4 md:col-span-2 gap-3">
+    <div class="grid grid-cols-2 md:grid-cols-3 md:col-span-2 gap-3">
       <a routerLink="/donor/my-appointments" class="bg-white rounded-2xl p-4 shadow-md flex items-center gap-3 hover:shadow-lg transition-shadow border border-gray-100">
         <div class="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center shrink-0">
           <svg class="w-5 h-5 text-indigo-500" viewBox="0 0 48 48" fill="none"><rect x="6" y="12" width="36" height="30" rx="3" stroke="currentColor" stroke-width="2"/><path d="M6 20h36" stroke="currentColor" stroke-width="2"/><path d="M16 8v8M32 8v8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M24 26c0 0-4 4-4 6a4 4 0 0 0 8 0C28 30 24 26 24 26Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
@@ -155,15 +155,6 @@
         <div class="min-w-0">
           <p class="text-sm font-semibold text-gray-900 truncate">Certificates</p>
           <p class="text-xs text-gray-500">Download & share</p>
-        </div>
-      </a>
-      <a routerLink="/donor/donation-history" class="bg-white rounded-2xl p-4 shadow-md flex items-center gap-3 hover:shadow-lg transition-shadow border border-gray-100">
-        <div class="w-10 h-10 rounded-xl bg-orange-50 flex items-center justify-center shrink-0">
-          <i class="pi pi-history text-orange-500"></i>
-        </div>
-        <div class="min-w-0">
-          <p class="text-sm font-semibold text-gray-900 truncate">History</p>
-          <p class="text-xs text-gray-500">Past donations</p>
         </div>
       </a>
       <a routerLink="/donor/notification-prefs" class="bg-white rounded-2xl p-4 shadow-md flex items-center gap-3 hover:shadow-lg transition-shadow border border-gray-100">

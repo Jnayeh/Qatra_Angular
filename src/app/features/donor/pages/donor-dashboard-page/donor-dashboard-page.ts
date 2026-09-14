@@ -6,6 +6,12 @@ import { DonorStore } from '@/app/features/donor/donor.store';
 import { BLOOD_TYPE_NAMES } from '@/app/shared/utils/blood-type-utils';
 import { formatDate } from '@/app/shared/utils/date-utils';
 
+const MILESTONE_TIERS = [
+  { threshold: 1, label: 'First donation completed' },
+  { threshold: 5, label: 'Regular donator' },
+  { threshold: 10, label: 'Life saver' },
+];
+
 @Component({
   selector: 'app-donor-dashboard-page',
   standalone: true,
@@ -39,9 +45,8 @@ export class DonorDashboardPageComponent implements OnInit {
   });
 
   protected readonly nextMilestone = computed(() => {
-    const milestones = this.store.impact()?.milestones;
-    if (!milestones?.length) return null;
-    return milestones[0] ?? null;
+    const total = this.store.impact()?.totalDonations ?? 0;
+    return MILESTONE_TIERS.find((m) => total < m.threshold)?.label ?? null;
   });
 
   protected readonly availabilityEmoji = computed(() => {

@@ -57,6 +57,10 @@ export const AppointmentStore = signalStore(
       ),
     ),
 
+    setLoading() {
+      patchState(store, { isLoading: true, error: null });
+    },
+
     bookAppointment(data: { type: 'REGULAR' | 'EMERGENCY'; slotId: number; emergencyId?: number }) {
       const donorId = donorStore.profile()?.id;
       if (!donorId) return;

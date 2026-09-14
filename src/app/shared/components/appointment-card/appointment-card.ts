@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { Button } from 'primeng/button';
+import { Tooltip } from 'primeng/tooltip';
 import type { Appointment } from '@/app/shared/models/appointment.model';
 import { StatusBadgeComponent } from '@/app/shared/components/status-badge/status-badge';
 import { formatDate, formatTime } from '@/app/shared/utils/date-utils';
@@ -7,7 +8,7 @@ import { formatDate, formatTime } from '@/app/shared/utils/date-utils';
 @Component({
   selector: 'app-appointment-card',
   standalone: true,
-  imports: [Button, StatusBadgeComponent],
+  imports: [Button, Tooltip, StatusBadgeComponent],
   templateUrl: './appointment-card.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
