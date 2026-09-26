@@ -6,7 +6,7 @@
       <div class="max-w-5xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 class="text-2xl sm:text-3xl font-bold">Emergency #{{ e.id }}</h1>
-          <p class="text-red-100 text-sm mt-1">Blood {{ e.bloodType }} · {{ e.unitsNeeded }} unit{{ e.unitsNeeded !== 1 ? 's' : '' }} needed</p>
+          <p class="text-red-100 text-sm mt-1">Blood {{ formatBloodType(e.bloodType) }} · {{ e.unitsNeeded }} unit{{ e.unitsNeeded !== 1 ? 's' : '' }} needed</p>
         </div>
         <div>
           <app-status-badge [status]="e.status" />
@@ -27,7 +27,7 @@
               </div>
               <div class="min-w-0">
                 <p class="text-xs text-gray-500">Blood Type</p>
-                <p class="font-semibold text-gray-900 truncate">{{ e.bloodType }}</p>
+                <p class="font-semibold text-gray-900 truncate">{{ formatBloodType(e.bloodType) }}</p>
               </div>
             </div>
             <div class="flex items-center gap-3 rounded-xl bg-gray-50 border border-gray-100 p-3">
@@ -171,7 +171,7 @@
     <div class="space-y-4">
       <div class="p-3 rounded-xl bg-red-50 border border-red-100">
         <div class="flex items-center gap-2 mb-1">
-          <p-tag [value]="e.bloodType" severity="danger" />
+          <p-tag [value]="formatBloodType(e.bloodType)" severity="danger" />
           <p-tag [value]="e.urgency" [severity]="urgencySeverity(e.urgency)" />
         </div>
         @if (e.centerName) {

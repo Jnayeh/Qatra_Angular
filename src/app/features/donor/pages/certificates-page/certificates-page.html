@@ -1,36 +1,68 @@
-<div class="max-w-5xl mx-auto space-y-6">
-  <div>
-    <h1 class="text-2xl font-bold text-gray-900">Donation Certificates</h1>
-    <p class="text-sm text-gray-500 mt-1">Download and view your donation certificates.</p>
+<div class="min-h-screen">
+
+  <div class="bg-gradient-to-br from-primary-700 via-primary-600 to-primary-500 text-white px-4 pt-8 pb-16 sm:px-6 sm:pt-10 sm:pb-20">
+    <div class="max-w-5xl mx-auto">
+      <h1 class="text-2xl sm:text-3xl font-bold">Donation Certificates</h1>
+      <p class="text-primary-100 text-sm mt-1">Download and view your donation certificates.</p>
+    </div>
   </div>
 
-  @if (store.certificates().length === 0) {
-    <app-empty-state
-      icon="id-card"
-      title="No certificates yet"
-      message="Your donation certificates will appear here after your first donation."
-    />
-  }
+  <div class="max-w-5xl mx-auto -mt-10 p-4 sm:px-6 space-y-6">
 
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-    @for (cert of store.certificates(); track cert.donationDate) {
-      <div class="bg-white rounded-xl border border-gray-200 p-5">
-        <div class="flex items-start justify-between">
-          <div>
-            <p class="font-medium text-gray-900">{{ cert.centerName }}</p>
-            <p class="text-sm text-gray-500">{{ cert.donationDate }}</p>
-            <p class="text-sm text-gray-500">{{ cert.mlCollected }} ml donated</p>
-          </div>
-          <p-button
-            label="Certificate"
-            icon="pi pi-download"
-            severity="secondary"
-            styleClass="p-button-outlined"
-            [loading]="downloadingId() === cert.id"
-            (click)="downloadCertificate(cert)"
-          />
+    @if (store.isLoading()) {
+      <app-loading-spinner />
+    } @else if (store.certificates().length === 0) {
+      <div class="bg-white rounded-2xl border border-gray-200 shadow-md overflow-hidden">
+        <app-empty-state
+          icon="id-card"
+          title="No certificates yet"
+          message="Your donation certificates will appear here after your first donation."
+        />
+      </div>
+    } @else {
+      <div class="bg-white rounded-2xl border border-gray-200 shadow-md overflow-hidden">
+        <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between gap-4">
+          <h3 class="text-lg font-semibold text-gray-900">Certificates</h3>
+          <span class="text-sm text-gray-500 shrink-0">{{ store.certTotalElements() }} total</span>
         </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 p-5">
+          @for (cert of store.certificates(); track cert.id) {
+            <div class="flex flex-col gap-4 rounded-2xl border border-gray-200 p-5 hover:shadow-md transition-shadow">
+              <div class="flex items-start gap-4">
+                <div class="w-12 h-12 rounded-xl bg-emerald-50 flex items-center justify-center shrink-0">
+                  <i class="pi pi-verified text-emerald-500 text-xl"></i>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <p class="font-semibold text-gray-900 truncate">{{ cert.centerName }}</p>
+                  <p class="text-sm text-gray-500">{{ formatDate(cert.donationDate) }}</p>
+                  <p class="text-sm text-gray-500">{{ cert.mlCollected }} ml donated</p>
+                </div>
+              </div>
+              <p-button
+                label="Download"
+                icon="pi pi-download"
+                severity="primary"
+                styleClass="w-full justify-center"
+                [loading]="downloadingId() === cert.id"
+                (click)="downloadCertificate(cert)"
+              />
+            </div>
+          }
+        </div>
+        @if (store.certTotalPages() > 1) {
+          <div class="px-5 pb-5">
+            <app-paginator
+              [page]="pagination.page()"
+              [totalPages]="store.certTotalPages()"
+              [totalElements]="store.certTotalElements()"
+              [pageSize]="pagination.size()"
+              (goToPage)="onPage($event)"
+              (pageSizeChange)="onPageSizeChange($event)"
+            />
+          </div>
+        }
       </div>
     }
+
   </div>
 </div>

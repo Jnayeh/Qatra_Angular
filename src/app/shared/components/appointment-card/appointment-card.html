@@ -31,14 +31,16 @@
         Booked {{ formatDate(appointment().createdAt) }}
       </span>
     }
-    @if (showActions() && isUpcoming(appointment().status)) {
+    @if (showActions()) {
       <div class="flex gap-1 ml-auto">
         <p-button icon="pi pi-qrcode" [rounded]="true" [text]="true" severity="secondary" ariaLabel="View QR code"
                   pTooltip="View QR" tooltipPosition="top" (click)="viewQr.emit(appointment())" />
-        <p-button icon="pi pi-refresh" [rounded]="true" [text]="true" severity="secondary" ariaLabel="Reschedule appointment"
-                  pTooltip="Reschedule" tooltipPosition="top" (click)="reschedule.emit(appointment())" />
-        <p-button icon="pi pi-times" [rounded]="true" [text]="true" severity="danger" ariaLabel="Cancel appointment"
-                  pTooltip="Cancel" tooltipPosition="top" (click)="cancel.emit(appointment())" />
+        @if (appointment().status === 'SCHEDULED' || appointment().status === 'RESCHEDULED') {
+          <p-button icon="pi pi-refresh" [rounded]="true" [text]="true" severity="secondary" ariaLabel="Reschedule appointment"
+                    pTooltip="Reschedule" tooltipPosition="top" (click)="reschedule.emit(appointment())" />
+          <p-button icon="pi pi-times" [rounded]="true" [text]="true" severity="danger" ariaLabel="Cancel appointment"
+                    pTooltip="Cancel" tooltipPosition="top" (click)="cancel.emit(appointment())" />
+        }
       </div>
     }
   </div>

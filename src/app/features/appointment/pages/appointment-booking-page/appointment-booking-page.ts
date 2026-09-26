@@ -116,6 +116,7 @@ export class AppointmentBookingPageComponent implements OnInit {
         longitude: detail.longitude,
         city: detail.city,
         country: detail.country,
+        operatingHours: detail.operatingHours,
         facilityType: detail.facilityType,
         status: detail.status,
       });
@@ -256,9 +257,13 @@ export class AppointmentBookingPageComponent implements OnInit {
   protected availableSlots(): Slot[] {
     const detail = this.centerDetail();
     const closures = detail?.operatingHours.closedWindows ?? [];
-    const dateIso = this.selectedDate() ? this.selectedDate()!.toString() : null;
+    const date = this.selectedDate();
+    const dateIso = date ? date.toString() : null;
+    const isToday = date != null && Temporal.PlainDate.compare(date, todayUTC()) === 0;
+    const nowHHMM = isToday ? Temporal.Now.plainTimeISO().toString().slice(0, 5) : null;
     return this.centerStore.slots().filter((s) => {
       if (s.isBlocked || s.bookedCount >= s.maxBookings) return false;
+      if (isToday && nowHHMM && s.startTime < nowHHMM) return false;
       for (const w of closures) {
         if (w.date !== dateIso) continue;
         if (w.allDay) return false;

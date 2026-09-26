@@ -28,7 +28,7 @@
               </div>
               <app-status-badge [status]="e.status" />
             </div>
-            <p class="text-gray-900 font-semibold">Blood {{ e.bloodType }}</p>
+            <p class="text-gray-900 font-semibold">Blood {{ formatBloodType(e.bloodType) }}</p>
             <p class="text-sm text-gray-500 mt-1">{{ e.unitsNeeded }} unit{{ e.unitsNeeded !== 1 ? 's' : '' }} needed</p>
             <div class="flex items-center justify-between mt-3 pt-3 border-t border-gray-100 text-xs text-gray-400">
               <span>Center #{{ e.centerId }}</span>

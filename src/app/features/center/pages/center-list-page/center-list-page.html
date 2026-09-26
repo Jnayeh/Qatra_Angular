@@ -13,18 +13,6 @@
       <button
         type="button"
         class="px-3 py-2 rounded-lg text-sm font-medium transition-colors"
-        [class.bg-primary-500]="viewMode() === 'map'"
-        [class.text-white]="viewMode() === 'map'"
-        [class.bg-gray-100]="viewMode() !== 'map'"
-        [class.text-gray-600]="viewMode() !== 'map'"
-        [class.hover:bg-gray-200]="viewMode() !== 'map'"
-        (click)="switchToMap()"
-      >
-        <i class="pi pi-map mr-1"></i> Map
-      </button>
-      <button
-        type="button"
-        class="px-3 py-2 rounded-lg text-sm font-medium transition-colors"
         [class.bg-primary-500]="viewMode() === 'list'"
         [class.text-white]="viewMode() === 'list'"
         [class.bg-gray-100]="viewMode() !== 'list'"
@@ -34,25 +22,20 @@
       >
         <i class="pi pi-list mr-1"></i> List
       </button>
+      <button
+        type="button"
+        class="px-3 py-2 rounded-lg text-sm font-medium transition-colors"
+        [class.bg-primary-500]="viewMode() === 'map'"
+        [class.text-white]="viewMode() === 'map'"
+        [class.bg-gray-100]="viewMode() !== 'map'"
+        [class.text-gray-600]="viewMode() !== 'map'"
+        [class.hover:bg-gray-200]="viewMode() !== 'map'"
+        (click)="switchToMap()"
+      >
+        <i class="pi pi-map mr-1"></i> Map
+      </button>
     </div>
 
-
-  @if (viewMode() === 'map') {
-    <div class="relative">
-      @if (isLoading()) {
-        <div class="absolute inset-0 z-10 flex items-center justify-center bg-white/70 rounded-lg">
-          <app-loading-spinner />
-        </div>
-      }
-      <div #mapContainer class="w-full h-[70vh] min-h-[400px] rounded-xl overflow-hidden shadow-sm border border-gray-200"></div>
-      <div class="absolute bottom-4 left-4 bg-white rounded-lg shadow-md px-3 py-2 text-xs text-gray-500">
-        {{ mapCenters().length }} centers loaded &middot; Zoom to filter visible
-      </div>
-    </div>
-  }
-
-
-  @if (viewMode() === 'list') {
 
     <div class="bg-white rounded-2xl border border-gray-200 p-5 shadow-md">
       <div class="flex flex-col gap-4">
@@ -76,57 +59,85 @@
           </div>
           <p-slider
             [min]="1"
-            [max]="200"
-            [step]="1"
+            [max]="500"
+            [step]="2"
             [(ngModel)]="distanceKm"
             (ngModelChange)="onDistanceChange($event)"
+            (onChange)="onDistanceReleased()"
             styleClass="w-full"
           />
-          <div class="flex justify-between text-xs text-gray-400">
-            <span>1 km</span>
-            <span>200 km</span>
-          </div>
         </div>
+
+        @if (locationResolved() && !userCoords() && !isLocating()) {
+          <div class="flex items-center justify-between gap-3 rounded-lg border border-amber-100 bg-amber-50 px-3 py-2">
+            <span class="text-xs text-amber-700">Allow location access to filter centers by distance.</span>
+            <p-button
+              size="small"
+              severity="warn"
+              label="Enable Location"
+              (onClick)="requestLocation()"
+            />
+          </div>
+        }
       </div>
     </div>
 
 
-    @if (isLoading()) {
-      <app-loading-spinner />
-    } @else if (listCenters().length === 0) {
-      <app-empty-state icon="building" title="No centers found" message="Try adjusting your distance or search criteria." />
-    } @else {
-      <p class="text-sm text-gray-500">{{ listTotalElements() }} centers found</p>
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        @for (center of listCenters(); track center.id) {
-          <a [routerLink]="centerPrefix() + '/' + center.id" class="block rounded-2xl border border-gray-200 bg-white p-5 shadow-md transition-all hover:shadow-lg hover:border-primary-300">
-            <div class="flex items-start justify-between mb-2">
-              <h3 class="text-gray-900 font-semibold">{{ center.name }}</h3>
-              <app-status-badge [status]="center.status" />
-            </div>
-            <p class="text-sm text-gray-500">{{ center.city }}, {{ center.country }}</p>
-            <p class="text-xs text-gray-400 mt-0.5">{{ center.facilityType }}</p>
-            <div class="flex items-center gap-4 mt-3 text-xs text-gray-500">
-              <span [class.text-green-600]="center.status === 'ACTIVE'" [class.text-gray-400]="center.status !== 'ACTIVE'">
-                {{ center.status === 'ACTIVE' ? 'Active' : 'Inactive' }}
-              </span>
-            </div>
-          </a>
+    <div class="relative" [class.hidden]="viewMode() !== 'map'">
+      @if (viewMode() === 'map' && isLoading()) {
+        <div class="absolute inset-0 z-10 flex items-center justify-center bg-white/70 rounded-lg">
+          <app-loading-spinner />
+        </div>
+      }
+      <div #mapContainer class="w-full h-[70vh] min-h-[400px] rounded-xl overflow-hidden shadow-sm border border-gray-200"></div>
+      <div class="absolute bottom-4 left-4 bg-white rounded-lg shadow-md px-3 py-2 text-xs text-gray-500">
+        @if (userCoords()) {
+          Showing {{ filteredCenters().length }} of {{ mapCenters().length }} centers within {{ distanceKm() }} km
+        } @else {
+          {{ mapCenters().length }} centers loaded &middot; Zoom to explore
         }
       </div>
+    </div>
+
+    <div [class.hidden]="viewMode() !== 'list'">
+
+      @if (viewMode() === 'list' && (isLoading() || !locationReady())) {
+        <app-loading-spinner />
+      } @else if (filteredCenters().length === 0) {
+        <app-empty-state icon="building" title="No centers found" message="Try adjusting your distance or search criteria." />
+      } @else {
+        <p class="text-sm text-gray-500">{{ listTotalElements() }} center{{ listTotalElements() !== 1 ? 's' : '' }} found</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          @for (center of listCenters(); track center.id) {
+            <a [routerLink]="centerPrefix() + '/' + center.id" class="block rounded-2xl border border-gray-200 bg-white p-5 shadow-md transition-all hover:shadow-lg hover:border-primary-300">
+              <div class="flex items-start justify-between mb-2">
+                <h3 class="text-gray-900 font-semibold">{{ center.name }}</h3>
+                <app-status-badge [status]="centerOpenState(center)" />
+              </div>
+              <p class="text-sm text-gray-500">{{ center.city }}, {{ center.country }}</p>
+              <p class="text-xs text-gray-400 mt-0.5">{{ center.facilityType }}</p>
+              @if (userCoords()) {
+                <p class="text-xs text-primary-600 mt-1">
+                  <i class="pi pi-map-marker mr-1"></i>
+                  {{ formatDistance(centerDistance(center)) }} away
+                </p>
+              }
+            </a>
+          }
+        </div>
 
 
-      @if (listTotalPages() > 1) {
-        <app-paginator
-          [page]="listPage()"
-          [totalPages]="listTotalPages()"
-          [totalElements]="listTotalElements()"
-          [pageSize]="pageSize"
-          [showSizeSelector]="false"
-          (goToPage)="loadListPage($event)"
-        />
+        @if (listTotalPages() > 1) {
+          <app-paginator
+            [page]="listPage()"
+            [totalPages]="listTotalPages()"
+            [totalElements]="listTotalElements()"
+            [pageSize]="pageSize"
+            [showSizeSelector]="false"
+            (goToPage)="listPage.set($event)"
+          />
+        }
       }
-    }
-  }
+    </div>
   </div>
 </div>

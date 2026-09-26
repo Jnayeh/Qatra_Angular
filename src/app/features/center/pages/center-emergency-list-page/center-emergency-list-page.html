@@ -50,7 +50,7 @@
           <ng-template pTemplate="body" let-e>
             <tr class="hover:bg-gray-50 transition-colors">
               <td class="text-gray-500 text-sm">#{{ e.id }}</td>
-              <td class="text-gray-900 font-medium">{{ e.bloodType }}</td>
+              <td class="text-gray-900 font-medium">{{ formatBloodType(e.bloodType) }}</td>
               <td class="text-gray-900">{{ e.unitsNeeded }}</td>
               <td>
                 <span

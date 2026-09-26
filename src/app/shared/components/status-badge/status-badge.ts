@@ -13,7 +13,7 @@ export class StatusBadgeComponent {
 
   protected readonly badgeClass = computed(() => {
     const s = this.status();
-    if (s.includes('ACTIVE') || s.includes('AVAILABLE') || s.includes('COMPLETED') || s.includes('DELIVERED') || s.includes('READ') || s.includes('FULFILLED')) {
+    if (s.includes('ACTIVE') || s.includes('AVAILABLE') || s.includes('OPEN') || s.includes('COMPLETED') || s.includes('DELIVERED') || s.includes('READ') || s.includes('FULFILLED')) {
       return 'bg-green-900 text-green-200';
     }
     if (s.includes('PENDING') || s.includes('SCHEDULED') || s.includes('SENT') || s.includes('ACCEPTED')) {

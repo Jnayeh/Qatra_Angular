@@ -26,11 +26,17 @@ export class GeolocationService {
   readonly isTracking = signal(false);
   readonly lastPosition = signal<LastPosition | null>(null);
   readonly permissionStatus = signal<'granted' | 'denied' | 'prompt' | 'unavailable'>('prompt');
+  readonly permissionResolved = signal(false);
+
+  private permissionQueryResult: PermissionStatus | null = null;
 
   constructor() {
     if (!('geolocation' in navigator)) {
       this.permissionStatus.set('unavailable');
+      this.permissionResolved.set(true);
     }
+
+    this.bindPermissionWatcher();
 
     effect(() => {
       const shouldTrack =
@@ -48,6 +54,49 @@ export class GeolocationService {
 
   private getTrackingPref(): boolean {
     return localStorage.getItem(this.STORAGE_KEY) === 'true';
+  }
+
+  private bindPermissionWatcher(): void {
+    if (!('geolocation' in navigator) || !('permissions' in navigator)) {
+      this.permissionResolved.set(true);
+      return;
+    }
+    navigator.permissions
+      .query({ name: 'geolocation' as PermissionName })
+      .then((result) => {
+        this.permissionQueryResult = result;
+        this.permissionStatus.set(result.state as 'granted' | 'denied' | 'prompt');
+        this.permissionResolved.set(true);
+        result.addEventListener('change', () => this.handlePermissionChange(result.state));
+        if (result.state === 'granted') this.resolvePosition();
+      })
+      .catch(() => {
+        this.permissionResolved.set(true);
+      });
+  }
+
+  private handlePermissionChange(state: string): void {
+    this.permissionStatus.set(state as 'granted' | 'denied' | 'prompt');
+    if (state === 'granted') {
+      this.resolvePosition();
+    }
+  }
+
+  private resolvePosition(): void {
+    this.getCurrentPosition()
+      .then((position) => {
+        this.permissionStatus.set('granted');
+        this.lastPosition.set({
+          latitude: position.coords.latitude,
+          longitude: position.coords.longitude,
+          timestamp: Temporal.Instant.fromEpochMilliseconds(position.timestamp).toString(),
+        });
+      })
+      .catch((error: GeolocationPositionError) => {
+        if (error.code === error.PERMISSION_DENIED) {
+          this.permissionStatus.set('denied');
+        }
+      });
   }
 
   setTrackingPref(enabled: boolean): void {
@@ -104,11 +153,9 @@ export class GeolocationService {
           name: 'geolocation',
         });
         this.permissionStatus.set(result.state as 'granted' | 'denied' | 'prompt');
-        if (result.state === 'granted') return true;
         if (result.state === 'denied') return false;
       } catch {
-
-        console.error("Geolocation is not supported")
+        console.error('Geolocation permission query is not supported');
       }
     }
 

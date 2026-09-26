@@ -13,32 +13,33 @@
 
   <div class="max-w-5xl mx-auto -mt-10 p-4 sm:px-6 space-y-6">
 
-    @if (store.isLoading()) {
-      <app-loading-spinner />
-    } @else {
-      <div class="bg-white rounded-2xl border border-gray-200 shadow-md overflow-hidden">
-        <p-tabs value="0">
-          <p-tablist>
-            <p-tab value="0">Upcoming ({{ store.upcoming().length }})</p-tab>
-            <p-tab value="1">Past ({{ store.past().length }})</p-tab>
-            <p-tab value="2">Cancelled ({{ store.cancelled().length }})</p-tab>
-          </p-tablist>
+    <div class="bg-white rounded-2xl border border-gray-200 shadow-md overflow-hidden">
+      <p-tabs [value]="activeTab()" (valueChange)="onTabChange($event)">
+        <p-tablist>
+          @for (tab of tabs; track tab.key) {
+            <p-tab [value]="tab.key">{{ tab.label }}</p-tab>
+          }
+        </p-tablist>
 
-          <p-tabpanel value="0">
+        @for (tab of tabs; track tab.key) {
+          <p-tabpanel [value]="tab.key">
             <div class="p-5">
-              @if (store.upcoming().length === 0) {
+              @if (store.isLoading()) {
+                <app-loading-spinner />
+              } @else if (store.myAppointments().length === 0) {
                 <app-empty-state
-                  icon="calendar"
-                  title="No upcoming appointments"
-                  message="Book your next donation at a center near you."
-                  actionLabel="Book Appointment"
-                  (action)="bookAppointment()"
+                  [icon]="tab.emptyIcon"
+                  [title]="tab.emptyTitle"
+                  [message]="tab.emptyMessage"
+                  [actionLabel]="tab.key === 'scheduled' ? 'Book Appointment' : ''"
+                  (action)="tab.key === 'scheduled' ? bookAppointment() : null"
                 />
               } @else {
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                  @for (appt of store.upcoming(); track appt.id) {
+                  @for (appt of store.myAppointments(); track appt.id) {
                     <app-appointment-card
                       [appointment]="appt"
+                      [showActions]="true"
                       (viewQr)="showQr($event)"
                       (cancel)="requestCancel($event)"
                       (reschedule)="rescheduleAppointment($event)"
@@ -46,39 +47,24 @@
                   }
                 </div>
               }
-            </div>
-          </p-tabpanel>
-
-          <p-tabpanel value="1">
-            <div class="p-5">
-              @if (store.past().length === 0) {
-                <app-empty-state icon="history" title="No past appointments" message="Your donation history will appear here." />
-              } @else {
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                  @for (appt of store.past(); track appt.id) {
-                    <app-appointment-card [appointment]="appt" [showActions]="false" />
-                  }
+              @if (!store.isLoading() && store.totalPages() > 1) {
+                <div class="mt-5">
+                  <app-paginator
+                    [page]="pagination.page()"
+                    [totalPages]="store.totalPages()"
+                    [totalElements]="store.totalElements()"
+                    [pageSize]="pagination.size()"
+                    [pageSizeOptions]="[10, 20, 50]"
+                    (goToPage)="onPage($event)"
+                    (pageSizeChange)="onPageSizeChange($event)"
+                  />
                 </div>
               }
             </div>
           </p-tabpanel>
-
-          <p-tabpanel value="2">
-            <div class="p-5">
-              @if (store.cancelled().length === 0) {
-                <app-empty-state icon="times-circle" title="No cancelled appointments" message="Cancelled appointments will appear here." />
-              } @else {
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                  @for (appt of store.cancelled(); track appt.id) {
-                    <app-appointment-card [appointment]="appt" [showActions]="false" />
-                  }
-                </div>
-              }
-            </div>
-          </p-tabpanel>
-        </p-tabs>
-      </div>
-    }
+        }
+      </p-tabs>
+    </div>
   </div>
 </div>
 

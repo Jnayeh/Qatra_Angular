@@ -42,6 +42,7 @@ export interface CenterSummary {
   longitude: number;
   city: string;
   country: string;
+  operatingHours: OperatingHours;
   facilityType: FacilityType;
   status: CenterStatus;
 }

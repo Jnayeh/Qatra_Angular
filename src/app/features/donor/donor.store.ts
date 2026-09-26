@@ -11,6 +11,8 @@ interface DonorState {
   eligibility: EligibilityStatus | null;
   impact: ImpactSummary | null;
   certificates: Certificate[];
+  certTotalPages: number;
+  certTotalElements: number;
   isLoading: boolean;
   loadedOnce: boolean;
   error: string | null;
@@ -22,6 +24,8 @@ const initialState: DonorState = {
   eligibility: null,
   impact: null,
   certificates: [],
+  certTotalPages: 0,
+  certTotalElements: 0,
   isLoading: false,
   loadedOnce: false,
   error: null,
@@ -92,13 +96,13 @@ export const DonorStore = signalStore(
       ),
     ),
 
-    loadCertificates: rxMethod<void>(
+    loadCertificates: rxMethod<{ page?: number; size?: number }>(
       pipe(
         tap(() => patchState(store, { isLoading: true })),
-        switchMap(() =>
-          donorService.getCertificates().pipe(
+        switchMap(({ page = 0, size = 10 }) =>
+          donorService.getCertificates({ page, size }).pipe(
             tap({
-              next: (res) => patchState(store, { certificates: res.data, isLoading: false }),
+              next: (res) => patchState(store, { certificates: res.data, certTotalPages: res.page?.totalPages ?? 0, certTotalElements: res.page?.totalElements ?? 0, isLoading: false }),
               error: () => patchState(store, { isLoading: false, error: 'Failed to load certificates' }),
             }),
           ),

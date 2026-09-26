@@ -89,6 +89,7 @@ export class DonorProfilePageComponent implements OnInit {
       next: () => {
         this.isSaving.set(false);
         this.saveSuccess.set('Profile updated successfully');
+        this.authStore.patchUser({ displayName: v.displayName! });
       },
       error: (err) => {
         this.isSaving.set(false);

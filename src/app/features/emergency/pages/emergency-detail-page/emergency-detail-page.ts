@@ -13,6 +13,7 @@ import { CenterService } from '@/app/features/center/center.service';
 import type { EmergencyDetail } from '@/app/shared/models/emergency.model';
 import type { Slot } from '@/app/shared/models/center.model';
 import { formatDateTime, formatTime } from '@/app/shared/utils/date-utils';
+import { formatBloodType } from '@/app/shared/utils/blood-type-utils';
 
 @Component({
   selector: 'app-emergency-detail-page',
@@ -37,6 +38,7 @@ export class EmergencyDetailPageComponent implements OnInit {
 
   protected readonly formatTime = formatTime;
   protected readonly formatDateTime = formatDateTime;
+  protected readonly formatBloodType = formatBloodType;
 
   protected urgencySeverity(urgency: string): 'danger' | 'warn' | 'info' | 'success' {
     switch (urgency) {

@@ -31,6 +31,6 @@ export function isRareBloodType(type: BloodType): boolean {
   return type === 'O_NEGATIVE' || type === 'O_POSITIVE';
 }
 
-export function formatBloodType(type: BloodType): string {
-  return BLOOD_TYPE_NAMES[type] ?? type;
+export function formatBloodType(type: BloodType | string): string {
+  return BLOOD_TYPE_NAMES[type as BloodType] ?? type;
 }

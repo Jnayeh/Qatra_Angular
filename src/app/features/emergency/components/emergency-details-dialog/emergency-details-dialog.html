@@ -17,7 +17,7 @@
           <app-status-badge [status]="e.status" />
         </div>
         <p class="text-sm text-gray-500 mt-1">
-          {{ e.bloodType }} · {{ e.unitsNeeded }} unit{{ e.unitsNeeded !== 1 ? 's' : '' }} needed
+          {{ formatBloodType(e.bloodType) }} · {{ e.unitsNeeded }} unit{{ e.unitsNeeded !== 1 ? 's' : '' }} needed
           <span class="px-2 py-0.5 rounded-full text-xs font-medium ml-2" [class]="urgencyClass(e.urgency)">{{ e.urgency }}</span>
         </p>
       </div>

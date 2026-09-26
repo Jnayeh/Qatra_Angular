@@ -1,65 +1,82 @@
-<div class="max-w-2xl mx-auto space-y-6">
-  <div>
-    <h1 class="text-2xl font-bold text-gray-900">Health Questionnaire</h1>
-    <p class="text-sm text-gray-500 mt-1">Complete your health screening before booking a donation appointment.</p>
+<div class="min-h-screen">
+
+  <div class="bg-gradient-to-br from-primary-700 via-primary-600 to-primary-500 text-white px-4 pt-8 pb-16 sm:px-6 sm:pt-10 sm:pb-20">
+    <div class="max-w-5xl mx-auto">
+      <h1 class="text-2xl sm:text-3xl font-bold">Health Questionnaire</h1>
+      <p class="text-primary-100 text-sm mt-1">Complete your health screening before booking a donation appointment.</p>
+    </div>
   </div>
 
-  <div class="bg-white rounded-xl border border-gray-200 p-5">
-    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="flex flex-col gap-4">
-      <div class="flex items-center justify-between">
-        <span class="text-sm font-medium text-gray-700">Have a chronic illness?</span>
-        <p-toggleswitch formControlName="hasChronicIllness" />
-      </div>
+  <div class="max-w-5xl mx-auto -mt-10 p-4 sm:px-6 space-y-6">
 
-      @if (form.get('hasChronicIllness')?.value) {
-        <div class="flex flex-col gap-2">
-          <label for="medicalConditionsDetails" class="text-sm font-medium text-gray-700">Medical Conditions Details</label>
-          <textarea pTextarea formControlName="medicalConditionsDetails" rows="3" class="w-full"></textarea>
+    @if (store.isLoading()) {
+      <div class="bg-white rounded-2xl border border-gray-200 shadow-md overflow-hidden">
+        <div class="p-5">
+          <app-loading-spinner />
         </div>
-      }
-
-      <p-divider />
-
-      <div class="flex items-center justify-between">
-        <span class="text-sm font-medium text-gray-700">On any medication?</span>
-        <p-toggleswitch formControlName="onMedication" />
       </div>
+    } @else {
+      <div class="bg-white rounded-2xl border border-gray-200 shadow-md overflow-hidden">
+        <div class="p-5 sm:p-6">
+          <form [formGroup]="form" (ngSubmit)="onSubmit()" class="flex flex-col gap-4">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-medium text-gray-700">Have a chronic illness?</span>
+              <p-toggleswitch formControlName="hasChronicIllness" />
+            </div>
 
-      @if (form.get('onMedication')?.value) {
-        <div class="flex flex-col gap-2">
-          <label for="medicationDetails" class="text-sm font-medium text-gray-700">Medication Details</label>
-          <textarea pTextarea formControlName="medicationDetails" rows="3" placeholder="List your medications..." class="w-full"></textarea>
-          @if (form.get('medicationDetails')?.invalid && form.get('medicationDetails')?.touched) {
-            <small class="text-red-500">Medication details are required</small>
-          }
+            @if (form.get('hasChronicIllness')?.value) {
+              <div class="flex flex-col gap-2">
+                <label for="medicalConditionsDetails" class="text-sm font-medium text-gray-700">Medical Conditions Details</label>
+                <textarea pTextarea formControlName="medicalConditionsDetails" rows="3" class="w-full"></textarea>
+              </div>
+            }
+
+            <p-divider />
+
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-medium text-gray-700">On any medication?</span>
+              <p-toggleswitch formControlName="onMedication" />
+            </div>
+
+            @if (form.get('onMedication')?.value) {
+              <div class="flex flex-col gap-2">
+                <label for="medicationDetails" class="text-sm font-medium text-gray-700">Medication Details</label>
+                <textarea pTextarea formControlName="medicationDetails" rows="3" placeholder="List your medications..." class="w-full"></textarea>
+                @if (form.get('medicationDetails')?.invalid && form.get('medicationDetails')?.touched) {
+                  <small class="text-red-500">Medication details are required</small>
+                }
+              </div>
+            }
+
+            <p-divider />
+
+            <div class="flex flex-col gap-2">
+              <label for="lastSurgeryAt" class="text-sm font-medium text-gray-700">When did you last have surgery?</label>
+              <input pInputText type="date" formControlName="lastSurgeryAt" class="w-full" />
+            </div>
+
+            <div class="flex flex-col gap-2">
+              <label for="lastTravelAt" class="text-sm font-medium text-gray-700">When did you last travel?</label>
+              <input pInputText type="date" formControlName="lastTravelAt" class="w-full" />
+            </div>
+
+            <div class="flex flex-col gap-2">
+              <label for="lastTattooOrPiercingAt" class="text-sm font-medium text-gray-700">When did you last get a tattoo or piercing?</label>
+              <input pInputText type="date" formControlName="lastTattooOrPiercingAt" class="w-full" />
+            </div>
+
+            @if (error()) {
+              <p-message severity="error" variant="simple" size="small">{{ error() }}</p-message>
+            }
+
+            <div class="flex gap-4 pt-2">
+              <p-button severity="primary" type="submit" [disabled]="isLoading()">Save Questionnaire</p-button>
+              <p-button severity="secondary" [outlined]="true" routerLink="/donor/home">Cancel</p-button>
+            </div>
+          </form>
         </div>
-      }
-
-      <p-divider />
-
-      <div class="flex flex-col gap-2">
-        <label for="lastSurgeryAt" class="text-sm font-medium text-gray-700">When did you last have surgery?</label>
-        <input pInputText type="date" formControlName="lastSurgeryAt" class="w-full" />
       </div>
+    }
 
-      <div class="flex flex-col gap-2">
-        <label for="lastTravelAt" class="text-sm font-medium text-gray-700">When did you last travel?</label>
-        <input pInputText type="date" formControlName="lastTravelAt" class="w-full" />
-      </div>
-
-      <div class="flex flex-col gap-2">
-        <label for="lastTattooOrPiercingAt" class="text-sm font-medium text-gray-700">When did you last get a tattoo or piercing?</label>
-        <input pInputText type="date" formControlName="lastTattooOrPiercingAt" class="w-full" />
-      </div>
-
-      @if (error()) {
-        <p-message severity="error" variant="simple" size="small">{{ error() }}</p-message>
-      }
-
-      <div class="flex gap-4 pt-4">
-        <p-button severity="primary" type="submit" [disabled]="isLoading()">Save Questionnaire</p-button>
-        <p-button severity="secondary" variant="outlined" routerLink="/donor/home">Cancel</p-button>
-      </div>
-    </form>
   </div>
 </div>

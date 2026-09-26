@@ -1,10 +1,11 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { Button } from 'primeng/button';
 import { ToggleSwitch } from 'primeng/toggleswitch';
 import { Select } from 'primeng/select';
 import { Message } from 'primeng/message';
+import { LoadingSpinnerComponent } from '@/app/shared/components/loading-spinner/loading-spinner';
 import type { BloodType } from '@/app/shared/models/donor.model';
 import { formatBloodType } from '@/app/shared/utils/blood-type-utils';
 import { DonorStore } from '@/app/features/donor/donor.store';
@@ -17,7 +18,7 @@ const ALL_BLOOD_TYPES: BloodType[] = [
 @Component({
   selector: 'app-blood-type-page',
   standalone: true,
-  imports: [FormsModule, RouterLink, Button, ToggleSwitch, Select, Message],
+  imports: [FormsModule, RouterLink, Button, ToggleSwitch, Select, Message, LoadingSpinnerComponent],
   templateUrl: './blood-type-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -32,6 +33,14 @@ export class BloodTypePageComponent {
   protected readonly error = signal<string | null>(null);
 
   protected readonly formatBloodType = formatBloodType;
+
+  private readonly loadProfileWhenReady = effect(() => {
+    const isLoading = this.store.isLoading();
+    const loadedOnce = this.store.loadedOnce();
+    if (!isLoading && !loadedOnce) {
+      this.store.loadProfile();
+    }
+  });
 
   protected onToggleChange(event: { checked: boolean }): void {
     if (!event.checked && !this.selectedType()) {

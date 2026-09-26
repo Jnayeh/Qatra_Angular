@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, inject, OnInit, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Button } from 'primeng/button';
@@ -7,17 +7,18 @@ import { Textarea } from 'primeng/textarea';
 import { ToggleSwitch } from 'primeng/toggleswitch';
 import { Divider } from 'primeng/divider';
 import { Message } from 'primeng/message';
+import { LoadingSpinnerComponent } from '@/app/shared/components/loading-spinner/loading-spinner';
 import { DonorStore } from '@/app/features/donor/donor.store';
 
 @Component({
   selector: 'app-health-questionnaire-page',
   standalone: true,
-  imports: [ReactiveFormsModule, Button, InputText, Textarea, ToggleSwitch, Divider, Message, RouterLink],
+  imports: [ReactiveFormsModule, Button, InputText, Textarea, ToggleSwitch, Divider, Message, RouterLink, LoadingSpinnerComponent],
   templateUrl: './health-questionnaire-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HealthQuestionnairePageComponent implements OnInit {
-  private readonly store = inject(DonorStore);
+  protected readonly store = inject(DonorStore);
   private readonly router = inject(Router);
 
   protected readonly isLoading = signal(false);
@@ -34,6 +35,9 @@ export class HealthQuestionnairePageComponent implements OnInit {
   });
 
   ngOnInit(): void {
+    if (!this.store.profile() && !this.store.isLoading() && !this.store.loadedOnce()) {
+      this.store.loadProfile();
+    }
     const q = this.store.healthQuestionnaire();
     if (q) {
       this.form.patchValue({

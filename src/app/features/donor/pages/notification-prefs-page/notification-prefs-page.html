@@ -1,45 +1,65 @@
-<div class="max-w-2xl mx-auto space-y-6">
-  <div>
-    <h1 class="text-2xl font-bold text-gray-900">Notification Preferences</h1>
-    <p class="text-sm text-gray-500 mt-1">Choose how and when you receive notifications.</p>
+<div class="min-h-screen">
+
+  <div class="bg-gradient-to-br from-primary-700 via-primary-600 to-primary-500 text-white px-4 pt-8 pb-16 sm:px-6 sm:pt-10 sm:pb-20">
+    <div class="max-w-5xl mx-auto">
+      <h1 class="text-2xl sm:text-3xl font-bold">Notification Preferences</h1>
+      <p class="text-primary-100 text-sm mt-1">Choose how and when you receive notifications.</p>
+    </div>
   </div>
 
-  <div class="bg-white rounded-xl border border-gray-200 p-5">
-    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="flex flex-col gap-4">
-      <div class="flex flex-col gap-2">
-        <label for="frequency" class="text-sm font-medium text-gray-700">Notification Frequency</label>
-        <p-select formControlName="frequency" [options]="frequencyOptions" optionLabel="label" optionValue="value" styleClass="w-full" />
-      </div>
+  <div class="max-w-5xl mx-auto -mt-10 p-4 sm:px-6 space-y-6">
 
-      <div class="flex items-center justify-between">
-        <span class="text-sm font-medium text-gray-700">Quiet Hours</span>
-        <p-toggleswitch formControlName="enableQuietHours" />
-      </div>
-
-      @if (form.get('enableQuietHours')?.value) {
-        <div class="grid grid-cols-2 gap-4">
-          <div class="flex flex-col gap-2">
-            <label for="quietStart" class="text-sm font-medium text-gray-700">Start</label>
-            <input type="time" id="quietStart" formControlName="quietStart" class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500" />
-          </div>
-          <div class="flex flex-col gap-2">
-            <label for="quietEnd" class="text-sm font-medium text-gray-700">End</label>
-            <input type="time" id="quietEnd" formControlName="quietEnd" class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500" />
-          </div>
+    @if (donorStore.isLoading()) {
+      <div class="bg-white rounded-2xl border border-gray-200 shadow-md overflow-hidden">
+        <div class="p-5">
+          <app-loading-spinner />
         </div>
-      }
-
-      <div class="flex items-center justify-between">
-        <span class="text-sm font-medium text-gray-700">Allow Emergency Notifications</span>
-        <p-toggleswitch formControlName="allowEmergencyNotifications" />
       </div>
+    } @else {
+      <div class="bg-white rounded-2xl border border-gray-200 shadow-md overflow-hidden">
+        <div class="p-5 sm:p-6">
+          <form [formGroup]="form" (ngSubmit)="onSubmit()" class="flex flex-col gap-4">
+            <div class="flex flex-col gap-2">
+              <label for="frequency" class="text-sm font-medium text-gray-700">Notification Frequency</label>
+              <p-select formControlName="frequency" [options]="frequencyOptions" optionLabel="label" optionValue="value" styleClass="w-full" />
+            </div>
 
-      <div class="flex flex-col gap-2">
-        <label for="maxDist" class="text-sm font-medium text-gray-700">Max Notification Distance (km)</label>
-        <p-inputnumber formControlName="maxNotificationDistanceKm" inputId="maxDist" mode="decimal" [min]="0" [max]="1000" styleClass="w-full" />
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-medium text-gray-700">Quiet Hours</span>
+              <p-toggleswitch formControlName="enableQuietHours" />
+            </div>
+
+            @if (form.get('enableQuietHours')?.value) {
+              <div class="grid grid-cols-2 gap-4">
+                <div class="flex flex-col gap-2">
+                  <label for="quietStart" class="text-sm font-medium text-gray-700">Start</label>
+                  <input type="time" id="quietStart" formControlName="quietStart" class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500" />
+                </div>
+                <div class="flex flex-col gap-2">
+                  <label for="quietEnd" class="text-sm font-medium text-gray-700">End</label>
+                  <input type="time" id="quietEnd" formControlName="quietEnd" class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500" />
+                </div>
+              </div>
+            }
+
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-medium text-gray-700">Allow Emergency Notifications</span>
+              <p-toggleswitch formControlName="allowEmergencyNotifications" />
+            </div>
+
+            <div class="flex flex-col gap-2">
+              <label for="maxDist" class="text-sm font-medium text-gray-700">Max Notification Distance (km)</label>
+              <p-inputnumber formControlName="maxNotificationDistanceKm" inputId="maxDist" mode="decimal" [min]="0" [max]="1000" styleClass="w-full" />
+            </div>
+
+            <div class="flex gap-4 pt-2">
+              <p-button severity="primary" type="submit" [disabled]="form.invalid">Save Preferences</p-button>
+              <p-button severity="secondary" [outlined]="true" routerLink="/donor/home">Cancel</p-button>
+            </div>
+          </form>
+        </div>
       </div>
+    }
 
-      <p-button severity="primary" type="submit" [disabled]="form.invalid" class="mt-1">Save Preferences</p-button>
-    </form>
   </div>
 </div>

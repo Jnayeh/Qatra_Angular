@@ -16,6 +16,7 @@ import type { Notification } from '@/app/shared/models/notification.model';
 import type { EmergencyNotificationSummary, EmergencyDetail } from '@/app/shared/models/emergency.model';
 import type { Slot } from '@/app/shared/models/center.model';
 import { formatDateTime, formatRelativeTime, formatTime } from '@/app/shared/utils/date-utils';
+import { formatBloodType } from '@/app/shared/utils/blood-type-utils';
 
 @Component({
   selector: 'app-notification-center-page',
@@ -289,4 +290,5 @@ export class NotificationCenterPageComponent implements OnInit, AfterViewInit, O
   protected readonly formatTimeSlot = formatTime;
   protected readonly formatRelativeTime = formatRelativeTime;
   protected readonly formatDateTime = formatDateTime;
+  protected readonly formatBloodType = formatBloodType;
 }

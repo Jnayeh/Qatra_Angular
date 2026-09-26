@@ -6,6 +6,7 @@ import { LoadingSpinnerComponent } from '@/app/shared/components/loading-spinner
 import { EmptyStateComponent } from '@/app/shared/components/empty-state/empty-state';
 import { StatusBadgeComponent } from '@/app/shared/components/status-badge/status-badge';
 import { formatDateTime } from '@/app/shared/utils/date-utils';
+import { formatBloodType } from '@/app/shared/utils/blood-type-utils';
 import type { EmergencyDetail, DonorResponseDTO } from '@/app/shared/models/emergency.model';
 
 @Component({
@@ -20,6 +21,7 @@ export class EmergencyDetailsDialogComponent implements OnInit {
   readonly close = output<void>();
 
   protected readonly formatDateTime = formatDateTime;
+  protected readonly formatBloodType = formatBloodType;
   protected readonly visible = signal(true);
   protected readonly loading = signal(true);
   protected readonly error = signal<string | null>(null);

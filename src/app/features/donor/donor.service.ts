@@ -80,8 +80,8 @@ export class DonorService {
     return this.api.get('/api/v1/donors/me/impact');
   }
 
-  getCertificates(): Observable<ApiResponse<Certificate[]>> {
-    return this.api.get('/api/v1/donors/me/certificates');
+  getCertificates(params?: { page?: number; size?: number }): Observable<ApiResponse<Certificate[]>> {
+    return this.api.get('/api/v1/donors/me/certificates', params);
   }
 
   downloadCertificate(id: number): Observable<Blob> {

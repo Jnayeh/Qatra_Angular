@@ -46,7 +46,7 @@
 
                   @if (getData(n); as data) {
                     <div class="flex flex-wrap items-center gap-2 mt-2">
-                      <p-tag [value]="data.bloodType" severity="danger" />
+                      <p-tag [value]="formatBloodType(data.bloodType)" severity="danger" />
                       <p-tag [value]="data.urgency" [severity]="urgencySeverity(data.urgency)" />
                       @if (data.centerName) {
                         <span class="text-xs text-gray-500">{{ data.centerName }}</span>
@@ -126,7 +126,7 @@
       <div class="space-y-4">
         <div class="p-3 rounded-xl bg-red-50 border border-red-100">
           <div class="flex items-center gap-2 mb-1">
-            <p-tag [value]="emerg.bloodType" severity="danger" />
+            <p-tag [value]="formatBloodType(emerg.bloodType)" severity="danger" />
             <p-tag [value]="emerg.urgency" [severity]="urgencySeverity(emerg.urgency)" />
           </div>
           <p class="text-sm text-gray-600">{{ emerg.centerName }}</p>
@@ -201,7 +201,7 @@
     <div class="space-y-5">
       <div class="p-4 rounded-xl bg-red-50 border border-red-100">
         <div class="flex items-center gap-3 mb-3">
-          <p-tag [value]="emerg.bloodType" severity="danger" styleClass="text-sm font-bold" />
+          <p-tag [value]="formatBloodType(emerg.bloodType)" severity="danger" styleClass="text-sm font-bold" />
           <p-tag [value]="emerg.urgency" [severity]="urgencySeverity(emerg.urgency)" />
           <p-tag [value]="emerg.status" severity="secondary" />
         </div>

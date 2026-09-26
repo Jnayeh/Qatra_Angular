@@ -30,8 +30,4 @@ export class AppointmentCardComponent {
   protected scheduledTime(appointment: Appointment): string {
     return appointment.slotTime ? formatTime(appointment.slotTime) : '';
   }
-
-  protected isUpcoming(status: string): boolean {
-    return status === 'SCHEDULED' || status === 'IN_SCREENING' || status === 'RESCHEDULED';
-  }
 }

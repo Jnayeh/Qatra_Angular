@@ -17,6 +17,7 @@ import { StatusBadgeComponent } from '@/app/shared/components/status-badge/statu
 import { PaginatorComponent } from '@/app/shared/components/paginator/paginator';
 import type { Emergency, EmergencyStatus } from '@/app/shared/models/emergency.model';
 import { formatDateTime } from '@/app/shared/utils/date-utils';
+import { formatBloodType } from '@/app/shared/utils/blood-type-utils';
 
 type EmergencyAction = 'cancel' | 'resolve' | 'escalate';
 
@@ -58,6 +59,7 @@ export class CenterEmergencyListPageComponent implements OnInit {
 
   protected readonly statuses: EmergencyStatus[] = ['OPEN', 'FULFILLED', 'CANCELLED', 'EXPIRED'];
   protected readonly formatDateTime = formatDateTime;
+  protected readonly formatBloodType = formatBloodType;
 
   private centerId = 0;
 
