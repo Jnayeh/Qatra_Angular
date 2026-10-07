@@ -15,9 +15,10 @@
         <div>
           <p class="text-lg font-semibold text-gray-900">{{ donorName(apt) }}</p>
           <p class="text-sm text-gray-500">{{ apt.donorPhone || 'No phone on file' }}</p>
-          @if (apt.bloodType) {
-            <p class="text-sm text-gray-500">Blood type: {{ apt.bloodType }}</p>
-          }
+          <div class="flex flex-wrap items-center gap-3 mt-1">
+            <p class="text-sm text-gray-500">Blood type: {{ apt.bloodType || 'Not on file' }}</p>
+            <app-blood-type-confirm [donorId]="apt.donorId" [bloodType]="apt.bloodType" (confirmed)="onBloodTypeConfirmed($event)" />
+          </div>
         </div>
         <div class="text-right space-y-1">
           <p class="text-sm text-gray-500">{{ apt.slotDate || '—' }} {{ apt.slotTime || '' }}</p>

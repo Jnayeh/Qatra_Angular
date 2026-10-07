@@ -7,6 +7,7 @@ import { Html5Qrcode } from 'html5-qrcode';
 import { LoadingSpinnerComponent } from '@/app/shared/components/loading-spinner/loading-spinner';
 import { EmptyStateComponent } from '@/app/shared/components/empty-state/empty-state';
 import { StatusBadgeComponent } from '@/app/shared/components/status-badge/status-badge';
+import { BloodTypeConfirmComponent } from '@/app/shared/components/blood-type-confirm/blood-type-confirm';
 import { StaffStore } from '@/app/features/appointment/staff.store';
 import { AppointmentService } from '@/app/features/appointment/appointment.service';
 import type { Appointment } from '@/app/shared/models/appointment.model';
@@ -24,6 +25,7 @@ import type { Appointment } from '@/app/shared/models/appointment.model';
     LoadingSpinnerComponent,
     EmptyStateComponent,
     StatusBadgeComponent,
+    BloodTypeConfirmComponent,
   ],
   templateUrl: './staff-queue-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -166,6 +168,10 @@ export class StaffQueuePageComponent implements OnInit, OnDestroy {
     if (confirm('Are you sure you want to mark this donor as no-show? This will affect their reliability score.')) {
       this.staffStore.markNoShow(id);
     }
+  }
+
+  protected onBloodTypeConfirmed(): void {
+    this.staffStore.loadQueue({ page: 1, size: 50 });
   }
 
   protected showDonorDetails(item: Appointment): void {

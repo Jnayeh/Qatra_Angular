@@ -1,7 +1,27 @@
 <div class="flex flex-col h-full bg-gradient-to-b from-primary-500 to-primary-700">
-  <div class="p-4 border-b border-primary-400/30">
-    <h1 class="text-xl font-bold text-white">Qatra</h1>
-    <p class="text-xs text-primary-100">Blood Donation Platform</p>
+  <div
+    class="flex items-center gap-2 border-b border-primary-400/30"
+    [class.p-4]="!collapsed()"
+    [class.p-2]="collapsed()"
+    [class.flex-col]="collapsed()"
+  >
+    <div class="min-w-0 flex-1" [class.text-center]="collapsed()">
+      <h1 class="text-xl font-bold text-white truncate">{{ collapsed() ? 'Q' : 'Qatra' }}</h1>
+      @if (!collapsed()) {
+        <p class="text-xs text-primary-100">Blood Donation Platform</p>
+      }
+    </div>
+    <button
+      type="button"
+      class="shrink-0 w-7 h-7 flex items-center justify-center rounded-md text-white/70 hover:bg-primary-800 hover:text-white transition-colors"
+      [attr.aria-expanded]="!collapsed()"
+      aria-label="Toggle sidebar"
+      [pTooltip]="collapsed() ? 'Expand sidebar' : 'Collapse sidebar'"
+      tooltipPosition="right"
+      (click)="toggleCollapsed()"
+    >
+      <i class="pi {{ collapsed() ? 'pi-angle-right' : 'pi-angle-left' }}"></i>
+    </button>
   </div>
 
   <nav class="flex-1 p-2 space-y-1">
@@ -10,16 +30,32 @@
         <a
           [routerLink]="item.path"
           routerLinkActive="bg-primary-800 text-white"
-          class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-white/80 hover:bg-primary-800 hover:text-white transition-colors"
+          class="flex items-center gap-3 py-2 rounded-lg text-sm text-white/80 hover:bg-primary-800 hover:text-white transition-colors"
+          [class.px-3]="!collapsed()"
+          [class.px-0]="collapsed()"
+          [class.justify-center]="collapsed()"
+          [attr.aria-label]="item.label"
+          [pTooltip]="collapsed() ? item.label : undefined"
+          tooltipPosition="right"
         >
           <i class="pi text-lg {{ iconClass(item.icon) }}"></i>
-          {{ item.label }}
+          @if (!collapsed()) {
+            <span>{{ item.label }}</span>
+          }
         </a>
       }
     }
   </nav>
 
-  <div class="p-4 border-t border-primary-400/30">
-    <p-button label="Logout" icon="pi pi-sign-out" severity="secondary" styleClass="p-button-outlined w-full border-white/30 text-white hover:bg-white/10" (click)="authStore.logout()"></p-button>
+  <div [class.p-4]="!collapsed()" [class.p-2]="collapsed()" class="border-t border-primary-400/30">
+    <p-button
+      [label]="collapsed() ? undefined : 'Logout'"
+      icon="pi pi-sign-out"
+      severity="secondary"
+      styleClass="p-button-outlined w-full border-white/30 text-white hover:bg-white/10"
+      [pTooltip]="collapsed() ? 'Logout' : undefined"
+      tooltipPosition="right"
+      (click)="authStore.logout()"
+    ></p-button>
   </div>
 </div>

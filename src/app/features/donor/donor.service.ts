@@ -57,6 +57,11 @@ export class DonorService {
     return this.api.put<DonorProfile>('/api/v1/donors/me/blood-type', { bloodType }).pipe(tap(() => this.invalidateProfileCache()));
   }
 
+  /** Center staff/admin: confirm (and optionally correct) a donor's blood type. */
+  confirmBloodType(donorId: number, bloodType: string): Observable<ApiResponse<DonorProfile>> {
+    return this.api.put<DonorProfile>(`/api/v1/donors/${donorId}/blood-type`, { bloodType });
+  }
+
   updateLocation(data: { latitude: number; longitude: number; city?: string; country?: string }): Observable<ApiResponse<DonorProfile>> {
     return this.api.put<DonorProfile>('/api/v1/donors/me/location', data).pipe(tap(() => this.invalidateProfileCache()));
   }

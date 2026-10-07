@@ -65,6 +65,7 @@
                     <app-status-badge [status]="item.status" />
                   </div>
                   <div class="flex gap-2">
+                    <app-blood-type-confirm [donorId]="item.donorId" [bloodType]="item.bloodType" (confirmed)="onBloodTypeConfirmed()" />
                     <p-button label="Complete" severity="primary" (click)="goToComplete(item.id)" />
                   </div>
                 </div>
@@ -121,9 +122,12 @@
                     </p>
                     <app-status-badge [status]="item.status" />
                   </div>
-                  @if (item.mlCollected) {
-                    <span class="text-sm font-medium text-gray-700">{{ item.mlCollected }} ml</span>
-                  }
+                  <div class="flex items-center gap-4">
+                    @if (item.mlCollected) {
+                      <span class="text-sm font-medium text-gray-700">{{ item.mlCollected }} ml</span>
+                    }
+                    <app-blood-type-confirm [donorId]="item.donorId" [bloodType]="item.bloodType" (confirmed)="onBloodTypeConfirmed()" />
+                  </div>
                 </div>
               </div>
           }

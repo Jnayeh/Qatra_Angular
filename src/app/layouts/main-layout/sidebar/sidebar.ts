@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, computed, inject, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { Button } from 'primeng/button';
+import { Tooltip } from 'primeng/tooltip';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthStore } from '@/app/core/auth/auth.store';
 
@@ -13,14 +14,19 @@ interface NavItem {
 @Component({
   selector: 'app-sidebar',
   standalone: true,
-  imports: [Button, RouterLink, RouterLinkActive],
+  imports: [Button, Tooltip, RouterLink, RouterLinkActive],
   templateUrl: './sidebar.html',
   styleUrl: './sidebar.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SidebarComponent {
-  readonly toggle = output<void>();
+  readonly collapsed = input(false);
+  readonly collapsedChange = output<boolean>();
   readonly authStore = inject(AuthStore);
+
+  protected toggleCollapsed(): void {
+    this.collapsedChange.emit(!this.collapsed());
+  }
 
   private readonly iconMap: Record<string, string> = {
     dashboard: 'pi-th-large',

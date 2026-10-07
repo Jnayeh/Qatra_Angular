@@ -16,7 +16,7 @@ import { StaffStore } from '@/app/features/appointment/staff.store';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MainLayoutComponent implements OnInit {
-  protected readonly sidebarOpen = signal(true);
+  protected readonly collapsed = signal(false);
   private readonly authStore = inject(AuthStore);
   private readonly staffStore = inject(StaffStore);
 

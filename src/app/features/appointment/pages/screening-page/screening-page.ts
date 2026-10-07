@@ -10,6 +10,7 @@ import { ToggleSwitch } from 'primeng/toggleswitch';
 import { ScreeningSchema } from '@/app/shared/schemas/appointment.schema';
 import { AppointmentService } from '@/app/features/appointment/appointment.service';
 import { StatusBadgeComponent } from '@/app/shared/components/status-badge/status-badge';
+import { BloodTypeConfirmComponent } from '@/app/shared/components/blood-type-confirm/blood-type-confirm';
 import type { Appointment } from '@/app/shared/models/appointment.model';
 
 @Component({
@@ -25,6 +26,7 @@ import type { Appointment } from '@/app/shared/models/appointment.model';
     ToggleSwitch,
     RouterLink,
     StatusBadgeComponent,
+    BloodTypeConfirmComponent,
   ],
   templateUrl: './screening-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -72,6 +74,10 @@ export class ScreeningPageComponent implements OnInit {
         ? `${apt.donorFirstName} ${apt.donorLastName}`
         : `Donor #${apt.donorId}`)
     );
+  }
+
+  protected onBloodTypeConfirmed(bloodType: string): void {
+    this.appointment.update((apt) => (apt ? { ...apt, bloodType } : apt));
   }
 
   protected submit(): void {

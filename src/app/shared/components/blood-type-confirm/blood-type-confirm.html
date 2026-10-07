@@ -1,0 +1,37 @@
+<p-button [label]="label()" icon="pi pi-verified" severity="success" [outlined]="true" (onClick)="show()" />
+
+<p-dialog header="Confirm Blood Type" [visible]="open()" (visibleChange)="open.set($event)" [modal]="true" styleClass="max-w-sm w-full" [draggable]="false">
+  <div class="space-y-4">
+    <p class="text-sm text-gray-600">
+      Check the donor's blood type against their donor card or test result, then confirm it. Center staff can also correct it here if it is wrong.
+    </p>
+
+    <div class="flex items-center justify-between gap-4 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm">
+      <span class="text-gray-500">Currently on file</span>
+      <span class="font-medium text-gray-900">{{ currentLabel() }}</span>
+    </div>
+
+    <div class="flex flex-col gap-2">
+      <label for="blood-type-select" class="text-sm font-medium text-gray-700">Blood type</label>
+      <p-select
+        inputId="blood-type-select"
+        [options]="bloodTypeOptions"
+        optionLabel="label"
+        optionValue="value"
+        [ngModel]="selected()"
+        (ngModelChange)="selected.set($event)"
+        placeholder="Select blood type"
+        class="w-full"
+      />
+    </div>
+
+    @if (error()) {
+      <p class="text-red-500 text-sm">{{ error() }}</p>
+    }
+
+    <div class="flex gap-2 justify-end">
+      <p-button label="Cancel" severity="secondary" [outlined]="true" (onClick)="open.set(false)" [disabled]="saving()" />
+      <p-button label="Confirm" severity="success" icon="pi pi-check" (onClick)="confirm()" [loading]="saving()" />
+    </div>
+  </div>
+</p-dialog>
