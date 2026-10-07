@@ -25,8 +25,8 @@
             <div class="bg-white rounded-xl border border-gray-200 p-5">
                 <div class="flex items-center justify-between">
                   <div>
-                    <p class="text-gray-900 font-medium">
-                      {{ item.donorDisplayName || (item.donorFirstName && item.donorLastName ? item.donorFirstName + ' ' + item.donorLastName : 'Donor #' + item.donorId) }}
+                    <p class="text-gray-900 font-medium cursor-pointer hover:text-primary-500" (click)="showDonorDetails(item)">
+                      {{ donorName(item) }}
                     </p>
                     @if (item.donorPhone) {
                       <p class="text-sm text-gray-500">{{ item.donorPhone }}</p>
@@ -53,8 +53,8 @@
             <div class="bg-white rounded-xl border border-gray-200 p-5">
                 <div class="flex items-center justify-between">
                   <div>
-                    <p class="text-gray-900 font-medium">
-                      {{ item.donorDisplayName || (item.donorFirstName && item.donorLastName ? item.donorFirstName + ' ' + item.donorLastName : 'Donor #' + item.donorId) }}
+                    <p class="text-gray-900 font-medium cursor-pointer hover:text-primary-500" (click)="showDonorDetails(item)">
+                      {{ donorName(item) }}
                     </p>
                     @if (item.donorPhone) {
                       <p class="text-sm text-gray-500">{{ item.donorPhone }}</p>
@@ -81,8 +81,8 @@
             <div class="bg-white rounded-xl border border-gray-200 p-5">
                 <div class="flex items-center justify-between">
                   <div>
-                    <p class="text-gray-900 font-medium cursor-pointer hover:text-primary-500" (click)="viewDonorProfile(item.donorId)">
-                      {{ item.donorDisplayName || (item.donorFirstName && item.donorLastName ? item.donorFirstName + ' ' + item.donorLastName : 'Donor #' + item.donorId) }}
+                    <p class="text-gray-900 font-medium cursor-pointer hover:text-primary-500" (click)="showDonorDetails(item)">
+                      {{ donorName(item) }}
                     </p>
                     @if (item.donorPhone) {
                       <p class="text-sm text-gray-500">{{ item.donorPhone }}</p>
@@ -110,8 +110,8 @@
             <div class="bg-white rounded-xl border border-gray-200 p-5 opacity-70">
                 <div class="flex items-center justify-between">
                   <div>
-                    <p class="text-gray-900 font-medium">
-                      {{ item.donorDisplayName || (item.donorFirstName && item.donorLastName ? item.donorFirstName + ' ' + item.donorLastName : 'Donor #' + item.donorId) }}
+                    <p class="text-gray-900 font-medium cursor-pointer hover:text-primary-500" (click)="showDonorDetails(item)">
+                      {{ donorName(item) }}
                     </p>
                     @if (item.donorPhone) {
                       <p class="text-sm text-gray-500">{{ item.donorPhone }}</p>
@@ -148,5 +148,39 @@
         <p class="text-red-500 text-sm">{{ scanError() }}</p>
       }
     </div>
+  </p-dialog>
+
+  <p-dialog header="Donor Details" [(visible)]="donorDialogOpen" [modal]="true" [style]="{ width: '420px' }" [draggable]="false">
+    @if (selectedDonor(); as donor) {
+      <div class="space-y-4">
+        <div>
+          <p class="text-lg font-semibold text-gray-900">{{ donorName(donor) }}</p>
+          <p class="text-sm text-gray-500">Donor #{{ donor.donorId }}</p>
+        </div>
+        <dl class="text-sm divide-y divide-gray-100">
+          <div class="flex justify-between gap-4 py-2">
+            <dt class="text-gray-500">Phone</dt>
+            <dd class="text-gray-900">{{ donor.donorPhone || '—' }}</dd>
+          </div>
+          <div class="flex justify-between gap-4 py-2">
+            <dt class="text-gray-500">Email</dt>
+            <dd class="text-gray-900">{{ donor.donorEmail || '—' }}</dd>
+          </div>
+          <div class="flex justify-between gap-4 py-2">
+            <dt class="text-gray-500">City</dt>
+            <dd class="text-gray-900">{{ donor.donorCity || '—' }}</dd>
+          </div>
+          <div class="flex justify-between gap-4 py-2">
+            <dt class="text-gray-500">Blood type</dt>
+            <dd class="text-gray-900">{{ donor.bloodType || '—' }}</dd>
+          </div>
+          <div class="flex justify-between gap-4 py-2">
+            <dt class="text-gray-500">Appointment</dt>
+            <dd class="text-gray-900">{{ donor.slotDate || '—' }} {{ donor.slotTime || '' }}</dd>
+          </div>
+        </dl>
+        <app-status-badge [status]="donor.status" />
+      </div>
+    }
   </p-dialog>
 </div>

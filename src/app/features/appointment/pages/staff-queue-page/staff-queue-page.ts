@@ -40,6 +40,8 @@ export class StaffQueuePageComponent implements OnInit, OnDestroy {
   protected readonly scanning = signal(false);
   protected readonly scanError = signal('');
   protected readonly checkingInId = signal<number | null>(null);
+  protected readonly donorDialogOpen = signal(false);
+  protected readonly selectedDonor = signal<Appointment | null>(null);
   protected readonly scannerContainer = viewChild<ElementRef<HTMLDivElement>>('scannerContainer');
 
   ngOnInit(): void {
@@ -166,7 +168,17 @@ export class StaffQueuePageComponent implements OnInit, OnDestroy {
     }
   }
 
-  protected viewDonorProfile(donorId: number): void {
-    this.router.navigate(['/center-management/staff']);
+  protected showDonorDetails(item: Appointment): void {
+    this.selectedDonor.set(item);
+    this.donorDialogOpen.set(true);
+  }
+
+  protected donorName(item: Appointment): string {
+    return (
+      item.donorDisplayName ||
+      (item.donorFirstName && item.donorLastName
+        ? `${item.donorFirstName} ${item.donorLastName}`
+        : `Donor #${item.donorId}`)
+    );
   }
 }

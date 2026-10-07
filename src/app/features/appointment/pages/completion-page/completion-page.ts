@@ -28,6 +28,7 @@ export class CompletionPageComponent implements OnInit {
   private readonly appointmentService = inject(AppointmentService);
   protected readonly submitting = signal(false);
   protected readonly error = signal('');
+  protected readonly outcome = signal('COMPLETED');
   protected readonly outcomeOptions = [
     { label: 'Completed', value: 'COMPLETED' },
     { label: 'Cancelled', value: 'CANCELLED' },
@@ -43,15 +44,29 @@ export class CompletionPageComponent implements OnInit {
 
   ngOnInit(): void {
     this.appointmentId = Number(this.route.snapshot.params['id']);
+    this.form.controls.outcome.valueChanges.subscribe((value) => this.applyOutcomeRules(value));
+  }
+
+  private applyOutcomeRules(value: string | null): void {
+    this.outcome.set(value ?? 'COMPLETED');
+    const ml = this.form.controls.mlCollected;
+    if (value === 'CANCELLED') {
+      // No donation happened, so there is no volume to record.
+      ml.clearValidators();
+      ml.setValue(null);
+    } else {
+      ml.setValidators([Validators.required, Validators.min(1)]);
+    }
+    ml.updateValueAndValidity({ emitEvent: false });
   }
 
   protected submit(): void {
     if (this.form.invalid) return;
     this.submitting.set(true);
-    const raw = this.form.value;
+    const raw = this.form.getRawValue();
     const payload = {
       outcome: raw.outcome!,
-      mlCollected: raw.mlCollected!,
+      mlCollected: this.outcome() === 'CANCELLED' ? 0 : raw.mlCollected!,
       ...(raw.notes ? { notes: raw.notes } : {}),
     };
     this.appointmentService.complete(this.appointmentId, payload).subscribe({

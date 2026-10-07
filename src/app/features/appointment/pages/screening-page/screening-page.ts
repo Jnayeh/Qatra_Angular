@@ -9,6 +9,8 @@ import { ProgressSpinner } from 'primeng/progressspinner';
 import { ToggleSwitch } from 'primeng/toggleswitch';
 import { ScreeningSchema } from '@/app/shared/schemas/appointment.schema';
 import { AppointmentService } from '@/app/features/appointment/appointment.service';
+import { StatusBadgeComponent } from '@/app/shared/components/status-badge/status-badge';
+import type { Appointment } from '@/app/shared/models/appointment.model';
 
 @Component({
   selector: 'app-screening-page',
@@ -22,6 +24,7 @@ import { AppointmentService } from '@/app/features/appointment/appointment.servi
     ProgressSpinner,
     ToggleSwitch,
     RouterLink,
+    StatusBadgeComponent,
   ],
   templateUrl: './screening-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -33,6 +36,9 @@ export class ScreeningPageComponent implements OnInit {
   private readonly appointmentService = inject(AppointmentService);
   protected readonly submitting = signal(false);
   protected readonly error = signal('');
+  protected readonly appointment = signal<Appointment | null>(null);
+  protected readonly contextLoading = signal(true);
+  protected readonly contextError = signal('');
 
   private appointmentId = 0;
 
@@ -47,6 +53,25 @@ export class ScreeningPageComponent implements OnInit {
 
   ngOnInit(): void {
     this.appointmentId = Number(this.route.snapshot.params['id']);
+    this.appointmentService.getDetail(this.appointmentId).subscribe({
+      next: (res) => {
+        this.appointment.set(res.data);
+        this.contextLoading.set(false);
+      },
+      error: () => {
+        this.contextLoading.set(false);
+        this.contextError.set("Couldn't load the donor's details for this appointment.");
+      },
+    });
+  }
+
+  protected donorName(apt: Appointment): string {
+    return (
+      apt.donorDisplayName ||
+      (apt.donorFirstName && apt.donorLastName
+        ? `${apt.donorFirstName} ${apt.donorLastName}`
+        : `Donor #${apt.donorId}`)
+    );
   }
 
   protected submit(): void {
