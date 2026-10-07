@@ -61,6 +61,28 @@ export interface DonorProfile {
   updatedAt: string;
 }
 
+export interface DonorDetail {
+  id: number;
+  userId: number;
+  bloodType: BloodType;
+  bloodTypeVerified: boolean;
+  latitude: number | null;
+  longitude: number | null;
+  city: string | null;
+  availability: AvailabilityStatus;
+  notificationPreferences: NotificationPreferences | null;
+  permanentlyRestricted: boolean;
+  restrictionReason: string | null;
+  flaggedForManualReview: boolean;
+  reliabilityScore: number | null;
+  eligibleFromDate: string | null;
+  profileComplete: boolean;
+  totalDonations: number;
+  healthQuestionnaire: HealthQuestionnaire | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface ImpactSummary {
   totalDonations: number;
   milestones: string[];

@@ -6,6 +6,7 @@ import { Router, RouterLink } from '@angular/router';
 import { AppointmentStore } from '@/app/features/appointment/appointment.store';
 import { DonorStore } from '@/app/features/donor/donor.store';
 import { AppointmentCardComponent } from '@/app/shared/components/appointment-card/appointment-card';
+import { QrCodeComponent } from '@/app/shared/components/qr-code/qr-code';
 import { EmptyStateComponent } from '@/app/shared/components/empty-state/empty-state';
 import { LoadingSpinnerComponent } from '@/app/shared/components/loading-spinner/loading-spinner';
 import { PaginatorComponent } from '@/app/shared/components/paginator/paginator';
@@ -24,6 +25,7 @@ import { createPaginationState } from '@/app/shared/utils/pagination-utils';
     Button,
     RouterLink,
     AppointmentCardComponent,
+    QrCodeComponent,
     EmptyStateComponent,
     LoadingSpinnerComponent,
     PaginatorComponent,

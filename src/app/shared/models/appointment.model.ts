@@ -34,6 +34,13 @@ export interface Appointment {
   completedAt: string | null;
   cancelledAt: string | null;
   cancellationReason: string | null;
+  donorFirstName?: string | null;
+  donorLastName?: string | null;
+  donorDisplayName?: string | null;
+  donorPhone?: string | null;
+  donorEmail?: string | null;
+  donorCity?: string | null;
+  slotName?: string | null;
 }
 
 export interface AppointmentRequest {

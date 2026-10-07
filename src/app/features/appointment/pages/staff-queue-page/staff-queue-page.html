@@ -1,7 +1,10 @@
-git <div class="max-w-5xl mx-auto space-y-6">
-  <div>
-    <h1 class="text-2xl font-bold text-gray-900">Staff Queue</h1>
-    <p class="text-sm text-gray-500 mt-1">Manage today's donation queue — check in, screen, and complete appointments.</p>
+<div class="max-w-5xl mx-auto space-y-6">
+  <div class="flex flex-col lg:flex-row items-start justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-bold text-gray-900">Staff Queue</h1>
+      <p class="text-sm text-gray-500 mt-1">Manage today's donation queue — check in, screen, and complete appointments.</p>
+    </div>
+    <p-button label="Scan QR" icon="pi pi-qrcode" (click)="openScanner()" />
   </div>
 
   @if (isLoading()) {
@@ -11,18 +14,26 @@ git <div class="max-w-5xl mx-auto space-y-6">
   } @else {
     <p-tabs value="0">
       <p-tablist>
-        <p-tab value="0">Checked In</p-tab>
-        <p-tab value="1">Scheduled</p-tab>
-        <p-tab value="2">Completed</p-tab>
+        <p-tab value="0">Scheduled</p-tab>
+        <p-tab value="1">Checked In</p-tab>
+        <p-tab value="2">Screened</p-tab>
+        <p-tab value="3">Completed</p-tab>
       </p-tablist>
-      <p-tabpanel value="0">
+      <p-tabpanel value="1">
         <div class="space-y-3 mt-4">
           @for (item of filtered('CHECKED_IN'); track item.id) {
             <div class="bg-white rounded-xl border border-gray-200 p-5">
                 <div class="flex items-center justify-between">
                   <div>
-                    <p class="text-gray-900 font-medium">Donor #{{ item.donorId }}</p>
-                    <p class="text-sm text-gray-500">Slot #{{ item.slotId }}</p>
+                    <p class="text-gray-900 font-medium">
+                      {{ item.donorDisplayName || (item.donorFirstName && item.donorLastName ? item.donorFirstName + ' ' + item.donorLastName : 'Donor #' + item.donorId) }}
+                    </p>
+                    @if (item.donorPhone) {
+                      <p class="text-sm text-gray-500">{{ item.donorPhone }}</p>
+                    }
+                    <p class="text-sm text-gray-500">
+                      {{ item.slotDate ? (item.slotDate + ' ' + (item.slotTime || '')) : (item.slotName || ('Slot #' + item.slotId)) }}
+                    </p>
                     <app-status-badge [status]="item.status" />
                   </div>
                   <div class="flex gap-2">
@@ -36,39 +47,83 @@ git <div class="max-w-5xl mx-auto space-y-6">
           }
         </div>
       </p-tabpanel>
-      <p-tabpanel value="1">
+      <p-tabpanel value="2">
         <div class="space-y-3 mt-4">
-          @for (item of filtered('SCHEDULED', 'IN_SCREENING'); track item.id) {
+          @for (item of filtered('IN_SCREENING'); track item.id) {
             <div class="bg-white rounded-xl border border-gray-200 p-5">
                 <div class="flex items-center justify-between">
                   <div>
-                    <p class="text-gray-900 font-medium cursor-pointer hover:text-primary-500" (click)="viewDonorProfile(item.donorId)">Donor #{{ item.donorId }}</p>
-                    <p class="text-sm text-gray-500">Slot #{{ item.slotId }}</p>
+                    <p class="text-gray-900 font-medium">
+                      {{ item.donorDisplayName || (item.donorFirstName && item.donorLastName ? item.donorFirstName + ' ' + item.donorLastName : 'Donor #' + item.donorId) }}
+                    </p>
+                    @if (item.donorPhone) {
+                      <p class="text-sm text-gray-500">{{ item.donorPhone }}</p>
+                    }
+                    <p class="text-sm text-gray-500">
+                      {{ item.slotDate ? (item.slotDate + ' ' + (item.slotTime || '')) : (item.slotName || ('Slot #' + item.slotId)) }}
+                    </p>
                     <app-status-badge [status]="item.status" />
                   </div>
                   <div class="flex gap-2">
-                    <p-button label="Check In" severity="primary" (click)="goToCheckIn(item.id)" />
-                    <p-button label="No Show" severity="danger" [outlined]="true" (click)="markAsNoShow(item.id)" />
+                    <p-button label="Complete" severity="primary" (click)="goToComplete(item.id)" />
                   </div>
                 </div>
               </div>
           }
-          @if (filtered('SCHEDULED', 'IN_SCREENING').length === 0) {
+          @if (filtered('IN_SCREENING').length === 0) {
+            <p class="text-gray-400 text-center py-4">No screened appointments</p>
+          }
+        </div>
+      </p-tabpanel>
+      <p-tabpanel value="0">
+        <div class="space-y-3 mt-4">
+          @for (item of filtered('SCHEDULED'); track item.id) {
+            <div class="bg-white rounded-xl border border-gray-200 p-5">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <p class="text-gray-900 font-medium cursor-pointer hover:text-primary-500" (click)="viewDonorProfile(item.donorId)">
+                      {{ item.donorDisplayName || (item.donorFirstName && item.donorLastName ? item.donorFirstName + ' ' + item.donorLastName : 'Donor #' + item.donorId) }}
+                    </p>
+                    @if (item.donorPhone) {
+                      <p class="text-sm text-gray-500">{{ item.donorPhone }}</p>
+                    }
+                    <p class="text-sm text-gray-500">
+                      {{ item.slotDate ? (item.slotDate + ' ' + (item.slotTime || '')) : (item.slotName || ('Slot #' + item.slotId)) }}
+                    </p>
+                    <app-status-badge [status]="item.status" />
+                  </div>
+                  <div class="flex gap-2">
+                    <p-button label="Check In" severity="primary" (click)="checkIn(item.id)" [disabled]="item.status !== 'SCHEDULED' || (checkingInId() != null && checkingInId() !== item.id)" [loading]="checkingInId() === item.id" />
+                    <p-button label="No Show" severity="danger" [outlined]="true" (click)="markAsNoShow(item.id)" [disabled]="checkingInId() != null" />
+                  </div>
+                </div>
+              </div>
+          }
+          @if (filtered('SCHEDULED').length === 0) {
             <p class="text-gray-400 text-center py-4">No scheduled appointments</p>
           }
         </div>
       </p-tabpanel>
-      <p-tabpanel value="2">
+      <p-tabpanel value="3">
         <div class="space-y-3 mt-4">
           @for (item of filtered('COMPLETED'); track item.id) {
             <div class="bg-white rounded-xl border border-gray-200 p-5 opacity-70">
                 <div class="flex items-center justify-between">
                   <div>
-                    <p class="text-gray-900 font-medium">Donor #{{ item.donorId }}</p>
-                    <p class="text-sm text-gray-500">Slot #{{ item.slotId }}</p>
+                    <p class="text-gray-900 font-medium">
+                      {{ item.donorDisplayName || (item.donorFirstName && item.donorLastName ? item.donorFirstName + ' ' + item.donorLastName : 'Donor #' + item.donorId) }}
+                    </p>
+                    @if (item.donorPhone) {
+                      <p class="text-sm text-gray-500">{{ item.donorPhone }}</p>
+                    }
+                    <p class="text-sm text-gray-500">
+                      {{ item.slotDate ? (item.slotDate + ' ' + (item.slotTime || '')) : (item.slotName || ('Slot #' + item.slotId)) }}
+                    </p>
                     <app-status-badge [status]="item.status" />
                   </div>
-                  <p-button label="Complete" severity="secondary" [outlined]="true" (click)="goToComplete(item.id)" />
+                  @if (item.mlCollected) {
+                    <span class="text-sm font-medium text-gray-700">{{ item.mlCollected }} ml</span>
+                  }
                 </div>
               </div>
           }
@@ -79,4 +134,19 @@ git <div class="max-w-5xl mx-auto space-y-6">
       </p-tabpanel>
     </p-tabs>
   }
+
+  <p-dialog header="Scan QR Code" [(visible)]="scanDialogOpen" [modal]="true" [style]="{ width: '480px' }" [draggable]="false" (onHide)="onDialogHide()">
+    <div class="space-y-4">
+      <p class="text-sm text-gray-500">Point the camera at the donor's appointment QR code to open their details.</p>
+      <div #scannerContainer class="w-full aspect-video bg-black rounded-md overflow-hidden"></div>
+      @if (!scannerReady()) {
+        <p-button label="Start Camera" severity="primary" icon="pi pi-camera" (click)="startScanner()" [disabled]="scanning()" [loading]="scanning()" />
+      } @else {
+        <p-button label="Stop Camera" severity="danger" [outlined]="true" icon="pi pi-stop" (click)="stopScanner()" />
+      }
+      @if (scanError()) {
+        <p class="text-red-500 text-sm">{{ scanError() }}</p>
+      }
+    </div>
+  </p-dialog>
 </div>

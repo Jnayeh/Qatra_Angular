@@ -33,18 +33,6 @@ import { AuthStore } from '@/app/core/auth/auth.store';
         </div>
       </a>
 
-      <a routerLink="/center-management/appointments/checkin" class="block bg-white rounded-xl border border-gray-200 p-5 hover:border-primary-300 transition-colors no-underline">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-lg bg-primary-50 flex items-center justify-center">
-            <i class="pi pi-qrcode text-primary-600"></i>
-          </div>
-          <div>
-            <p class="text-sm font-semibold text-gray-900">Check-In</p>
-            <p class="text-xs text-gray-500">Check in donors for appointments</p>
-          </div>
-        </div>
-      </a>
-
       <a routerLink="/center-management/emergencies" class="block bg-white rounded-xl border border-gray-200 p-5 hover:border-primary-300 transition-colors no-underline">
         <div class="flex items-center gap-3">
           <div class="w-10 h-10 rounded-lg bg-red-50 flex items-center justify-center">

@@ -54,9 +54,9 @@ export default [
     loadComponent: () => import('@/app/features/appointment/pages/staff-queue-page/staff-queue-page').then((m) => m.StaffQueuePageComponent),
   },
   {
-    path: 'appointments/checkin',
+    path: 'appointments/scan/:id',
     canActivate: [roleGuard('CENTER_STAFF', 'CENTER_ADMIN')],
-    loadComponent: () => import('@/app/features/appointment/pages/checkin-page/checkin-page').then((m) => m.CheckinPageComponent),
+    loadComponent: () => import('@/app/features/appointment/pages/scan-details-page/scan-details-page').then((m) => m.ScanDetailsPageComponent),
   },
   {
     path: 'appointments/:id/screening',

@@ -263,8 +263,8 @@
       <i class="pi pi-check text-3xl text-green-600"></i>
     </div>
     <p class="text-gray-600">Your appointment has been booked. Show this QR code at the center.</p>
-    <div class="bg-gray-50 rounded-xl p-6 font-mono text-lg font-bold text-primary-600 tracking-wider">
-      {{ lastQrCode() }}
+    <div class="flex justify-center py-1">
+      <app-qr-code [value]="lastQrCode()" [size]="220" />
     </div>
     <p-button label="View My Appointments" (onClick)="closeQrDialog()" class="w-full" />
   </div>

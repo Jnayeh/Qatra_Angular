@@ -42,6 +42,42 @@
       </div>
     </div>
 
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="bg-white rounded-xl border border-gray-200 !shadow-sm">
+        <div class="px-5 py-4 border-b border-gray-100">
+          <span class="text-gray-900 font-semibold">Today's Queue by Status</span>
+        </div>
+        <div class="p-5">
+          <div class="relative h-64">
+            <canvas #statusChart></canvas>
+            @if (statusChartEmpty()) {
+              <div class="absolute inset-0 flex flex-col items-center justify-center bg-white/95 rounded-xl">
+                <i class="pi pi-chart-pie text-3xl text-gray-300 mb-2"></i>
+                <p class="text-sm text-gray-500">No appointments yet</p>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-gray-200 !shadow-sm">
+        <div class="px-5 py-4 border-b border-gray-100">
+          <span class="text-gray-900 font-semibold">ML Collected by Slot</span>
+        </div>
+        <div class="p-5">
+          <div class="relative h-64">
+            <canvas #slotChart></canvas>
+            @if (slotChartEmpty()) {
+              <div class="absolute inset-0 flex flex-col items-center justify-center bg-white/95 rounded-xl">
+                <i class="pi pi-chart-bar text-3xl text-gray-300 mb-2"></i>
+                <p class="text-sm text-gray-500">No donations recorded yet</p>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
       <div class="lg:col-span-2">
         <div class="bg-white rounded-xl border border-gray-200 !shadow-sm">
@@ -80,7 +116,6 @@
           </div>
           <div class="p-5">
             <div class="flex flex-col gap-3">
-              <a pButton label="Check-In Donor" icon="pi pi-qrcode" class="p-button-outlined w-full" routerLink="/center-management/appointments/checkin"></a>
               <a pButton label="Create Emergency" icon="pi pi-exclamation-triangle" class="p-button-outlined w-full" routerLink="/center-management/emergencies/create"></a>
               <a pButton label="View Emergencies" icon="pi pi-list" class="p-button-outlined w-full" routerLink="/center-management/emergencies"></a>
             </div>

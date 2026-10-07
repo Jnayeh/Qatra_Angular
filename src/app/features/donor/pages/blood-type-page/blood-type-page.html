@@ -40,7 +40,7 @@
             </div>
 
             @if (!dontKnowType()) {
-              <div class="mb-4">
+              <div class="mb-4 min-h-32">
                 <p-select
                   [ngModel]="selectedType()"
                   (ngModelChange)="selectedType.set($event)"
@@ -48,7 +48,6 @@
                   optionLabel="label"
                   optionValue="value"
                   placeholder="Select blood type"
-                  styleClass="w-full"
                 />
               </div>
             }

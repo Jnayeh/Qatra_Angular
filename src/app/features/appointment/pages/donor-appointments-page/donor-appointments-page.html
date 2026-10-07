@@ -77,8 +77,8 @@
 >
   <div class="text-center py-4">
     <p class="text-sm text-gray-500 mb-4">Show this code at the donation center for check-in.</p>
-    <div class="bg-gray-50 rounded-xl p-6 font-mono text-xl font-bold text-primary-600 tracking-wider">
-      {{ qrCode() }}
+    <div class="flex justify-center">
+      <app-qr-code [value]="qrCode()" [size]="220" />
     </div>
   </div>
 </p-dialog>

@@ -39,12 +39,41 @@ export const StaffStore = signalStore(
     isAdmin: computed(() => store.isAdmin()),
   })),
   withMethods((store, authStore = inject(AuthStore), centerService = inject(CenterService), appointmentService = inject(AppointmentService)) => {
+    const fetchQueue = (params?: { fromDate?: string; toDate?: string; page?: number; size?: number }) => {
+      const centerId = store.centerId();
+      if (!centerId) return;
+
+      patchState(store, { isLoading: true, error: null });
+
+      appointmentService.getQueue({
+        centerId,
+        fromDate: params?.fromDate,
+        toDate: params?.toDate,
+        page: params?.page ?? 1,
+        size: params?.size ?? 50,
+      }).pipe(
+        tap({
+          next: (res) => patchState(store, {
+            queue: res.data,
+            queueTotalPages: res.page?.totalPages ?? 0,
+            queueTotalElements: res.page?.totalElements ?? 0,
+            isLoading: false,
+          }),
+          error: () => patchState(store, { isLoading: false, error: 'Failed to load queue' }),
+        }),
+      ).subscribe();
+    };
+
     effect(() => {
       const user = authStore.user();
       if (!user) {
         patchState(store, initialState);
       }
     });
+
+    // Reacts to the staff profile resolving the center, so the queue loads even
+    // when a page asks for it before centerId is available.
+    effect(() => fetchQueue());
 
     return {
     loadProfile() {
@@ -89,28 +118,7 @@ export const StaffStore = signalStore(
     },
 
     loadQueue(params?: { fromDate?: string; toDate?: string; page?: number; size?: number }) {
-      const centerId = store.centerId();
-      if (!centerId) return;
-
-      patchState(store, { isLoading: true });
-
-      appointmentService.getQueue({
-        centerId,
-        fromDate: params?.fromDate,
-        toDate: params?.toDate,
-        page: params?.page ?? 1,
-        size: params?.size ?? 50,
-      }).pipe(
-        tap({
-          next: (res) => patchState(store, {
-            queue: res.data,
-            queueTotalPages: res.page?.totalPages ?? 0,
-            queueTotalElements: res.page?.totalElements ?? 0,
-            isLoading: false,
-          }),
-          error: () => patchState(store, { isLoading: false, error: 'Failed to load queue' }),
-        }),
-      ).subscribe();
+      fetchQueue(params);
     },
 
     markNoShow(appointmentId: number) {

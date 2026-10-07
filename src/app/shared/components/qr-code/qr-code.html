@@ -1,0 +1,19 @@
+<div class="relative bg-white rounded-xl border border-gray-200 p-3 inline-block" [style.width.px]="size()">
+  @if (dataUrl()) {
+    <img [src]="dataUrl()" [attr.alt]="'QR code for ' + value()" class="block w-full h-auto rounded-lg" />
+    <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+      <img
+        [src]="logoSrc()"
+        alt=""
+        class="bg-white rounded-md p-0.5"
+        [style.width.%]="20"
+        [style.height.%]="20"
+        [style.object-fit]="'contain'"
+      />
+    </div>
+  } @else if (error()) {
+    <div class="flex items-center justify-center text-sm text-red-500" [style.height.px]="size()">{{ error() }}</div>
+  } @else {
+    <div class="flex items-center justify-center text-sm text-gray-400" [style.height.px]="size()">Generating…</div>
+  }
+</div>

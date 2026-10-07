@@ -1,0 +1,258 @@
+<div class="max-w-5xl mx-auto space-y-6">
+  <div class="flex items-start justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-bold text-gray-900">Scan Details</h1>
+      <p class="text-sm text-gray-500 mt-1">
+        @if (appointment(); as appt) {
+          Appointment #{{ appt.id }} for {{ donorName() }}
+        } @else {
+          Appointment, donor, center, and slot details.
+        }
+      </p>
+    </div>
+    <div class="flex gap-2">
+      @if (appointment()?.status === 'SCHEDULED') {
+        <p-button label="Check In" icon="pi pi-check" (click)="checkIn()" [loading]="checkingIn()" [disabled]="checkingIn()" />
+      }
+      <p-button label="Back to Queue" severity="secondary" [outlined]="true" routerLink="/center-management/appointments/queue" />
+    </div>
+  </div>
+
+  @if (error()) {
+    <div class="bg-red-50 border border-red-200 rounded-xl p-4 text-sm text-red-600">{{ error() }}</div>
+  }
+
+  @if (loading()) {
+    <app-loading-spinner />
+  } @else if (appointment(); as appt) {
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <!-- Appointment -->
+      <div class="bg-white rounded-xl border border-gray-200">
+        <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
+          <h3 class="text-lg font-semibold text-gray-900">Appointment</h3>
+          <app-status-badge [status]="appt.status" />
+        </div>
+        <div class="p-5 grid grid-cols-2 gap-y-3 gap-x-4 text-sm">
+          <div>
+            <p class="text-gray-500 text-xs uppercase tracking-wide">Appointment ID</p>
+            <p class="text-gray-900 font-medium">#{{ appt.id }}</p>
+          </div>
+          <div>
+            <p class="text-gray-500 text-xs uppercase tracking-wide">Type</p>
+            <p class="text-gray-900 font-medium">{{ label(appt.appointmentType) }}</p>
+          </div>
+          <div>
+            <p class="text-gray-500 text-xs uppercase tracking-wide">Blood Type</p>
+            <p class="text-gray-900 font-medium">{{ bloodTypeLabel(appt.bloodType) }}</p>
+          </div>
+          <div>
+            <p class="text-gray-500 text-xs uppercase tracking-wide">QR Code</p>
+            <p class="text-gray-900 font-medium break-all">{{ appt.qrCode || '—' }}</p>
+          </div>
+          <div>
+            <p class="text-gray-500 text-xs uppercase tracking-wide">Slot Date</p>
+            <p class="text-gray-900 font-medium">{{ appt.slotDate ?? '—' }}</p>
+          </div>
+          <div>
+            <p class="text-gray-500 text-xs uppercase tracking-wide">Slot Time</p>
+            <p class="text-gray-900 font-medium">{{ appt.slotTime ?? '—' }}</p>
+          </div>
+          <div>
+            <p class="text-gray-500 text-xs uppercase tracking-wide">Booked At</p>
+            <p class="text-gray-900 font-medium">{{ appt.createdAt | date: 'medium' }}</p>
+          </div>
+          <div>
+            <p class="text-gray-500 text-xs uppercase tracking-wide">Checked In At</p>
+            <p class="text-gray-900 font-medium">{{ appt.checkedInAt ? (appt.checkedInAt | date: 'medium') : '—' }}</p>
+          </div>
+          @if (appt.outcome) {
+            <div>
+              <p class="text-gray-500 text-xs uppercase tracking-wide">Outcome</p>
+              <p class="text-gray-900 font-medium">{{ label(appt.outcome) }}</p>
+            </div>
+            <div>
+              <p class="text-gray-500 text-xs uppercase tracking-wide">ML Collected</p>
+              <p class="text-gray-900 font-medium">{{ appt.mlCollected ?? '—' }}</p>
+            </div>
+          }
+          @if (appt.notes) {
+            <div class="col-span-2">
+              <p class="text-gray-500 text-xs uppercase tracking-wide">Notes</p>
+              <p class="text-gray-900 font-medium">{{ appt.notes }}</p>
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Donor -->
+      <div class="bg-white rounded-xl border border-gray-200">
+        <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
+          <h3 class="text-lg font-semibold text-gray-900">Donor</h3>
+          @if (donor()?.permanentlyRestricted) {
+            <span class="text-xs font-medium px-2 py-1 rounded-full bg-red-100 text-red-700">Restricted</span>
+          }
+        </div>
+        <div class="p-5 grid grid-cols-2 gap-y-3 gap-x-4 text-sm">
+          <div>
+            <p class="text-gray-500 text-xs uppercase tracking-wide">Name</p>
+            <p class="text-gray-900 font-medium">{{ donorName() }}</p>
+          </div>
+          <div>
+            <p class="text-gray-500 text-xs uppercase tracking-wide">Donor ID</p>
+            <p class="text-gray-900 font-medium">{{ donor() ? '#' + donor()!.id : '—' }}</p>
+          </div>
+          <div>
+            <p class="text-gray-500 text-xs uppercase tracking-wide">Blood Type</p>
+            <p class="text-gray-900 font-medium">
+              {{ bloodTypeLabel(donor()?.bloodType) }}
+              @if (donor()?.bloodTypeVerified) {
+                <span class="text-xs text-green-600 font-medium">(verified)</span>
+              }
+            </p>
+          </div>
+          <div>
+            <p class="text-gray-500 text-xs uppercase tracking-wide">City</p>
+            <p class="text-gray-900 font-medium">{{ donor()?.city ?? '—' }}</p>
+          </div>
+          <div>
+            <p class="text-gray-500 text-xs uppercase tracking-wide">Availability</p>
+            <p class="text-gray-900 font-medium">{{ label(donor()?.availability) }}</p>
+          </div>
+          <div>
+            <p class="text-gray-500 text-xs uppercase tracking-wide">Total Donations</p>
+            <p class="text-gray-900 font-medium">{{ donor()?.totalDonations ?? '—' }}</p>
+          </div>
+          <div>
+            <p class="text-gray-500 text-xs uppercase tracking-wide">Reliability Score</p>
+            <p class="text-gray-900 font-medium">{{ donor()?.reliabilityScore ?? '—' }}</p>
+          </div>
+          <div>
+            <p class="text-gray-500 text-xs uppercase tracking-wide">Eligible From</p>
+            <p class="text-gray-900 font-medium">{{ donor()?.eligibleFromDate ?? '—' }}</p>
+          </div>
+          <div>
+            <p class="text-gray-500 text-xs uppercase tracking-wide">Profile</p>
+            <p class="text-gray-900 font-medium">{{ donor()?.profileComplete ? 'Complete' : 'Incomplete' }}</p>
+          </div>
+          <div>
+            <p class="text-gray-500 text-xs uppercase tracking-wide">Manual Review</p>
+            <p class="text-gray-900 font-medium">{{ donor()?.flaggedForManualReview ? 'Flagged' : 'No' }}</p>
+          </div>
+          @if (donor()?.permanentlyRestricted && donor()?.restrictionReason) {
+            <div class="col-span-2">
+              <p class="text-gray-500 text-xs uppercase tracking-wide">Restriction Reason</p>
+              <p class="text-red-600 font-medium">{{ donor()!.restrictionReason }}</p>
+            </div>
+          }
+        </div>
+        @if (donor()?.healthQuestionnaire; as health) {
+          <div class="px-5 pb-5">
+            <p class="text-sm font-semibold text-gray-900 mb-2">Health Summary</p>
+            <div class="grid grid-cols-2 gap-y-3 gap-x-4 text-sm">
+              <div>
+                <p class="text-gray-500 text-xs uppercase tracking-wide">Chronic Illness</p>
+                <p class="text-gray-900 font-medium">{{ health.hasChronicIllness ? 'Yes' : 'No' }}</p>
+              </div>
+              <div>
+                <p class="text-gray-500 text-xs uppercase tracking-wide">On Medication</p>
+                <p class="text-gray-900 font-medium">{{ health.onMedication ? 'Yes' : 'No' }}</p>
+              </div>
+              <div>
+                <p class="text-gray-500 text-xs uppercase tracking-wide">Last Surgery</p>
+                <p class="text-gray-900 font-medium">{{ health.lastSurgeryAt ? (health.lastSurgeryAt | date: 'mediumDate') : '—' }}</p>
+              </div>
+              <div>
+                <p class="text-gray-500 text-xs uppercase tracking-wide">Last Travel</p>
+                <p class="text-gray-900 font-medium">{{ health.lastTravelAt ? (health.lastTravelAt | date: 'mediumDate') : '—' }}</p>
+              </div>
+              <div>
+                <p class="text-gray-500 text-xs uppercase tracking-wide">Last Tattoo / Piercing</p>
+                <p class="text-gray-900 font-medium">{{ health.lastTattooOrPiercingAt ? (health.lastTattooOrPiercingAt | date: 'mediumDate') : '—' }}</p>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+
+      <!-- Center -->
+      <div class="bg-white rounded-xl border border-gray-200">
+        <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
+          <h3 class="text-lg font-semibold text-gray-900">Center</h3>
+          @if (center()) {
+            <span class="text-xs font-medium px-2 py-1 rounded-full bg-gray-100 text-gray-700">{{ center()!.status }}</span>
+          }
+        </div>
+        @if (center(); as c) {
+          <div class="p-5 grid grid-cols-2 gap-y-3 gap-x-4 text-sm">
+            <div class="col-span-2">
+              <p class="text-gray-500 text-xs uppercase tracking-wide">Name</p>
+              <p class="text-gray-900 font-medium">{{ c.name }}</p>
+            </div>
+            <div>
+              <p class="text-gray-500 text-xs uppercase tracking-wide">Facility Type</p>
+              <p class="text-gray-900 font-medium">{{ label(c.facilityType) }}</p>
+            </div>
+            <div>
+              <p class="text-gray-500 text-xs uppercase tracking-wide">Phone</p>
+              <p class="text-gray-900 font-medium">{{ c.phone || '—' }}</p>
+            </div>
+            <div class="col-span-2">
+              <p class="text-gray-500 text-xs uppercase tracking-wide">Address</p>
+              <p class="text-gray-900 font-medium">{{ c.address }}, {{ c.city }}, {{ c.country }} {{ c.postalCode }}</p>
+            </div>
+            <div class="col-span-2">
+              <p class="text-gray-500 text-xs uppercase tracking-wide">Email</p>
+              <p class="text-gray-900 font-medium">{{ c.email || '—' }}</p>
+            </div>
+          </div>
+        } @else {
+          <div class="p-5 text-sm text-gray-500">Center details unavailable.</div>
+        }
+      </div>
+
+      <!-- Slot -->
+      <div class="bg-white rounded-xl border border-gray-200">
+        <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
+          <h3 class="text-lg font-semibold text-gray-900">Slot</h3>
+          @if (slot()) {
+            <span class="text-xs font-medium px-2 py-1 rounded-full" [class]="slot()!.isBlocked ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'">
+              {{ slot()!.isBlocked ? 'Blocked' : 'Open' }}
+            </span>
+          }
+        </div>
+        @if (slot(); as s) {
+          <div class="p-5 grid grid-cols-2 gap-y-3 gap-x-4 text-sm">
+            <div>
+              <p class="text-gray-500 text-xs uppercase tracking-wide">Slot ID</p>
+              <p class="text-gray-900 font-medium">#{{ s.id }}</p>
+            </div>
+            <div>
+              <p class="text-gray-500 text-xs uppercase tracking-wide">Date</p>
+              <p class="text-gray-900 font-medium">{{ s.date }}</p>
+            </div>
+            <div>
+              <p class="text-gray-500 text-xs uppercase tracking-wide">Start Time</p>
+              <p class="text-gray-900 font-medium">{{ s.startTime }}</p>
+            </div>
+            <div>
+              <p class="text-gray-500 text-xs uppercase tracking-wide">End Time</p>
+              <p class="text-gray-900 font-medium">{{ s.endTime }}</p>
+            </div>
+            <div>
+              <p class="text-gray-500 text-xs uppercase tracking-wide">Bookings</p>
+              <p class="text-gray-900 font-medium">{{ s.bookedCount }} / {{ s.maxBookings }}</p>
+            </div>
+            <div>
+              <p class="text-gray-500 text-xs uppercase tracking-wide">Regular Bookings</p>
+              <p class="text-gray-900 font-medium">{{ s.regularBookedCount }} / {{ s.maxRegularBookings }}</p>
+            </div>
+          </div>
+        } @else {
+          <div class="p-5 text-sm text-gray-500">Slot details unavailable.</div>
+        }
+      </div>
+    </div>
+  } @else {
+    <div class="bg-white rounded-xl border border-gray-200 p-5 text-sm text-gray-500">Appointment not found.</div>
+  }
+</div>

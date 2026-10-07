@@ -14,6 +14,7 @@ import { DonorStore } from '@/app/features/donor/donor.store';
 import { LoadingSpinnerComponent } from '@/app/shared/components/loading-spinner/loading-spinner';
 import { EmptyStateComponent } from '@/app/shared/components/empty-state/empty-state';
 import { PaginatorComponent } from '@/app/shared/components/paginator/paginator';
+import { QrCodeComponent } from '@/app/shared/components/qr-code/qr-code';
 import type { CenterSummary } from '@/app/shared/models/center.model';
 import type { Slot } from '@/app/shared/models/center.model';
 import type { Temporal as TemporalType } from '@js-temporal/polyfill';
@@ -40,6 +41,7 @@ import {
     EmptyStateComponent,
     CenterDetailPageComponent,
     PaginatorComponent,
+    QrCodeComponent,
   ],
   templateUrl: './appointment-booking-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

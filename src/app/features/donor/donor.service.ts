@@ -4,6 +4,7 @@ import { Observable, of, tap } from 'rxjs';
 import type { ApiResponse } from '@/app/shared/models/api-response.model';
 import type {
   Certificate,
+  DonorDetail,
   DonorProfile,
   EligibilityStatus,
   HealthQuestionnaire,
@@ -23,6 +24,10 @@ export class DonorService {
 
   // ponytail: in-memory cache of /donors/me, keyed by userId so it never crosses logout/login
   private cachedProfile: { userId?: number; profile: DonorProfile } | null = null;
+
+  getDonorById(id: number): Observable<ApiResponse<DonorDetail>> {
+    return this.api.get(`/api/v1/donors/${id}`);
+  }
 
   getMyProfile(): Observable<ApiResponse<DonorProfile>> {
     const userId = this.authStore.user()?.id;

@@ -50,7 +50,6 @@ export class SidebarComponent {
   protected readonly allNavItems: NavItem[] = [
     { label: 'Dashboard', path: '/center-management/dashboard', icon: 'dashboard', roles: ['CENTER_STAFF', 'CENTER_ADMIN'] },
     { label: 'Staff Queue', path: '/center-management/appointments/queue', icon: 'list_alt', roles: ['CENTER_STAFF', 'CENTER_ADMIN'] },
-    { label: 'Check-In', path: '/center-management/appointments/checkin', icon: 'pi-qrcode', roles: ['CENTER_STAFF', 'CENTER_ADMIN'] },
     { label: 'Emergencies', path: '/center-management/emergencies', icon: 'emergency', roles: ['CENTER_STAFF', 'CENTER_ADMIN'] },
     { label: 'Manage Center', path: '/center-management/manage', icon: 'center', roles: ['CENTER_ADMIN'] },
     { label: 'Schedule & Slots', path: '/center-management/slots', icon: 'pi-calendar', roles: ['CENTER_ADMIN'] },
