@@ -92,7 +92,7 @@
           </div>
           <div class="flex flex-col gap-2">
             <label class="text-sm font-medium text-gray-700">Phone</label>
-            <input pInputText [ngModel]="editPhone()" (ngModelChange)="editPhone.set($event)" class="w-full" />
+            <input pInputText [ngModel]="editPhone()" type="tel" (ngModelChange)="editPhone.set($event)" class="w-full" />
           </div>
         </div>
 

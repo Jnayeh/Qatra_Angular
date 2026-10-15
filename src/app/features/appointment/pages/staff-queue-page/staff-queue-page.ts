@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 import { Button } from 'primeng/button';
 import { Dialog } from 'primeng/dialog';
 import { Tabs, TabList, Tab, TabPanel } from 'primeng/tabs';
-import { Html5Qrcode } from 'html5-qrcode';
+import { Html5Qrcode, Html5QrcodeScannerState } from 'html5-qrcode';
 import { LoadingSpinnerComponent } from '@/app/shared/components/loading-spinner/loading-spinner';
 import { EmptyStateComponent } from '@/app/shared/components/empty-state/empty-state';
 import { StatusBadgeComponent } from '@/app/shared/components/status-badge/status-badge';
@@ -35,6 +35,11 @@ export class StaffQueuePageComponent implements OnInit, OnDestroy {
   private readonly appointmentService = inject(AppointmentService);
   private readonly router = inject(Router);
   private html5QrCode: Html5Qrcode | null = null;
+  /** Tracks an in-flight stop()/clear() so we never double-stop the scanner. */
+  private pendingStop: Promise<void> | null = null;
+  /** The scan callback fires on every decoded frame — only act on the first one. */
+  private scanHandled = false;
+  private destroyed = false;
 
   protected readonly isLoading = signal(true);
   protected readonly scanDialogOpen = signal(false);
@@ -52,6 +57,7 @@ export class StaffQueuePageComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.destroyed = true;
     this.destroyScanner();
   }
 
@@ -80,19 +86,25 @@ export class StaffQueuePageComponent implements OnInit, OnDestroy {
 
   protected openScanner(): void {
     this.scanError.set('');
+    this.scanHandled = false;
     this.scanDialogOpen.set(true);
   }
 
   protected async startScanner(): Promise<void> {
-    const el = this.scannerContainer()?.nativeElement;
-    if (!el) return;
-    if (!this.html5QrCode) {
-      el.id = el.id || 'qr-scanner-' + crypto.randomUUID();
-      this.html5QrCode = new Html5Qrcode(el.id);
+    if (this.destroyed) return;
+    // Wait for any pending teardown before reusing the container.
+    if (this.pendingStop) {
+      await this.pendingStop;
     }
+    const el = this.scannerContainer()?.nativeElement;
+    if (!el || this.destroyed) return;
     this.scanning.set(true);
     this.scanError.set('');
     try {
+      if (!this.html5QrCode) {
+        el.id = el.id || 'qr-scanner-' + crypto.randomUUID();
+        this.html5QrCode = new Html5Qrcode(el.id);
+      }
       await this.html5QrCode.start(
         { facingMode: 'environment' },
         { fps: 10, qrbox: { width: 250, height: 250 } },
@@ -107,12 +119,45 @@ export class StaffQueuePageComponent implements OnInit, OnDestroy {
   }
 
   protected stopScanner(): void {
-    if (this.html5QrCode && this.html5QrCode.getState() === 1) {
-      this.html5QrCode.stop().catch(() => {}).finally(() => this.scannerReady.set(false));
-    } else {
-      this.scannerReady.set(false);
-    }
+    this.scannerReady.set(false);
     this.scanning.set(false);
+    void this.stopScannerInstance();
+  }
+
+  /**
+   * Stops the camera and cleans up the scanner element.
+   *
+   * html5-qrcode reports Html5QrcodeScannerState.SCANNING = 2 (NOT_STARTED = 1),
+   * so the old `getState() === 1` check never matched while scanning, meaning
+   * stop() was never called. The scan loop and camera then kept running after
+   * navigating away and kept firing navigations back to the scan page.
+   */
+  private stopScannerInstance(): Promise<void> {
+    const qr = this.html5QrCode;
+    if (!qr) return Promise.resolve();
+    if (this.pendingStop) return this.pendingStop;
+
+    let stop$: Promise<unknown> = Promise.resolve();
+    if (qr.getState() !== Html5QrcodeScannerState.NOT_STARTED) {
+      try {
+        stop$ = qr.stop();
+      } catch {
+        // stop() throws synchronously if a state transition is already running.
+        stop$ = Promise.resolve();
+      }
+    }
+
+    this.pendingStop = stop$
+      .catch(() => {})
+      .then(() => {
+        try {
+          qr.clear();
+        } catch {}
+      })
+      .finally(() => {
+        this.pendingStop = null;
+      });
+    return this.pendingStop;
   }
 
   protected onDialogHide(): void {
@@ -120,11 +165,13 @@ export class StaffQueuePageComponent implements OnInit, OnDestroy {
   }
 
   private handleScanResult(value: string): void {
+    if (this.destroyed || this.scanHandled) return;
     const id = this.parseAppointmentId(value.trim());
     if (id == null) {
       this.scanError.set('Unrecognized QR code');
       return;
     }
+    this.scanHandled = true;
     this.stopScanner();
     this.scanDialogOpen.set(false);
     this.router.navigate(['/center-management/appointments/scan', id]);
@@ -140,20 +187,9 @@ export class StaffQueuePageComponent implements OnInit, OnDestroy {
   }
 
   private destroyScanner(): void {
-    const qr = this.html5QrCode;
-    if (!qr) return;
-    this.html5QrCode = null;
-    if (qr.getState() === 1) {
-      qr.stop().catch(() => {}).finally(() => {
-        try {
-          qr.clear();
-        } catch {}
-      });
-    } else {
-      try {
-        qr.clear();
-      } catch {}
-    }
+    void this.stopScannerInstance().finally(() => {
+      this.html5QrCode = null;
+    });
   }
 
   protected goToScreening(id: number): void {

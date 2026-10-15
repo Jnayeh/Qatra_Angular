@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import {FormsModule, ReactiveFormsModule} from '@angular/forms';
 import { TableModule } from 'primeng/table';
 import { Button } from 'primeng/button';
 import { Dialog } from 'primeng/dialog';
@@ -31,7 +31,7 @@ const STATUS_OPTIONS: { label: string; value: UserStatus }[] = [
 @Component({
   selector: 'app-user-management-page',
   standalone: true,
-  imports: [FormsModule, TableModule, Button, Dialog, Tag, Select, InputText, RouterLink, StatusBadgeComponent, EmptyStateComponent, PaginatorComponent],
+  imports: [FormsModule, TableModule, Button, Dialog, Tag, Select, InputText, RouterLink, StatusBadgeComponent, EmptyStateComponent, PaginatorComponent, ReactiveFormsModule],
   templateUrl: './user-management-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
